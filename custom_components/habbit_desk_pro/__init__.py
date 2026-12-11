@@ -16,6 +16,7 @@ from . import editor
 from .device_metadata import device_metadata, screen_assistant_state
 
 DOMAIN = "habbit_desk_pro"
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 URL = "habbit-desk-pro"
 ASSETS = "/habbit_desk_pro_static"
 

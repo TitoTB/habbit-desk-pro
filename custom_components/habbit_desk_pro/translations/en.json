@@ -5,6 +5,12 @@
     },
     "abort": {
       "already_configured": "The editor is already available in the sidebar."
+    },
+    "step": {
+      "user": {
+        "title": "Habbit Desk PRO",
+        "description": "Enable the editor in the Home Assistant sidebar."
+      }
     }
   }
 }

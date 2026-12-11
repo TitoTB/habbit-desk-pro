@@ -5,6 +5,12 @@
     },
     "abort": {
       "already_configured": "El configurador ya está disponible en la barra lateral."
+    },
+    "step": {
+      "user": {
+        "title": "Habbit Desk PRO",
+        "description": "Activa el configurador en el panel lateral de Home Assistant."
+      }
     }
   }
 }
