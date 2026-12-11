@@ -19,15 +19,13 @@ genera una release estable o flashea equipos.
 
 ## Impide anunciar la primera publicación
 
-1. Ejecutar Hassfest y HACS contra el repositorio real cuando exista; preparar el workflow
-   no equivale a haber pasado esos validadores.
-2. Probar desde una instancia limpia: instalación de integración, primer alta ESPHome sin
+1. Probar desde una instancia limpia: instalación de integración, primer alta ESPHome sin
    entrada previa, personalización, Assist, actualización y desinstalación.
-3. Preparar instalador y firmware públicos sin incorporar claves o QR de una instalación
+2. Preparar instalador y firmware públicos sin incorporar claves o QR de una instalación
    privada. Definir las credenciales de configuración y OTA de los binarios distribuibles.
-4. Cerrar la estrategia de actualización de firmware preservando configuración y cifrado.
-5. Elegir y generar la primera versión pública, con cambios de caché y etiqueta coordinados.
-6. Configurar el canal privado de vulnerabilidades del repositorio.
+3. Cerrar la estrategia de actualización de firmware preservando configuración y cifrado.
+4. Elegir y generar la primera versión pública, con cambios de caché y etiqueta coordinados.
+5. Configurar el canal privado de vulnerabilidades del repositorio.
 
 ## Alcance y límites
 
@@ -60,6 +58,19 @@ Con secretos nuevos generados exclusivamente en una copia de validación se vali
 los cinco perfiles públicos ESPHome. No se recompiló el firmware completo ni se flasheó.
 El borrador final se vuelve a exportar limpio: no contiene esos secretos ni el QR generado.
 
-El control de contenido y referencias locales pasa. Los validadores de Marketplace,
-la instalación limpia de Home Assistant siguen pendientes. El permiso de las imágenes propias y la revisión de condiciones
+El control de contenido y referencias locales pasa. La instalación limpia
+de Home Assistant sigue pendiente. Los validadores remotos se resolvieron después,
+como registra la sección de publicación. El permiso de las imágenes propias y la revisión de condiciones
 del logo se cerraron después, sin modificar imágenes, firmware ni interfaz instalada.
+
+## Publicación del repositorio para pruebas
+
+El repositorio público [TitoTB/habbit-desk-pro](https://github.com/TitoTB/habbit-desk-pro)
+está creado y el candidato auditado está subido a `main`. Las pruebas, Hassfest y HACS
+pasaron en [GitHub Actions](https://github.com/TitoTB/habbit-desk-pro/actions/runs/48871859960)
+para el commit `636c9f76c01721298f8fbd7567f5142665fcd5d2`.
+
+La instalación puede probarse desde el enlace del README como repositorio personalizado.
+No se ha solicitado inclusión en el catálogo ni creado una release estable. La publicación
+no modifica Home Assistant ni flashea ninguna pantalla. La prueba completa desde Marketplace
+sigue pendiente; superar sus validadores no equivale a completar esa instalación.
