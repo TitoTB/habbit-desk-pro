@@ -1,0 +1,141 @@
+# Wiring cross-checked with ESPHome's Tab5 example and M5Stack documentation.
+esp32:
+  variant: esp32p4
+  cpu_frequency: 360MHz
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    advanced:
+      enable_idf_experimental_features: true
+
+esp32_hosted:
+  variant: esp32c6
+  active_high: true
+  clk_pin: GPIO12
+  cmd_pin: GPIO13
+  d0_pin: GPIO11
+  d1_pin: GPIO10
+  d2_pin: GPIO9
+  d3_pin: GPIO8
+  reset_pin: GPIO15
+  slot: 1
+
+psram:
+  mode: hex
+  speed: 200MHz
+
+i2c:
+  id: bsp_bus
+  sda: GPIO31
+  scl: GPIO32
+  frequency: 400kHz
+
+esp_ldo:
+  - channel: 3
+    voltage: 2.5V
+
+pi4ioe5v6408:
+  - id: pi4ioe1
+    address: 0x43
+  - id: pi4ioe2
+    address: 0x44
+
+sensor:
+  - platform: ina226
+    i2c_id: bsp_bus
+    address: 0x41
+    adc_averaging: 16
+    max_current: 8.192A
+    shunt_resistance: 0.005ohm
+    update_interval: 5s
+    bus_voltage:
+      id: tab5_battery_voltage
+      internal: true
+      filters:
+        - timeout: 15s
+      on_value:
+        then:
+          - sensor.template.publish:
+              id: tab5_battery_level
+              state: !lambda |-
+                // The INA226 reports pack voltage. Follow M5Unified's estimate for a 2S pack.
+                if (!std::isfinite(x) || x < 6.0f || x > 8.45f) return NAN;
+                return std::clamp((x - 6.6f) * (100.0f / 1.6f), 0.0f, 100.0f);
+  - platform: template
+    id: tab5_battery_level
+    name: Batería de la Tab5
+    device_class: battery
+    entity_category: diagnostic
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: never
+
+switch:
+  - platform: gpio
+    id: wifi_power
+    internal: true
+    pin:
+      pi4ioe5v6408: pi4ioe2
+      number: 0
+    restore_mode: ALWAYS_ON
+  - platform: gpio
+    id: speaker_enable
+    internal: true
+    pin:
+      pi4ioe5v6408: pi4ioe1
+      number: 1
+    restore_mode: ALWAYS_ON
+
+output:
+  - platform: ledc
+    id: backlight_pwm
+    pin: GPIO22
+    frequency: 1000Hz
+light:
+  - platform: monochromatic
+    id: backlight
+    name: Brillo de pantalla
+    output: backlight_pwm
+    # Keep the saved brightness, but never restore an idle-timeout power-off.
+    restore_mode: RESTORE_AND_ON
+    default_transition_length: 250ms
+
+i2s_audio:
+  id: audio_bus
+  i2s_lrclk_pin: GPIO29
+  i2s_bclk_pin: GPIO27
+  i2s_mclk_pin: GPIO30
+
+audio_adc:
+  - platform: es7210
+    id: mic_adc
+    sample_rate: 16000
+    bits_per_sample: 16bit
+audio_dac:
+  - platform: es8388
+    id: speaker_dac
+microphone:
+  - platform: i2s_audio
+    id: tab5_microphone
+    i2s_audio_id: audio_bus
+    i2s_din_pin: GPIO28
+    adc_type: external
+    sample_rate: 16000
+    bits_per_sample: 16bit
+speaker:
+  - platform: i2s_audio
+    id: tab5_speaker
+    i2s_audio_id: audio_bus
+    i2s_dout_pin: GPIO26
+    audio_dac: speaker_dac
+    dac_type: external
+    channel: mono
+    sample_rate: 48000
+    bits_per_sample: 16bit
+    buffer_duration: 100ms
+select:
+  - platform: es8388
+    dac_output:
+      id: dac_output
+      name: Salida de audio
+      entity_category: config

@@ -1,0 +1,40 @@
+# Only for ESP32-P4 silicon revision < 3.0; check with esptool before flashing.
+packages:
+  base: !include tab5-st7121.yaml
+esphome:
+  build_path: build/habbit-tab5-test-es
+esp32:
+  engineering_sample: true
+api:
+  actions:
+    - action: preview_badge_history
+      variables:
+        badge: int
+        period: int
+      then:
+        - lambda: id(runtime).preview_badge_history(badge, period);
+    - action: preview_calendar
+      variables:
+        show_agenda: bool
+      then:
+        - lambda: id(runtime).set_calendar_page(show_agenda);
+    - action: preview_weather
+      variables:
+        show_forecast: bool
+      then:
+        - lambda: id(runtime).preview_weather(show_forecast);
+    - action: preview_multimedia
+      variables:
+        show_media: bool
+      then:
+        - lambda: id(runtime).set_media_page(show_media);
+    - action: preview_devices
+      variables:
+        show_devices: bool
+      then:
+        - lambda: id(runtime).set_devices_page(show_devices);
+    - action: preview_settings
+      variables:
+        show_settings: bool
+      then:
+        - lambda: id(runtime).set_settings_page(show_settings);

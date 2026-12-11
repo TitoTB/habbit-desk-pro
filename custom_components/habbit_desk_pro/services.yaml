@@ -1,0 +1,9 @@
+device_details:
+  name: Device details
+  description: Return the real last modification time of an entity for the display.
+  fields:
+    entity_id:
+      name: Entity
+      required: true
+      selector:
+        entity: {}

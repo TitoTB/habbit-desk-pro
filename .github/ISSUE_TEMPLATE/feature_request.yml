@@ -1,0 +1,10 @@
+name: Propuesta
+description: Proponer una mejora de Habbit Desk PRO.
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Qué necesitas y para qué
+      description: Describe el caso de uso y el comportamiento que propones.
+    validations:
+      required: true

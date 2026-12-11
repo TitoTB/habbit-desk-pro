@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {activeWidgets,widgetOrder} from "../custom_components/habbit_desk_pro/frontend/widget-policy.js";
+import {AgendaPreview} from "../custom_components/habbit_desk_pro/frontend/agenda-preview.js";
+assert.deepEqual(activeWidgets({calendar:{sources:[]},multimedia:{entity:"media_player.test"}}),["calendar","multimedia"]);
+assert.deepEqual(activeWidgets({active:[],calendar:{sources:[]}}),[]);
+assert.deepEqual(activeWidgets({active:["goal"],calendar:{sources:[]}}),["goal"]);
+assert.deepEqual(widgetOrder(["goal","calendar"]).slice(0,2),["goal","calendar"]);
+let requests=[],changed=0;const now=Date.now();const tick=()=>new Promise(setImmediate);
+const cache=new AgendaPreview((entities)=>new Promise((resolve,reject)=>requests.push({entities,resolve,reject})),()=>changed++,()=>now);
+assert.equal(cache.read([],true,{},"Europe/Madrid").status,"unconfigured");
+cache.read(["calendar.home"],true,{},"Europe/Madrid");cache.read(["calendar.home"],true,{},"Europe/Madrid");await tick();assert.equal(requests.length,1);
+cache.read(["calendar.work"],true,{},"Europe/Madrid");await tick();
+requests[0].resolve({events:[]});await tick();assert.equal(changed,0);
+requests[1].resolve({events:[{start:1,title:"Meeting"}]});await tick();assert.equal(changed,1);
+assert.equal(cache.read(["calendar.work"],true,{},"Europe/Madrid").events[0].title,"Meeting");
+const states={"sensor.next":{attributes:{start_time:new Date(now+10000).toISOString(),end_time:new Date(now+100000).toISOString(),message:"📅 Meeting"}}};
+assert.equal(cache.read(["sensor.next"],true,states,"Europe/Madrid").events[0].title.trim(),"Meeting");
+cache.dispose();console.log("PASS widget activation defaults, explicit inactivity, ordering and read-only agenda cache");

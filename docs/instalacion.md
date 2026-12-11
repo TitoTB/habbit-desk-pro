@@ -1,0 +1,84 @@
+# Instalación y prueba desde GitHub
+
+La primera distribución se prueba como repositorio personalizado. No hay todavía
+una release estable ni instalador web de firmware. Instalar la integración no modifica
+ni flashea automáticamente las Tab5 existentes.
+
+## Desde Marketplace
+
+1. Abrir [Habbit Desk PRO en Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TitoTB&repository=habbit-desk-pro&category=integration).
+2. Aceptar añadir `TitoTB/habbit-desk-pro` como repositorio personalizado de tipo **Integración**.
+3. Descargar e instalar la versión disponible de la rama principal.
+4. Si Home Assistant solicita reiniciar, hacerlo antes de continuar. Es necesario al
+   sustituir una integración que ya estaba cargada.
+5. Añadir **Habbit Desk PRO** desde Configuración → Dispositivos y servicios si no estaba
+   configurada. El configurador aparecerá en el panel lateral.
+
+En HACS anterior al Marketplace, se puede añadir manualmente la URL del repositorio
+como integración personalizada. No es necesario que el proyecto figure en el catálogo.
+Si ya hay una copia instalada manualmente con el mismo dominio, conservar una copia de
+seguridad de Home Assistant antes de sustituirla y no borrar el diseño ni la entrada ESPHome.
+
+## Instalación manual para desarrollo
+
+1. Copiar `custom_components/habbit_desk_pro/` en el directorio `custom_components/`
+   de la configuración de Home Assistant. Conservar todo su contenido, incluida la
+   carpeta `frontend/preview/` con fuentes y avisos de licencia.
+2. Reiniciar Home Assistant si se ha sustituido una copia que ya estaba cargada.
+3. Añadir la integración **Habbit Desk PRO** desde Dispositivos y servicios.
+4. El configurador se añade a la barra lateral. Hasta vincular una Tab5 compatible,
+   el panel no representa una pantalla ficticia como si fuera un dispositivo real.
+
+La versión de referencia validada es Home Assistant 2026.12.2. No se ha comprobado
+la instalación en todas las versiones anteriores ni en todos los tipos de instalación.
+
+## Firmware
+
+Consulta primero [compatibilidad](compatibilidad.md). Los comandos siguientes solo
+validan el perfil; no escriben nada en una Tab5.
+
+```sh
+python -m venv .venv
+# Activar el entorno virtual según el sistema operativo.
+python -m pip install -r requirements.txt
+python tools/configure_secrets.py
+python tools/validate_tab5_profile.py firmware/tab5-ili9881c-es.yaml --panel ili9881c --engineering-sample
+```
+
+El generador crea secretos nuevos y un QR Wi-Fi local. **No se distribuyen** el archivo
+`firmware/secrets.yaml` ni el QR generado. No regenerar los secretos de una unidad en uso.
+Para otros paneles o revisiones se elige el perfil de la tabla de compatibilidad.
+
+Compilar, después de revisar el perfil:
+
+```sh
+python -m esphome compile firmware/tab5-ili9881c-es.yaml
+```
+
+La primera instalación se hace por USB mediante ESPHome. Antes de sobrescribir un equipo
+en uso, conservar su configuración y, si se quiere poder volver atrás, una copia completa
+de la flash. Los puertos USB y las IP pertenecen a cada instalación; no hay valores locales
+preseleccionados en esta guía. Windows puede requerir el ajuste de `tools/fix_windows_ldgen.py`
+para comandos de enlace largos; no se aplica a una compilación Linux normal.
+
+## Wi-Fi y Home Assistant
+
+1. Seguir el QR y las instrucciones que aparecen en la Tab5 para configurar su Wi-Fi.
+2. Añadir la pantalla descubierta por ESPHome, o indicar su IP en **ESPHome → Añadir dispositivo**.
+3. El firmware sin clave API compilada permite que Home Assistant aprovisione una propia.
+   Se guarda en la Tab5 y se conserva tras reiniciar. La ventana inicial es de 15 minutos;
+   si caduca antes de completar la configuración, reiniciar la pantalla permite repetirla.
+4. Autorizar en las opciones ESPHome las acciones de Home Assistant necesarias para controlar
+   entidades y recuperar información adicional.
+5. Abrir el configurador Habbit Desk PRO, elegir la pantalla y configurar sus entidades.
+
+Si la misma unidad conserva una entrada del firmware anterior, el aviso de reautenticación
+puede mostrar el formulario antiguo. En la prueba se utilizó Añadir dispositivo con la misma
+IP: Home Assistant validó la MAC y actualizó la entrada existente sin borrarla ni copiar claves.
+Esto no sustituye la prueba pendiente de un alta completamente nueva en una instancia limpia.
+
+## Assist
+
+Elegir en el configurador una canalización de voz disponible en Home Assistant. Sus motores
+STT/TTS deben funcionar por sí mismos. Los modelos de activación se descargan y cargan de forma
+selectiva; comprobar las condiciones de cada modelo antes de utilizarlo o redistribuirlo.

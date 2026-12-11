@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "blocks": [
+    {"id":"temperature","type":"sensor","title":"Mi estudio","entity":"sensor.habbit_test_temperature","unit":" C","x":648,"y":100,"w":608,"h":230,"color":"#5EEAD4"},
+    {"id":"power","type":"toggle","title":"Alimentacion","entity":"switch.habbit_test_switch","x":24,"y":100,"w":600,"h":230,"color":"#5EEAD4"},
+    {"id":"lamp","type":"light","title":"Iluminacion","entity":"light.habbit_test_light","x":448,"y":354,"w":808,"h":280,"color":"#5EEAD4"},
+    {"id":"voice","type":"assist","title":"Hablar con Assist","x":24,"y":354,"w":400,"h":280,"color":"#64748B"}
+  ]
+}

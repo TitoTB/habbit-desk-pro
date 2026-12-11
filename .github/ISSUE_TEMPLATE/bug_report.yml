@@ -1,0 +1,29 @@
+name: Error
+description: Comunicar un problema reproducible sin incluir datos privados.
+body:
+  - type: markdown
+    attributes:
+      value: No adjuntes secretos, tokens, volcados de flash ni copias de Home Assistant.
+  - type: input
+    id: version
+    attributes:
+      label: Versiones
+      description: Home Assistant, integración y compilación del firmware.
+    validations:
+      required: true
+  - type: dropdown
+    id: panel
+    attributes:
+      label: Pantalla Tab5
+      options:
+        - ST7121
+        - ILI9881C / GT911
+        - ST7123 (sin validación física del proyecto)
+        - No lo sé
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Qué ocurre y cómo reproducirlo
+      description: Indica el resultado esperado y el observado. Revisa los datos privados de cualquier captura.
+    validations:
+      required: true

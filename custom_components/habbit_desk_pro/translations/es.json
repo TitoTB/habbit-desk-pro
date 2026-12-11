@@ -1,0 +1,10 @@
+{
+  "config": {
+    "create_entry": {
+      "sidebar_added": "Se ha añadido el configurador al panel lateral de Home Assistant."
+    },
+    "abort": {
+      "already_configured": "El configurador ya está disponible en la barra lateral."
+    }
+  }
+}

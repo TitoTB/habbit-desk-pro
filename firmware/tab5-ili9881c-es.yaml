@@ -1,0 +1,8 @@
+# ILI9881C / GT911 with ESP32-P4 silicon revision below 3.0.
+# Read the chip revision over USB before selecting this firmware.
+packages:
+  base: !include tab5-ili9881c.yaml
+esphome:
+  build_path: build/habbit-tab5-ili9881c-es
+esp32:
+  engineering_sample: true

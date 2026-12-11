@@ -1,0 +1,44 @@
+Home Assistant logo and derived artwork
+
+Home Assistant is a project of the Open Home Foundation. The Home Assistant name
+and logo are trademarks of the Open Home Foundation. Their inclusion identifies
+Home Assistant connectivity and does not imply endorsement or certification.
+
+Provenance of the SVG path:
+https://github.com/simple-icons/simple-icons/blob/14.0.0/icons/homeassistant.svg
+The outline of the locally bundled SVG was compared and matches that reference.
+Local changes: white fill, SVG attributes and accessible title.
+
+The Simple Icons 14.0.0 catalogue identifies the original source as:
+https://github.com/home-assistant/assets/blob/0f69676da79c3881e7dfca6d6c0a5739f88273d8/logo/home-assistant-logo.zip
+Original resource repository and license:
+https://github.com/home-assistant/assets
+https://github.com/home-assistant/assets/blob/master/LICENSE.md
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International:
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Credit the original Home Assistant artwork, link to that license, identify changes,
+and preserve its noncommercial and share-alike conditions for adaptations.
+Do not treat this artwork as MIT or as CC0 merely because it was obtained from
+Simple Icons. Its disclaimer distinguishes collection licensing from icon rights:
+https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md
+
+Derived files in this project retain the original artwork conditions:
+- homeassistant.svg and its frontend copy: white monochrome rendition.
+- homeassistant-offline.svg: opacity adjustment and diagonal disconnected indicator.
+- background-tile.svg: repeated, rotated and translucent logo pattern.
+- habbit-pairing.png: composite of the project mascot and Home Assistant artwork.
+
+These logo assets and adaptations are distinct from the project's MIT source code
+and from the separately authorized mascot, background and printer illustration.
+
+Brand guidance:
+https://contributors.home-assistant.io/brand/name-and-logo/
+https://github.com/OpenHomeFoundation/brand-assets
+Commercial use to promote a product, software or service for sale requires express
+written permission from the Open Home Foundation. A derivative using this code
+does not automatically receive such trademark permission.
+
+Habbit Desk PRO is an independent community project, not an official Home Assistant
+integration or a Works with Home Assistant certified product. The integration's
+own brand icon uses its mascot and background, not the Home Assistant logo.

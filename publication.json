@@ -1,0 +1,14 @@
+{
+  "repository": "TitoTB/habbit-desk-pro",
+  "own_code_license": "MIT",
+  "status": "authorized-for-public-repository-testing",
+  "checks": {
+    "artwork_redistribution_confirmed": true,
+    "marketplace_validators_passed_on_remote": false,
+    "clean_home_assistant_install_verified": false,
+    "public_installer_and_credentials_ready": false,
+    "firmware_update_path_verified": false,
+    "private_vulnerability_reporting_configured": false,
+    "home_assistant_logo_source_and_terms_reviewed": true
+  }
+}

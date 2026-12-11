@@ -1,0 +1,548 @@
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.10.2
+  on_boot:
+    priority: -200
+    then:
+      - select.set:
+          id: dac_output
+          option: LINE1
+      - lambda: |-
+          // Called after actual speaker output, not on download/decoder startup.
+          id(tab5_speaker).add_audio_output_callback([](uint32_t frames, int64_t) {
+            id(runtime).record_assist_audio_output(frames);
+          });
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [habbit_runtime, habbit_portal, habbit_rgb565, habbit_voice, habbit_artwork]
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: DEBUG
+  logs:
+    online_image: WARN
+    http_request: NONE
+
+wifi:
+  reboot_timeout: 0s
+  ap:
+    ssid: !secret setup_ap_ssid
+    password: !secret fallback_password
+
+captive_portal:
+
+habbit_portal:
+
+# Home Assistant provisions a unique key on first pairing; ESPHome persists it.
+# Never put a shared API key in distributed firmware.
+provisioning:
+  timeout: 15min
+
+api:
+  encryption: {}
+  reboot_timeout: 0s
+  homeassistant_services: true
+  homeassistant_states: true
+  on_client_connected:
+    - lambda: id(runtime).remember_home_assistant(client_info, client_address);
+  actions:
+    - action: apply_layout
+      variables:
+        layout: string
+      then:
+        - lambda: id(runtime).apply_layout(layout);
+    - action: preview_assist_popup
+      variables:
+        state: string
+      then:
+        - lambda: id(runtime).preview_assist_popup(state);
+
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+http_request:
+  timeout: 3s
+
+habbit_artwork:
+  id: media_artwork
+  size: 384
+  timeout: 3s
+  on_download_finished:
+    - lambda: id(runtime).media_artwork_finished(true);
+  on_error:
+    - lambda: id(runtime).media_artwork_finished(false);
+
+habbit_runtime:
+  id: runtime
+  render_diagnostics: true
+  offline_logo: ha_offline_logo
+  pairing_logo: ha_pairing_logo
+  background_tile: background_tile
+  main_background: main_background
+  media_artwork: media_artwork
+  calendar_icon_font: large_icon_font
+  calendar_fonts:
+    title: calendar_outfit
+    detail: badge_outfit
+  favorite_icons: [favorite_light, favorite_cover, favorite_printer, favorite_heat, favorite_fan]
+  printer_detail_image: printer_detail_image
+  favorite_ha_logo: favorite_ha_logo
+  offline_font: offline_message_font
+  small_text_font: small_text_font
+  assist_question_font: assist_question_font
+  assist_answer_font: assist_answer_font
+  pairing_title_font: pairing_title_font
+  pairing_ip_font: pairing_ip_font
+  header_icons: header_icon_font
+  mdi_icons: all_mdi_icons
+  weather_icons: weather_icon_font
+  forecast_icons: forecast_icon_font
+  forecast_temperature_font: forecast_temperature_font
+  header_clock: ha_clock
+  battery_level: tab5_battery_level
+  clock_fonts:
+    outfit: desk_clock_outfit
+    figtree: desk_clock_figtree
+    space_grotesk: desk_clock_space_grotesk
+    rajdhani: desk_clock_rajdhani
+  badge_fonts:
+    roboto: offline_message_font
+    outfit: badge_outfit
+    figtree: badge_figtree
+    space_grotesk: badge_space_grotesk
+    rajdhani: badge_rajdhani
+  clock_images: [desk_active, desk_idle]
+  assist_player: tab5_player
+  backlight: backlight
+  demo_mode: false
+  setup_qr: wifi_setup_qr
+  setup_watermark: wifi_setup_watermark
+  setup_ap_ssid: !secret setup_ap_ssid
+  setup_ap_password: !secret fallback_password
+  on_assist:
+    - if:
+        condition: voice_assistant.is_running
+        then:
+          - voice_assistant.stop:
+          - lambda: id(runtime).cancel_assist_session();
+        else:
+          - if:
+              condition:
+                media_player.is_announcing: tab5_player
+              then:
+                - media_player.stop:
+                    id: tab5_player
+                    announcement: true
+                - lambda: id(runtime).cancel_assist_session();
+              else:
+                - if:
+                    condition: voice_assistant.connected
+                    then:
+                      - lambda: id(runtime).begin_assist_session();
+                      - lambda: |-
+                          if(!id(voice_controller).start_request())id(runtime).set_assist_error(id(voice_controller).status());
+                    else:
+                      - lambda: id(runtime).begin_assist_session();
+                      - lambda: id(runtime).set_assist_error("Assist no está conectado a Home Assistant");
+
+  on_assist_stop:
+    - lambda: id(voice_controller).cancel_request();
+    - voice_assistant.stop:
+    - lambda: id(assist_microphone_source).stop();
+    - if:
+        condition:
+          media_player.is_announcing: tab5_player
+        then:
+          - media_player.stop:
+              id: tab5_player
+              announcement: true
+    - lambda: id(runtime).cancel_assist_session();
+
+image:
+  - platform: file
+    file: assets/printer-detail.png
+    id: printer_detail_image
+    type: GRAYSCALE
+    transparency: alpha_channel
+  - platform: file
+    file: assets/homeassistant.svg
+    id: favorite_ha_logo
+    resize: 56x56
+    type: GRAYSCALE
+    transparency: alpha_channel
+  - platform: file
+    file: assets/favorite-light.svg
+    id: favorite_light
+    type: GRAYSCALE
+    transparency: alpha_channel
+  - platform: file
+    file: assets/favorite-cover.svg
+    id: favorite_cover
+    type: GRAYSCALE
+    transparency: alpha_channel
+  - platform: file
+    file: assets/favorite-printer.svg
+    id: favorite_printer
+    type: GRAYSCALE
+    transparency: alpha_channel
+  - platform: file
+    file: assets/favorite-heat.svg
+    id: favorite_heat
+    type: GRAYSCALE
+    transparency: alpha_channel
+  - platform: file
+    file: assets/favorite-fan.svg
+    id: favorite_fan
+    type: GRAYSCALE
+    transparency: alpha_channel
+  - platform: habbit_rgb565
+    file: assets/main-background-v2.jpg
+    id: main_background
+    type: RGB565
+    size: 1280x720
+  - platform: file
+    file: assets/desk-active.png
+    id: desk_active
+    resize: 420x420
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/desk-idle.png
+    id: desk_idle
+    resize: 420x420
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/background-tile.svg
+    id: background_tile
+    type: GRAYSCALE
+    transparency: alpha_channel
+  - platform: file
+    file: assets/habbit-pairing.png
+    id: ha_pairing_logo
+    resize: 506x421
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/wifi-watermark.svg
+    id: wifi_setup_watermark
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/setup-wifi.png
+    id: wifi_setup_qr
+    type: RGB565
+  - platform: file
+    file: assets/homeassistant-offline.svg
+    id: ha_offline_logo
+    resize: 224x224
+    type: RGB565
+    transparency: alpha_channel
+
+time:
+  - platform: homeassistant
+    id: ha_clock
+
+font:
+  - file: assets/Roboto.ttf
+    id: small_text_font
+    size: 24
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: "áéíóúñÁÉÍÓÚÑ¿¡°µ³²₂₃ΩªºäëïöüÄËÏÖÜ—"
+  - file: assets/Roboto.ttf
+    id: assist_question_font
+    size: 36
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: "áéíóúüñÁÉÍÓÚÜÑ¿¡°µ³²₂₃Ω\u00AA\u00BA\u00E4\u00EB\u00EF\u00F6"
+  - file: assets/Roboto-Bold.ttf
+    id: assist_answer_font
+    size: 44
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: "áéíóúüñÁÉÍÓÚÜÑ¿¡°µ³²₂₃Ω\u00AA\u00BA\u00E4\u00EB\u00EF\u00F6"
+  - file: assets/Badge-Outfit-Medium.ttf
+    id: badge_outfit
+    size: 30
+    bpp: 4
+    glyphs: &outfit_glyphs " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡°µ³²"
+    extras:
+      - file: assets/Roboto.ttf
+        glyphs: "·₂₃Ω\u00AA\u00BA\u00E4\u00EB\u00EF\u00F6\u2014"
+  - file: assets/Badge-Outfit-Medium.ttf
+    id: calendar_outfit
+    size: 30
+    bpp: 4
+    glyphs: *outfit_glyphs
+    extras:
+      - file: assets/Roboto.ttf
+        glyphs: "\u00A0¢£¥©®·×÷Ω–—‘’“”•…₂₃€™−\u00AA\u00BA\u00E4\u00EB\u00EF\u00F6"
+  - file: assets/Badge-Figtree-Regular.ttf
+    id: badge_figtree
+    size: 30
+    bpp: 4
+    glyphs: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡°µ³²₂₃"
+    extras:
+      - file: assets/Roboto.ttf
+        glyphs: "Ω\u00AA\u00BA\u00E4\u00EB\u00EF\u00F6\u2014"
+  - file: assets/Badge-SpaceGrotesk-Medium.ttf
+    id: badge_space_grotesk
+    size: 30
+    bpp: 4
+    glyphs: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡°µ³²₂₃Ω"
+    extras:
+      - file: assets/Roboto.ttf
+        glyphs: "\u00AA\u00BA\u00E4\u00EB\u00EF\u00F6\u2014"
+  - file: assets/Badge-Rajdhani-Medium.ttf
+    id: badge_rajdhani
+    size: 30
+    bpp: 4
+    glyphs: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡°"
+    extras:
+      - file: assets/Roboto.ttf
+        glyphs: "µ³²₂₃Ω\u00AA\u00BA\u00E4\u00EB\u00EF\u00F6\u2014"
+  - file: assets/Clock-Outfit-Medium.ttf
+    id: desk_clock_outfit
+    size: 144
+    bpp: 4
+    glyphs: "0123456789:-"
+  - file: assets/Clock-Figtree-Regular.ttf
+    id: desk_clock_figtree
+    size: 144
+    bpp: 4
+    glyphs: "0123456789:-"
+  - file: assets/Clock-SpaceGrotesk-Medium.ttf
+    id: desk_clock_space_grotesk
+    size: 144
+    bpp: 4
+    glyphs: "0123456789:-"
+  - file: assets/Clock-Rajdhani-Medium.ttf
+    id: desk_clock_rajdhani
+    size: 144
+    bpp: 4
+    glyphs: "0123456789:-"
+  - file: assets/Weather-Symbols-Rounded.ttf
+    id: weather_icon_font
+    size: 36
+    bpp: 4
+    glyphs: &weather_glyphs
+      - "\U0000F157"
+      - "\U0000F159"
+      - "\U0000F172"
+      - "\U0000F15C"
+      - "\U0000F176"
+      - "\U0000F61F"
+      - "\U0000E2CD"
+      - "\U0000F61D"
+      - "\U0000E818"
+      - "\U0000F67F"
+      - "\U0000EBDB"
+      - "\U0000EFD8"
+      - "\U0000F083"
+  - file: assets/Weather-Symbols-Rounded.ttf
+    id: forecast_icon_font
+    size: 76
+    bpp: 4
+    glyphs: *weather_glyphs
+  - file: assets/materialdesignicons-webfont.ttf
+    id: large_icon_font
+    size: 76
+    bpp: 4
+    glyphs: ["\U000F00ED", "\U000F1398", "\U000F050F", "\U000F058E", "\U000F0F54", "\U000F07E4",
+             "\U000F0D43", "\U000F00DE", "\U000F0241", "\U000F0079", "\U000F058C", "\U000F012A",
+             "\U000F029A", "\U000F06D0", "\U000F01AC", "\U000F05C3"]
+  - file: assets/materialdesignicons-webfont.ttf
+    id: all_mdi_icons
+    size: 36
+    bpp: 2
+    # The complete bank is losslessly decompressed into PSRAM by habbit_runtime.
+    glyphs: ["\U000F050F"]
+  - file: assets/materialdesignicons-webfont.ttf
+    id: header_icon_font
+    size: 36
+    bpp: 4
+    glyphs:
+      - "\U000F0493"
+      - "\U000F1398"
+      - "\U000F036C"
+      - "\U000F092E"
+      - "\U000F092F"
+      - "\U000F091F"
+      - "\U000F0922"
+      - "\U000F0925"
+      - "\U000F0928"
+      - "\U000F0581"
+      - "\U000F057F"
+      - "\U000F0580"
+      - "\U000F057E"
+      - "\U000F06A5"
+      - "\U000F0091"
+      - "\U000F008E"
+      - "\U000F007A"
+      - "\U000F007B"
+      - "\U000F007C"
+      - "\U000F007D"
+      - "\U000F007E"
+      - "\U000F007F"
+      - "\U000F0080"
+      - "\U000F0081"
+      - "\U000F0082"
+      - "\U000F0079"
+      - "\U000F050F"
+      - "\U000F058E"
+      - "\U000F0F54"
+      - "\U000F07E4"
+      - "\U000F0D43"
+      - "\U000F00DE"
+      - "\U000F0241"
+      - "\U000F058C"
+      - "\U000F012A"
+      - "\U000F029A"
+      - "\U000F06D0"
+      - "\U000F01AC"
+      - "\U000F05C3"
+      - "\U000F0387"
+      - "\U000F04AE"
+      - "\U000F04AD"
+      - "\U000F040A"
+      - "\U000F03E4"
+  - file: assets/Roboto-Bold.ttf
+    id: pairing_ip_font
+    size: 30
+    bpp: 4
+    glyphs: " .0123456789-°CF"
+  - file: assets/Roboto-Bold.ttf
+    id: forecast_temperature_font
+    size: 24
+    bpp: 4
+    glyphs: " %-.0123456789CFILRabcdeilnorstuvxy°·"
+  - file: assets/Roboto-Bold.ttf
+    id: pairing_title_font
+    size: 36
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: " !ADHOPRabcdehikmnorstu\u0023\u0025\u0027\u0028\u0029\u002B\u002C\u002D\u002E\u002F\u0030\u0031\u0032\u0033\u0034\u0035\u0036\u0037\u0038\u0039\u003A\u003F\u0042\u0043\u0045\u0046\u0047\u0049\u004A\u004B\u004C\u004D\u004E\u0051\u0053\u0054\u0055\u0056\u0057\u0059\u005A\u005B\u005C\u005D\u005F\u0066\u0067\u006A\u006C\u0070\u0071\u0076\u0077\u0078\u0079\u007A\u00A1\u00AA\u00B0\u00B3\u00B5\u00BA\u00BF\u00C1\u00C9\u00CD\u00D1\u00D3\u00DA\u00E1\u00E4\u00E9\u00EB\u00ED\u00EF\u00F1\u00F3\u00F6\u00FA\u00FC\u2014"
+  - file: assets/Roboto.ttf
+    id: offline_message_font
+    size: 30
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: "áéíóúüñÁÉÍÓÚÜÑ¿¡°µ³²₂₃Ω\u00AA\u00BA\u00E4\u00EB\u00EF\u00F6"
+
+lvgl:
+  id: ui
+  displays: tab5_display
+  touchscreens: tab5_touch
+  rotation: 90
+  color_depth: 16
+  # Complete a full-screen modal redraw before flushing it to the display.
+  # Avoid presenting its upper/lower halves as separate partial-buffer flushes.
+  buffer_size: 100%
+  default_font: small_text_font
+  bg_color: 0x101418
+  widgets:
+    - label:
+        text: "Iniciando Habbit Desk PRO..."
+        align: CENTER
+
+media_player:
+  - platform: speaker
+    id: tab5_player
+    name: Altavoz
+    buffer_size: 100000
+    volume_initial: 80%
+    announcement_pipeline:
+      speaker: tab5_speaker
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 1
+
+voice_assistant:
+  id: assist
+  microphone:
+    id: assist_microphone_source
+    microphone: tab5_microphone
+  media_player: tab5_player
+  use_wake_word: false
+  on_start:
+    - if:
+        condition: voice_assistant.is_running
+        then:
+          - lambda: id(runtime).begin_assist_session();
+  on_listening:
+    - lambda: id(voice_controller).listening();
+    - lambda: id(runtime).set_assist_state(1);
+  on_stt_vad_end:
+    # Release this subscriber explicitly before playback takes the shared bus.
+    # stop() on MicrophoneSource is idempotent, including the native VA stop.
+    - lambda: |-
+        id(assist_microphone_source).stop();
+        id(voice_controller).heard();
+        id(runtime).set_assist_state(2);
+  on_stt_end:
+    - lambda: |-
+        id(assist_microphone_source).stop();
+        id(runtime).set_assist_transcript(x);
+  on_tts_start:
+    - lambda: |-
+        id(assist_microphone_source).stop();
+        id(runtime).set_assist_response(x);
+  on_end:
+    - lambda: |-
+        id(voice_controller).heard();
+        id(voice_controller).finish();
+        id(assist_microphone_source).stop();
+        id(runtime).finish_assist_session();
+  on_error:
+    - lambda: |-
+        id(voice_controller).heard();
+        id(voice_controller).finish();
+        id(assist_microphone_source).stop();
+        id(runtime).set_assist_error(code);
+
+micro_wake_word:
+  id: wake_detector
+  microphone:
+    id: wake_microphone_source
+    microphone: tab5_microphone
+  models: []
+  stop_after_detection: true
+  on_wake_word_detected:
+    - lambda: id(voice_controller).start_request(wake_word);
+
+habbit_voice:
+  id: voice_controller
+  assistant: assist
+  detector: wake_detector
+  microphone_source: assist_microphone_source
+  wake_microphone_source: wake_microphone_source
+  player: tab5_player
+
+text_sensor:
+  - platform: template
+    name: Estado de voz
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: return id(voice_controller).status();
+  - platform: template
+    name: Estado del diseno
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: return id(runtime).status();
+  - platform: template
+    name: Revision del diseno
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: return id(runtime).revision();
+
+button:
+  - platform: restart
+    name: Reiniciar
+    entity_category: diagnostic

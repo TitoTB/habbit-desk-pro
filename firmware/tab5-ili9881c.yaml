@@ -1,0 +1,9 @@
+substitutions:
+  name: habbit-desk-pro
+  friendly_name: Habbit Desk PRO
+esphome:
+  build_path: build/habbit-tab5-ili9881c
+packages:
+  common: !include packages/common.yaml
+  hardware: !include packages/tab5-hardware.yaml
+  panel: !include packages/panel-ili9881c.yaml

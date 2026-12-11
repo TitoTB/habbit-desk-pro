@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "blocks": [],
+  "header": {
+    "language": "es",
+    "date_format": "long",
+    "temperature_unit": "celsius"
+  },
+  "clock_area": {
+    "enabled": true,
+    "font": "outfit",
+    "time_format": "24h",
+    "mascot": "habbit_avocado",
+    "animation_effect": "floating",
+    "image_interval_seconds": 10,
+    "badge_font": "space_grotesk",
+    "badge": [
+      {
+        "entity": "sensor.habbit_test_temperature",
+        "icon": "mdi:thermometer",
+        "decimals": 0
+      },
+      {
+        "entity": "sensor.habbit_test_humidity",
+        "icon": "mdi:water-percent",
+        "decimals": 0
+      },
+      {
+        "entity": "sensor.habbit_test_air_quality",
+        "history_entity": "sensor.habbit_test_carbon_dioxide",
+        "icon": "mdi:molecule-co2",
+        "display": {
+          "rules": [
+            {
+              "op": "eq",
+              "value": "poor",
+              "text": "KO",
+              "color": "#E65476"
+            }
+          ],
+          "default": "OK"
+        }
+      }
+    ],
+    "badge_interval_seconds": 10
+  },
+  "favorites": {
+    "enabled": true,
+    "light": "light.habbit_test_ceiling",
+    "cover1": "cover.habbit_test_blind_1",
+    "cover2": "cover.habbit_test_blind_2",
+    "printer": "switch.habbit_test_3d_printer",
+    "climate": "climate.habbit_test_heating",
+    "fan": "fan.habbit_test_ceiling",
+    "temperature": "sensor.habbit_test_temperature",
+    "fan_threshold": 23
+  }
+}

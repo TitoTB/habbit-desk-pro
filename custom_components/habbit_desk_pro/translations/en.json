@@ -1,0 +1,10 @@
+{
+  "config": {
+    "create_entry": {
+      "sidebar_added": "The editor has been added to the Home Assistant sidebar."
+    },
+    "abort": {
+      "already_configured": "The editor is already available in the sidebar."
+    }
+  }
+}

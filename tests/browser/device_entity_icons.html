@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="../../custom_components/habbit_desk_pro/frontend/editor.css">
+<style>body{background:#152128;color:white}#detail{--px:.7px;width:828.8px;height:380.8px;background:#42707b}#fields{max-width:1000px}output{display:block;margin:16px}</style>
+<output id="result">WAIT</output><div id="detail"></div><div id="fields"></div>
+<script type="module">
+import {FavoriteSettings,homeFavoritesFromMenu} from '../../custom_components/habbit_desk_pro/frontend/favorites.js';
+import {renderDeviceDetail} from '../../custom_components/habbit_desk_pro/frontend/device-detail-preview.js';
+customElements.define('ha-icon',class extends HTMLElement{connectedCallback(){this.textContent='•';}});
+const root=document.querySelector('#fields'),detail=document.querySelector('#detail'),result=document.querySelector('#result');
+const check=(condition,text)=>{if(!condition)throw Error(text);};
+const states={'light.study':{state:'on',attributes:{friendly_name:'Luz del estudio',supported_color_modes:['brightness'],brightness:180}},'switch.desk':{state:'off',attributes:{friendly_name:'Enchufe del escritorio'}}};
+let items=[{entity:'light.study',name:'Estudio',icon:'mdi:lightbulb',action:'detail',favorite:true},{entity:'switch.desk',name:'Escritorio',icon:'mdi:desk',action:'detail',favorite:false}],home=[],errors=[];
+const draw=()=>{detail.replaceChildren();detail.className='';renderDeviceDetail(detail,items[0],{favorites:{devices:items}},states);};
+const editor=new FavoriteSettings(root,{menu:true,getBadges:()=>items,getConfig:()=>({devices:items,items:home}),getStates:()=>states,onChange:values=>{items=values;home=homeFavoritesFromMenu(items,{devices:items,items:home});draw();},onError:text=>errors.push(text)});
+const edit=()=>root.querySelector('[data-action="edit-favorite"]').click();
+const change=(input,value)=>{input.value=value;input.dispatchEvent(new Event('change'));};
+try{
+editor.render();draw();edit();
+check(root.textContent.includes('Nombre del dispositivo') && !root.textContent.includes('Nombre en el menú'),'Etiqueta individual incorrecta');
+const group=root.querySelector('.device-group-list input[value="switch.desk"]');group.checked=true;group.dispatchEvent(new Event('change'));
+check(items.length===1 && root.textContent.includes('Nombre del grupo'),'Etiqueta de grupo incorrecta');
+check(root.querySelectorAll('[data-entity-icon]').length===2,'Faltan iconos por entidad');
+check(items[0].entity_icons['switch.desk']==='mdi:desk','Agrupar pierde el icono del segundo dispositivo');
+change(root.querySelector('[data-entity-icon="light.study"]'),'');
+check(items[0].entity_icons['light.study']==='' && items[0].entity_icons['switch.desk']==='mdi:desk','Los iconos no son independientes');
+let light=detail.querySelector('[data-entity="light.study"]'),sw=detail.querySelector('[data-entity="switch.desk"]');
+check(light.querySelector('.device-light-toggle') && !light.querySelector('.device-light-power'),'La luz sin icono no muestra interruptor');
+check(sw.querySelector('.device-switch-icon') && !sw.querySelector('.device-switch-thumb'),'El switch con icono muestra un deslizador');
+light.querySelector('.device-light-toggle').click();check(light.querySelector('.device-light-status').textContent==='Apagado','No alterna la luz');
+const swButton=sw.querySelector('.device-switch-icon');swButton.click();check(swButton.getAttribute('aria-checked')==='true','El icono del switch no alterna');
+light.querySelector('[data-mode="brightness"]').click();check(!light.querySelector('.device-light-dimmer').hidden,'La luz sin icono pierde el brillo');
+change(root.querySelector('[data-entity-icon="switch.desk"]'),'');check(detail.querySelector('[data-entity="switch.desk"] .device-switch-thumb'),'El switch sin icono no muestra interruptor');
+change(root.querySelector('[data-entity-icon="switch.desk"]'),'mdi:desk');
+check(home[0].entity_icons['light.study']==='' && home[0].entity_icons['switch.desk']==='mdi:desk','Los favoritos pierden los iconos de detalle');
+change(root.querySelector('[data-entity-icon="switch.desk"]'),'bad icon!');check(errors.length===1 && items[0].entity_icons['switch.desk']==='mdi:desk','Acepta un icono inválido');
+[...root.querySelectorAll('button')].find(button=>button.textContent==='Desagrupar').click();
+check(items.length===2 && items[0].icon==='' && items[1].icon==='mdi:desk','Desagrupar pierde los iconos');
+check(!items.some(item=>item.entity_icons) && root.textContent.includes('Nombre del dispositivo'),'Quedan datos de grupo huérfanos');
+const iconField=[...root.querySelectorAll('label.badge-field')].find(field=>field.firstChild.textContent==='Icono');change(iconField.querySelector('input'),'mdi:ceiling-light');
+check(items[0].icon==='mdi:ceiling-light' && detail.querySelector('.device-light-power'),'El icono individual no se actualiza');
+items=[{...items[0],entities:['light.study','switch.desk']}];editor.open=new Set([0]);editor.render();const groupIcon=[...root.querySelectorAll('label.badge-field')].find(field=>field.firstChild.textContent==='Icono del grupo');change(groupIcon.querySelector('input'),'mdi:home');check(items[0].entity_icons['light.study']==='mdi:ceiling-light','El icono del grupo modifica el de la entidad principal');
+if(location.search.includes('visual')){items=[{...items[0],entities:['light.study','switch.desk'],entity_icons:{'light.study':'','switch.desk':'mdi:desk'}}];editor.open=new Set([0]);editor.render();draw();}
+result.textContent='PASS nombres por dispositivo/grupo, iconos independientes, conservación al agrupar/desagrupar, toggle de luces/switches y brillo';
+}catch(error){result.textContent='FAIL '+error.stack;}
+</script>

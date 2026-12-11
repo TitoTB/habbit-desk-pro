@@ -1,0 +1,24 @@
+display:
+  - platform: mipi_dsi
+    id: tab5_display
+    model: M5STACK-TAB5
+    update_interval: never
+    auto_clear_enabled: false
+touchscreen:
+  - platform: gt911
+    id: tab5_touch
+    on_touch:
+      - lambda: id(runtime).record_touch(true);
+    on_release:
+      - lambda: id(runtime).record_touch(false);
+    display: tab5_display
+    interrupt_pin: GPIO23
+    update_interval: never
+    reset_pin:
+      pi4ioe5v6408: pi4ioe1
+      number: 5
+    calibration:
+      x_min: 0
+      x_max: 720
+      y_min: 0
+      y_max: 1280

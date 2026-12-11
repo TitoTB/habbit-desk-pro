@@ -1,0 +1,858 @@
+:host, :root { --habbit-surface: #121b2433; --habbit-surface-active: #121b2466; }
+:host {
+  color-scheme: light dark;
+  --studio-bg: light-dark(#edf3f1, #101a20);
+  --studio-header: light-dark(#f7fbf9, #152128);
+  --studio-panel: light-dark(#fcfefd, #17242c);
+  --studio-float: light-dark(#ffffff, #1e3039);
+  --studio-ink: light-dark(#172d2c, #eef6f4);
+  --studio-muted: light-dark(#506765, #a5b8b8);
+  --studio-rule: light-dark(#cedbd6, #32464e);
+  --studio-accent: light-dark(#126558, #a4e2cd);
+  --studio-accent-ink: light-dark(#ffffff, #132d26);
+  --studio-mist: light-dark(#ddede6, #233c3c);
+  --studio-pad: clamp(14px, 3.2vw, 36px);
+  display: block;
+  min-height: 100%;
+  background: var(--studio-bg);
+  color: var(--studio-ink);
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+:host([data-theme="dark"]) { color-scheme: dark; }
+:host([data-theme="light"]) { color-scheme: light; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:where(h1, h2, p) { margin: 0; }
+:where(button, select, input) { font: inherit; color: inherit; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .58; }
+:where(button, select, input):focus-visible { outline: 2px solid var(--studio-accent); outline-offset: 3px; }
+ha-icon { flex: none; }
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px var(--studio-pad);
+  min-height: 63px;
+  background: var(--studio-header);
+  border-bottom: 1px solid var(--studio-rule);
+}
+.brand, .target { display: flex; align-items: center; min-width: 0; gap: 10px; }
+.brand { font-size: 16px; letter-spacing: -.022em; }
+.brand img { display: block; flex: none; }
+.target { color: var(--studio-muted); }
+.target label { font-size: 12px; white-space: nowrap; }
+.target select { min-width: 0; max-width: min(32vw, 360px); }
+ha-menu-button { margin-inline-start: -10px; }
+
+main { padding: var(--studio-pad); }
+.intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+h1 { font-size: clamp(25px, 4.2vw, 40px); line-height: 1.08; font-weight: 650; letter-spacing: -.052em; }
+h2 { font-size: clamp(21px, 2.4vw, 26px); line-height: 1.15; font-weight: 650; letter-spacing: -.035em; }
+.intro p { margin-top: 5px; color: var(--studio-muted); font-size: 12px; }
+
+.preview-stage { position: relative; }
+.screen {
+  --px: calc(100cqw / 1280);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: clamp(10px, 2vw, 23px);
+  background: #526e62 url("preview/wallpaper.png") center / 100% 100%;
+  color: #f1f5f9;
+  font-family: "Habbit Roboto", sans-serif;
+  box-shadow: 0 0 0 clamp(3px, .55vw, 6px) light-dark(#243c41, #080f14), 0 14px 34px #0613112a;
+}
+.screen .hotspot {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.hotspot[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px #c6f7df, 0 0 0 2px #143e3d44; }
+.screen .hotspot:hover { background-color: #d9f6eb16; }
+.screen .hotspot:focus-visible { outline: 2px solid #effff5; outline-offset: -3px; }
+.screen .top-strip {
+  inset: 0 0 auto;
+  height: calc(80 * var(--px));
+  padding: 0 calc(24 * var(--px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  background: var(--habbit-surface);
+  border-bottom: calc(1 * var(--px)) solid #eaf5ff2a;
+  border-radius: 0;
+  font-size: calc(30 * var(--px));
+}
+.weather, .quick-status { display: flex; align-items: center; gap: calc(16 * var(--px)); white-space: nowrap; }
+.weather { min-width: 0; }
+#preview-temperature { font-family: "Habbit Roboto Bold", sans-serif; font-weight: 400; }
+#preview-date { overflow: hidden; text-overflow: ellipsis; }
+#preview-battery:empty { display: none; }
+#preview-weather { font: calc(36 * var(--px)) / 1 "Habbit Weather", sans-serif; }
+.screen ha-icon { --mdc-icon-size: calc(36 * var(--px)); }
+.screen .clock-area { left: calc(12 * var(--px)); top: calc(80 * var(--px)); width: calc(480 * var(--px)); height: calc(520 * var(--px)); text-align: center; }
+.screen .clock-area.without-badges { height: calc(584 * var(--px)); }
+.clock {
+  position: absolute;
+  top: calc(34 * var(--px));
+  inset-inline: 0;
+  text-align: center;
+  font: 400 calc(144 * var(--px)) / 1 "Habbit Clock Outfit", sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.clock.hour12 { inset-inline-end: calc(60 * var(--px)); }
+.clock small { position: absolute; left: calc(425 * var(--px)); top: calc(22 * var(--px)); font: 400 calc(30 * var(--px)) "Habbit Roboto", sans-serif; color: #94a3b8; }
+#preview-mascot { position: absolute; top: calc(80 * var(--px)); left: calc(30 * var(--px)); width: calc(420 * var(--px)); height: calc(420 * var(--px)); object-fit: contain; pointer-events: none; }
+.without-badges .clock { top: calc(66 * var(--px)); }
+.without-badges #preview-mascot { top: calc(112 * var(--px)); }
+.floating { animation: mascot-float 4.4s ease-in-out infinite; }
+@keyframes mascot-float { 50% { transform: translateY(-.85cqw); } }
+@media (prefers-reduced-motion: reduce) { .floating { animation: none; } }
+.screen .badges {
+  left: calc(12 * var(--px));
+  top: calc(600 * var(--px));
+  width: calc(480 * var(--px));
+  height: calc(64 * var(--px));
+  grid-template-columns: minmax(0, 1fr);
+}
+.screen .widgets { left: calc(536 * var(--px)); top: calc(112 * var(--px)); width: calc(688 * var(--px)); height: calc(428 * var(--px)); }
+.screen .favorites { left: calc(524 * var(--px)); top: calc(584 * var(--px)); width: calc(716 * var(--px)); height: calc(96 * var(--px)); }
+.screen :is(.clock-area, .badges, .favorites) { display: grid; align-content: center; }
+.area-empty {
+  display: block;
+  margin-inline: .4cqw;
+  padding: .85cqw .4cqw;
+  color: #f3f7f4;
+  background: #20342e52;
+  border: 1px dashed #d4f0e359;
+  border-radius: 9px;
+  text-align: center;
+  font-size: clamp(10px, 1.55cqw, 17px);
+  font-weight: 550;
+}
+:is(.badge-items, .widget-items, .favorite-items):empty { display: none; }
+:is(.badge-items, .widget-items, .favorite-items):not(:empty) + .area-empty { display: none; }
+.badge-items {
+  display: flex;
+  position: relative;
+  justify-content: center;
+  gap: calc(12 * var(--px));
+  width: 100%;
+  min-width: 0;
+  height: calc(64 * var(--px));
+}
+.badge-items.sliding { clip-path: inset(calc(-8 * var(--px)) 0 calc(-12 * var(--px))); }
+.badge-items.sliding .badge-pill { position: absolute; top: 0; }
+.badge-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(14 * var(--px));
+  flex: 0 0 auto;
+  max-width: 48.75%;
+  height: 100%;
+  padding: 0 calc(26 * var(--px));
+  background: var(--habbit-surface);
+  border: calc(1 * var(--px)) solid #344c5637;
+  border-radius: 99px;
+  box-shadow: 0 calc(3 * var(--px)) calc(10 * var(--px)) #0000002d;
+  font-size: calc(30 * var(--px));
+}
+.badge-pill > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge-pill ha-icon { color: #fff; }
+.badge-pill.critical::before, .badge-pill.critical::after { content: ""; position: absolute; pointer-events: none; }
+.badge-pill.critical::before { inset: 0; border-radius: inherit; background: #d9485530; }
+.badge-pill.critical::after { top: calc(-5 * var(--px)); right: calc(2 * var(--px)); width: calc(18 * var(--px)); height: calc(18 * var(--px)); border-radius: 50%; background: #c9757c; }
+.badge-pill.critical > * { position: relative; }
+.widget-items { position: absolute; inset: 0; }
+.preview-widget {
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  --progress-color: #253e48;
+  position: absolute;
+  isolation: isolate;
+  inset-inline: 0;
+  height: calc(132 * var(--px));
+  overflow: hidden;
+  border: calc(1 * var(--px)) solid #344c5626;
+  border-radius: calc(18 * var(--px));
+  background: var(--habbit-surface);
+  color: #fff;
+  box-shadow: 0 calc(3 * var(--px)) calc(10 * var(--px)) #0000001f;
+}
+.preview-widget.calendar { top: 0; }
+.preview-widget.media { top: calc(148 * var(--px)); }
+.preview-widget.goal { top: calc(296 * var(--px)); }
+.preview-widget.dimmed { opacity: .698; border-color: #344c5637; box-shadow: 0 calc(3 * var(--px)) calc(10 * var(--px)) #0000002d; }
+.widget-backdrop, .widget-progress { position: absolute; inset: 0 auto 0 0; height: 100%; pointer-events: none; }
+.widget-backdrop { width: 100%; object-fit: cover; opacity: .35; }
+.widget-progress { width: var(--progress, 0%); background: var(--progress-color); opacity: .608; }
+.media .widget-progress { background: #102c38; opacity: .4; }
+.goal .widget-progress { opacity: .459; }
+.widget-art {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 50%;
+  left: calc(23 * var(--px));
+  width: calc(76 * var(--px));
+  height: calc(76 * var(--px));
+  transform: translateY(-50%);
+}
+.widget-art ha-icon { --mdc-icon-size: calc(64 * var(--px)); }
+.media .widget-art {
+  left: calc(19 * var(--px));
+  width: calc(88 * var(--px));
+  height: calc(88 * var(--px));
+  background: #0b1f299c;
+  border-radius: calc(13 * var(--px));
+  overflow: hidden;
+}
+.media .widget-art ha-icon { --mdc-icon-size: calc(36 * var(--px)); }
+.widget-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.widget-copy {
+  position: absolute;
+  display: grid;
+  gap: calc(8 * var(--px));
+  left: calc(123 * var(--px));
+  right: calc(26 * var(--px));
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: calc(30 * var(--px));
+  line-height: 1.14;
+}
+.media .widget-copy { right: calc(248 * var(--px)); }
+.goal .widget-copy, .vacuum .widget-copy, .printer .widget-copy { left: calc(118 * var(--px)); right: calc(168 * var(--px)); }
+.widget-copy > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.widget-copy strong { font-family: "Habbit Text Outfit", "Habbit Roboto", sans-serif; font-weight: 400; }
+.widget-copy > span { opacity: .8; }
+.calendar .widget-copy > span { font-family: "Habbit Text Outfit", "Habbit Roboto", sans-serif; opacity: .745; }
+.widget-percent { position: absolute; top: 50%; right: calc(25 * var(--px)); transform: translateY(-50%); font: calc(44 * var(--px)) "Habbit Roboto Bold", sans-serif; }
+.unavailable .widget-percent { opacity: .627; }
+.reserve .widget-progress { display:none; }
+.reserve .widget-copy { top:calc(32 * var(--px));left:calc(118 * var(--px));right:calc(24 * var(--px));transform:none;display:block;line-height:calc(36 * var(--px)); }
+.reserve .widget-copy strong { display:block;width:calc(100% - 144 * var(--px));font-size:calc(30 * var(--px)); }
+.reserve .widget-percent { top:calc(32 * var(--px));transform:none;font:calc(30 * var(--px))/calc(36 * var(--px)) "Habbit Text Space Grotesk",sans-serif; }
+.reserve-track { position:absolute;left:calc(118 * var(--px));top:calc(78 * var(--px));display:flex;gap:calc(4 * var(--px));height:calc(22 * var(--px)); }
+.reserve-slot { display:block;flex:none;height:100%;border-radius:calc(2 * var(--px));overflow:hidden;background:#f1f7fa1a; }
+.reserve-slot-fill { display:block;height:100%;background:var(--slot-color);border-radius:inherit; }
+.widget-controls { position: absolute; display: flex; gap: calc(7 * var(--px)); left: calc(452 * var(--px)); top: calc(33 * var(--px)); }
+.widget-controls > span { display: grid; place-items: center; width: calc(66 * var(--px)); height: calc(66 * var(--px)); border-radius: 50%; }
+.widget-controls > span:nth-child(2) { background: #132c383a; }
+.widget-controls .inactive { opacity: .37; }
+.favorite-items { display: grid; grid-template-columns: repeat(5, calc(124 * var(--px))); gap: calc(24 * var(--px)); justify-items: center; align-items: center; }
+.favorite-items > span { width: calc(64 * var(--px)); height: calc(64 * var(--px)); background: #fff; mask-position: center; mask-size: contain; mask-repeat: no-repeat; }
+.favorite-items > span:last-child { width: calc(56 * var(--px)); height: calc(56 * var(--px)); }
+.favorite-items > .mdi-favorite { background: transparent; display: grid; place-items: center; }
+.mdi-favorite ha-icon { --mdc-icon-size: calc(64 * var(--px)); }
+.intro { flex-wrap: wrap; }
+
+.zone-info {
+  position: absolute;
+  z-index: 2;
+  left: 44%;
+  top: 55%;
+  width: min(260px, 48%);
+  padding: 12px 14px;
+  border: 1px solid var(--studio-rule);
+  border-radius: 14px;
+  background: var(--studio-float);
+  box-shadow: 0 10px 28px #06191744;
+}
+.preview-stage[data-area="header"] .zone-info { top: 14%; left: auto; right: 5%; }
+.preview-stage[data-area="widgets"] .zone-info { top: 33%; left: auto; right: 53%; }
+.preview-stage[data-area="badges"] .zone-info { top: auto; bottom: 13%; }
+.preview-stage[data-area="favorites"] .zone-info { top: auto; bottom: 17%; left: auto; right: 7%; }
+.zone-head { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; }
+.kicker { display: block; color: var(--studio-accent); font-size: 11px; font-weight: 650; }
+.zone-head strong { display: block; margin-top: 2px; font-size: 15px; line-height: 1.23; }
+.zone-info p { margin-top: 6px; color: var(--studio-muted); font-size: 12px; }
+.icon-button, .text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.icon-button { padding: 5px; }
+.icon-button:hover, .text-button:hover { background: var(--studio-mist); }
+.icon-button ha-icon { --mdc-icon-size: 18px; }
+.zone-info .icon-button ha-icon, .text-button ha-icon { --mdc-icon-size: 14px; }
+.text-button { margin-top: 3px; padding: 4px 0; color: var(--studio-accent); font-size: 12px; font-weight: 650; }
+#workspace { margin-bottom: 23px; }
+
+.settings, #import {
+  padding: clamp(13px, 2.4vw, 22px);
+  background: var(--studio-panel);
+  border: 1px solid var(--studio-rule);
+  border-radius: 16px;
+}
+.section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+#section-title { scroll-margin-top: 18px; }
+#fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+:is(#fields, #import) label { min-width: 0; display: grid; gap: 5px; font-size: 12px; font-weight: 600; }
+#fields :is(select, input[type="number"]) { width: 100%; font-size: 14px; font-weight: 400; }
+#fields label.checkbox { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; }
+.badge-settings { grid-column: 1 / -1; display: grid; gap: 12px; min-width: 0; }
+.badge-toolbar, .badge-rule-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.badge-help, .badge-entity-id { color: var(--studio-muted); font-size: 12px; font-weight: 400; }
+.badge-empty { padding: 24px; text-align: center; color: var(--studio-muted); background: var(--studio-mist); border-radius: 12px; }
+.badge-card { min-width: 0; border: 1px solid var(--studio-rule); border-radius: 12px; }
+.badge-summary { display: flex; align-items: center; gap: 14px; padding: 14px; cursor: pointer; list-style: none; }
+.badge-summary::-webkit-details-marker { display: none; }
+.badge-summary-copy { display: grid; min-width: 0; gap: 3px; }
+.badge-name, .badge-entity-id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge-edit-label { flex: none; margin-inline-start: auto; color: var(--studio-accent); font-size: 12px; }
+.badge-card[open] .badge-summary { border-bottom: 1px solid var(--studio-rule); }
+.badge-sample { display: inline-flex; align-items: center; flex: none; gap: 8px; max-width: 40%; padding: 7px 11px; border-radius: 99px; background: var(--studio-mist); font-weight: 600; }
+.badge-sample.critical { background: light-dark(#f2dbd9, #563b40); }
+.badge-sample ha-icon { --mdc-icon-size: 20px; }
+.badge-card-body { display: grid; gap: 18px; padding: 16px; }
+.badge-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.badge-conditions { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--studio-rule); }
+.badge-conditions h3 { margin: 0; font-size: 14px; font-weight: 650; }
+.badge-conditions > .badge-field { max-width: 480px; }
+.badge-conditions > button { justify-self: start; }
+.badge-rule { display: grid; gap: 12px; border-radius: 10px; padding: 14px; background: var(--studio-bg); }
+.badge-remove { justify-self: end; color: var(--error-color, light-dark(#a22235, #ff9da8)); }
+.widget-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+.widget-priorities { display: grid; gap: 10px; }
+.widget-priority-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.widget-priority-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; background: var(--studio-bg); border-radius: 9px; }
+.widget-tabs button[aria-pressed="true"] { background: var(--studio-mist); border-color: var(--studio-accent); }
+.widget-settings-title { margin: 0; font-size: 16px; }
+.widget-calendar-list { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--studio-rule); border-radius: 10px; }
+.widget-calendar-list legend { padding: 0 6px; font-weight: 600; }
+.widget-calendar-list label { overflow-wrap: anywhere; gap: 12px; }
+.widget-agenda-options summary { cursor: pointer; margin-bottom: 10px; }
+.entity-picker { position: relative; display: grid; gap: 5px; min-width: 0; }
+.entity-picker > input { width: 100%; min-width: 0; font-size: 14px; }
+.entity-results { position: absolute; top: 100%; inset-inline: 0; z-index: 30; max-height: 280px; overflow-y: auto;
+  background: var(--studio-float); border: 1px solid var(--studio-rule); border-radius: 10px; box-shadow: 0 8px 24px #06191730; }
+.entity-results > button { display: grid; width: 100%; gap: 3px; padding: 10px 12px; border: 0; background: transparent;
+  color: var(--studio-ink); text-align: left; border-radius: 0; overflow-wrap: anywhere; }
+.entity-results > button:hover, .entity-results > button.active { background: var(--studio-mist); }
+.entity-results > button[aria-selected="true"] strong { color: var(--studio-accent); }
+.entity-results small { color: var(--studio-muted); font-size: 11px; }
+.entity-results > p { padding: 12px; }
+.favorite-original-symbol { display: inline-block; flex: none; width: 24px; height: 24px; background: currentColor;
+  mask-position: center; mask-size: contain; mask-repeat: no-repeat; }
+.favorite-settings-symbol { display: grid; place-items: center; flex: none; width: 24px; height: 24px; }
+.favorite-fixed { display: flex; align-items: center; gap: 14px; padding: 14px; color: var(--studio-muted); }
+.favorite-fixed .favorite-original-symbol { opacity: .45; }
+.badge-card .badge-field :is(input, select) { width: 100%; min-width: 0; }
+select, input:not([type="checkbox"]), .secondary-button {
+  min-height: 38px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--studio-rule);
+  border-radius: 9px;
+  background: var(--studio-panel);
+  color: var(--studio-ink);
+}
+input[type="checkbox"] { accent-color: var(--studio-accent); width: 17px; height: 17px; margin: 0; }
+#zone-pending { color: var(--studio-muted); }
+.settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--studio-muted);
+  font-size: 12px;
+}
+#section-options:not([hidden]) + .settings-footer { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--studio-rule); }
+#status:empty::before { content: attr(data-hint); }
+#status.error { color: var(--error-color, light-dark(#a22235, #ff9da8)); }
+.actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+#save {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--studio-accent);
+  color: var(--studio-accent-ink);
+  font-weight: 650;
+}
+#save:disabled { background: var(--studio-mist); color: var(--studio-muted); }
+#save ha-icon { --mdc-icon-size: 14px; }
+#import { margin-top: 18px; }
+#import summary { cursor: pointer; }
+#import p { margin: 7px 0; color: var(--studio-muted); }
+
+@media (max-width: 700px) {
+  .target label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .target select { max-width: 36vw; }
+  .preview-stage .zone-info { position: relative; inset: auto !important; width: 100%; margin-top: 8px; }
+}
+@media (max-width: 450px) {
+  header, .brand, .target { gap: 6px; }
+  .brand { font-size: 13px; line-height: 1.2; }
+  .brand img { width: 25px; height: 25px; }
+  .target select { padding-inline: 5px; font-size: 11px; }
+  .quick-status ha-icon:nth-child(-n+3) { display: none; }
+  #fields { grid-template-columns: minmax(0, 1fr); }
+  .badge-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .badge-summary { gap: 8px; padding: 10px; }
+  .badge-sample { max-width: 45%; font-size: 12px; }
+  .badge-edit-label { font-size: 11px; }
+}
+@media (pointer: coarse) {
+  .icon-button, .text-button { min-height: 44px; min-width: 44px; }
+  select, .secondary-button { min-height: 44px; }
+}
+
+/* Studio navigation and paired previews. Each screen keeps its own 1280 × 720 scale. */
+.studio-tabs, .home-sections { display: flex; gap: 5px; }
+.studio-tabs button, .home-sections button { border: 0; background: transparent; color: var(--studio-muted); border-radius: 9px; padding: 9px 14px; white-space: nowrap; }
+.studio-tabs button[aria-selected="true"], .home-sections button[aria-pressed="true"] { background: var(--studio-mist); color: var(--studio-accent); }
+.home-sections { margin-inline-start:auto; flex-wrap:wrap; justify-content:flex-end; max-width:100%; }
+@media (max-width:600px) { .intro .home-sections { margin-inline-start:0; justify-content:flex-start; } }
+.preview-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; }
+.preview-pair figure { min-width: 0; margin: 0; }
+.preview-pair figcaption { color: var(--studio-muted); margin-bottom: 12px; font-size: 12px; font-weight: 600; }
+.welcome { max-width: 640px; text-align: center; margin: 10vh auto; display: grid; gap: 18px; justify-items: center; }
+.welcome > ha-icon { --mdc-icon-size: 64px; color: var(--studio-accent); }
+.welcome p { max-width: 540px; color: var(--studio-muted); }
+.detail-screen { font-family: "Habbit Text Outfit", sans-serif; }
+.detail-screen[data-page="devices"] { cursor:pointer; }
+.detail-title { position: absolute; left: calc(48 * var(--px)); top: calc(39 * var(--px)); font-size: calc(42 * var(--px)); }
+.detail-close { position: absolute; right: calc(48 * var(--px)); top: calc(28 * var(--px)); opacity: .5; }
+.detail-close ha-icon { --mdc-icon-size: calc(84 * var(--px)); }
+.detail-body { position: absolute; inset: calc(134 * var(--px)) calc(48 * var(--px)) calc(48 * var(--px)); font-size: calc(28 * var(--px)); }
+.detail-device-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, calc(160 * var(--px))); align-content: start; gap: calc(20 * var(--px)); padding-inline: calc(122 * var(--px)); }
+.detail-device { height: calc(160 * var(--px)); background: var(--habbit-surface); border-radius: calc(16 * var(--px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(20 * var(--px)); overflow: hidden; padding: calc(15 * var(--px)); }
+.detail-device.is-active { background:var(--habbit-surface-active); }
+.detail-device { border:0; color:inherit; font:inherit; }
+.detail-device { position:relative; }
+.detail-device :is(strong,span) { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
+.detail-device span { font-family: "Habbit Roboto", sans-serif; }
+.detail-empty { grid-column: 1 / -1; margin: auto; text-align: center; opacity: .65; font: calc(27 * var(--px)) "Habbit Roboto", sans-serif; }
+.detail-weather { inset: calc(140 * var(--px)) calc(48 * var(--px)) auto; height: calc(520 * var(--px)); background: var(--habbit-surface); border: calc(1 * var(--px)) solid #344c5637; border-radius: calc(24 * var(--px)); display: grid; place-items: center; }
+.detail-days { position: absolute; left: 50%; top: calc(66 * var(--px)); transform: translateX(-50%); display: flex; gap: calc(13 * var(--px)); }
+.detail-day { position: relative; flex: 0 0 calc(150 * var(--px)); width: calc(150 * var(--px)); height: calc(365 * var(--px)); text-align: center; }
+.detail-day:not(:last-child)::after { content: ""; position: absolute; top: calc(12 * var(--px)); right: calc(-7 * var(--px)); width: calc(1 * var(--px)); height: calc(342 * var(--px)); background: #e4f2f235; }
+.detail-weekday { position: absolute; top: calc(9 * var(--px)); inset-inline: 0; font: calc(30 * var(--px)) "Habbit Roboto", sans-serif; }
+.detail-weather-icon, .detail-weather-image { position: absolute; left: calc(25 * var(--px)); top: calc(82 * var(--px)); width: calc(100 * var(--px)); height: calc(100 * var(--px)); object-fit: contain; }
+.detail-weather-icon { font: calc(76 * var(--px)) / 1.3 "Habbit Weather"; }
+.detail-high { position: absolute; top: calc(215 * var(--px)); inset-inline: 0; font: calc(28 * var(--px)) "Habbit Roboto Bold", sans-serif; }
+.detail-low { position: absolute; top: calc(269 * var(--px)); left: calc(21 * var(--px)); width: calc(108 * var(--px)); height: calc(43 * var(--px)); display: grid; place-items: center; border-radius: calc(13 * var(--px)); background: #1c303842; font: calc(24 * var(--px)) "Habbit Roboto", sans-serif; }
+.detail-rain { position: absolute; top: calc(332 * var(--px)); inset-inline: 0; font: calc(24 * var(--px)) "Habbit Roboto", sans-serif; opacity: .86; }
+.detail-agenda { display: flex; flex-direction: column; gap: calc(16 * var(--px)); }
+.detail-event { background: var(--habbit-surface); border-left: calc(5 * var(--px)) solid; border-radius: calc(12 * var(--px)); padding: calc(20 * var(--px)); display: grid; gap: calc(8 * var(--px)); }
+.detail-event :is(span, small) { opacity: .65; }
+.detail-feature { position: relative; overflow: hidden; min-height: calc(420 * var(--px)); background: var(--habbit-surface); border-radius: calc(24 * var(--px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(20 * var(--px)); padding: calc(25 * var(--px)); }
+.detail-feature::before { content: ""; position: absolute; inset: 0; background: var(--cover) center / cover; opacity: .15; pointer-events: none; }
+.detail-feature > * { position: relative; }
+.detail-feature > strong { font-size: calc(36 * var(--px)); }
+.detail-cover { width: calc(140 * var(--px)); height: calc(140 * var(--px)); object-fit: cover; border-radius: calc(12 * var(--px)); }
+.detail-media-controls { display: flex; gap: calc(40 * var(--px)); }
+.detail-media-controls ha-icon { --mdc-icon-size: calc(52 * var(--px)); }
+@media (max-width: 1050px) { header { flex-wrap: wrap; } .studio-tabs { order: 3; width: 100%; justify-content: center; } }
+@media (max-width: 700px) { .preview-pair { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+
+.detail-history { inset: calc(120 * var(--px)) calc(48 * var(--px)) 0; }
+.detail-history-card { position: absolute; inset: 0 0 auto; height: calc(496 * var(--px)); display: grid; place-items: center; border: calc(1 * var(--px)) solid #344c5637; border-radius: calc(24 * var(--px)); background: var(--habbit-surface); }
+.detail-history-card svg { display: block; width: 100%; height: 100%; }
+.detail-history-card text { fill: #f1f7fa; font: 24px "Habbit Roboto", sans-serif; }
+.history-grid { stroke: #d2e9ee; stroke-opacity: .25; stroke-width: 1; }
+.history-curve { fill: none; stroke: #c9f8f2; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.detail-history-caption { position: absolute; left: 0; top: calc(522 * var(--px)); display: flex; align-items: center; gap: calc(13 * var(--px)); max-width: calc(460 * var(--px)); font: calc(28 * var(--px)) "Habbit Roboto", sans-serif; }
+.detail-history-caption ha-icon { --mdc-icon-size: calc(40 * var(--px)); }
+.detail-history-caption span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.detail-history-periods { position: absolute; right: 0; top: calc(512 * var(--px)); display: flex; gap: calc(12 * var(--px)); }
+.detail-history-periods button { height: calc(56 * var(--px)); padding: 0 calc(20 * var(--px)); border: 0; border-radius: calc(18 * var(--px)); background: #172f3933; color: #f1f7fa; font: calc(24 * var(--px)) "Habbit Roboto", sans-serif; white-space: nowrap; }
+.detail-history-periods button[aria-pressed="true"] { background: #12232d80; }
+
+.widget-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:8px; }
+.widget-column { container-type:inline-size; min-width:0; border:1px solid var(--studio-rule); border-radius:14px; padding:14px; }
+.widget-column h4 { margin:0 0 10px; font-size:14px; }
+.widget-inactive { border-color:#c9757c66; background:#bd535d0c; }
+.widget-inactive h4 { color:light-dark(#a33f4b,#e5a1a6); }
+.widget-inactive .widget-priority-row { border-color:#c9757c55; background:#bd535d0e; }
+.widget-catalogue-copy { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
+.widget-catalogue-copy strong { font-size:14px; line-height:1.3; }
+.widget-catalogue-copy small { color:var(--studio-muted); }
+.widget-catalogue-actions { display:flex; align-items:center; gap:4px; }
+.widget-catalogue-actions button { display:inline-flex; align-items:center; justify-content:center; flex:none; min-height:32px; min-width:32px; margin:0; padding:5px 8px; border-radius:6px; font-size:12px; line-height:1.2; }
+.widget-catalogue-actions button[data-move] { width:32px; padding-inline:0; }
+@container (max-width:300px) { .widget-priority-row { grid-template-columns:minmax(0,1fr); }.widget-catalogue-actions { flex-wrap:wrap; justify-content:flex-end; } }
+@media (pointer:coarse) { .widget-catalogue-actions button { min-height:44px; min-width:44px; } }
+.widget-editor-heading { display:flex; align-items:center; justify-content:space-between; margin-top:20px; }
+@media (max-width:800px) { .widget-columns { grid-template-columns:minmax(0,1fr); } }
+
+.detail-agenda { inset:calc(154 * var(--px)) calc(48 * var(--px)) auto; height:calc(518 * var(--px)); display:block; overflow:auto; scrollbar-width:thin; }
+.detail-event { position:relative; flex:none; width:calc(1166 * var(--px)); height:calc(110 * var(--px)); border:calc(1 * var(--px)) solid #344c5637; border-radius:calc(20 * var(--px)); margin-bottom:calc(12 * var(--px)); padding:0; display:block; }
+.detail-event.with-description { height:calc(184 * var(--px)); }
+.agenda-event-date { position:absolute; left:0; top:calc(8 * var(--px)); width:calc(124 * var(--px)); display:grid; text-align:center; gap:calc(6 * var(--px)); }
+.agenda-event-date strong { font:calc(44 * var(--px)) "Habbit Roboto Bold",sans-serif; }
+.agenda-event-date span { font:calc(24 * var(--px)) "Habbit Text Outfit",sans-serif; text-transform:capitalize; }
+.agenda-event-divider { position:absolute; left:calc(126 * var(--px)); top:calc(15 * var(--px)); bottom:calc(15 * var(--px)); width:calc(4 * var(--px)); background:var(--calendar-color); border-radius:calc(2 * var(--px)); opacity:1 !important; }
+.agenda-event-title,.agenda-event-detail,.agenda-event-description { position:absolute; left:calc(151 * var(--px)); width:calc(986 * var(--px)); overflow:hidden; text-overflow:ellipsis; }
+.agenda-event-title { top:calc(13 * var(--px)); font:calc(30 * var(--px)) "Habbit Text Outfit",sans-serif; white-space:nowrap; }
+.agenda-event-detail { top:calc(59 * var(--px)); font:calc(24 * var(--px)) "Habbit Text Outfit",sans-serif; white-space:nowrap; opacity:1 !important; }
+.agenda-event-description { top:calc(103 * var(--px)); font:calc(28 * var(--px)) "Habbit Roboto",sans-serif; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; opacity:1 !important; }
+.detail-media { inset:calc(140 * var(--px)) calc(48 * var(--px)) auto; height:calc(520 * var(--px)); }
+.detail-media-card { height:100%; min-height:0; display:block; padding:0; border:calc(1 * var(--px)) solid #344c5637; }
+.detail-media-backdrop { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.349; }
+.detail-media-art { position:absolute; left:calc(34 * var(--px)); top:calc(68 * var(--px)); width:calc(384 * var(--px)); height:calc(384 * var(--px)); background:#0b1f2982; border-radius:calc(20 * var(--px)); overflow:hidden; display:grid; place-items:center; }
+.detail-media-art > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.detail-media-art ha-icon { --mdc-icon-size:calc(72 * var(--px)); }
+.detail-media-copy { position:absolute; left:calc(455 * var(--px)); top:0; width:calc(680 * var(--px)); height:100%; text-align:left; font:calc(28 * var(--px)) "Habbit Roboto",sans-serif; }
+.detail-media-status,.detail-media-title,.detail-media-artist,.detail-media-album { position:absolute; left:0; width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.detail-media-status { top:calc(36 * var(--px)); color:#9de7e4; }
+.detail-media-title { top:calc(82 * var(--px)); font:calc(44 * var(--px)) "Habbit Roboto Bold",sans-serif; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.detail-media-artist { top:calc(187 * var(--px)); }
+.detail-media-album { top:calc(224 * var(--px)); color:#abc5ce; }
+.detail-media-times { position:absolute; top:calc(275 * var(--px)); width:100%; display:flex; justify-content:space-between; }
+.detail-media-progress { position:absolute; left:0; right:0; top:calc(317 * var(--px)); height:calc(5 * var(--px)); background:#f1f7fa3e; border-radius:99px; overflow:hidden; }
+.detail-media-progress span { display:block; height:100%; background:#9de7e4; }
+.detail-media-copy .detail-media-controls { position:absolute; top:calc(338 * var(--px)); left:50%; transform:translateX(-50%); height:calc(66 * var(--px)); gap:calc(7 * var(--px)); }
+.detail-media-controls > span { width:calc(66 * var(--px)); display:grid; place-items:center; }
+.detail-media-controls > span:nth-child(2) { border-radius:50%; background:#132c383a; }
+.detail-media-controls .inactive { opacity:.37; }
+.detail-media-volume { position:absolute; left:0; right:0; top:calc(434 * var(--px)); display:flex; align-items:center; justify-content:space-between; gap:calc(25 * var(--px)); }
+.detail-media-volume input { width:calc(440 * var(--px)); min-width:0; height:calc(18 * var(--px)); padding:0; accent-color:#9de7e4; opacity:1; }
+
+.detail-media-volume input { min-height:0; border:0; background:transparent; }
+.detail-media-volume.inactive { opacity:.4; }
+.agenda-event-date span { opacity:1 !important; }
+
+.favorite-settings-copy { display:grid; gap:4px; flex:1; min-width:0; }
+.favorite-card-actions { display:flex; align-items:center; gap:6px; flex:none; margin-inline-start:auto; }
+.favorite-card-actions .icon-button { min-width:36px; min-height:36px; color:var(--studio-muted); }
+.favorite-card-actions .icon-button.is-favorite { color:var(--studio-accent); }
+.favorite-card-actions .icon-button:disabled { opacity:.4; cursor:not-allowed; }
+.favorite-settings-copy .badge-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.favorite-entities { display:grid; gap:3px; }
+.favorite-entity { overflow-wrap:anywhere; }
+.device-member-breakdown { grid-column:1 / -1; display:grid; gap:8px; font-size:12px; }
+.device-member-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.device-member-list li { display:grid; gap:3px; }
+.device-printer-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; border:1px solid var(--studio-rule); border-radius:12px; padding:16px; }
+.device-printer-fields legend { color:var(--studio-muted); font-size:12px; padding:0 6px; }
+@media(max-width:600px) { .device-printer-fields { grid-template-columns:1fr; } }
+.favorite-entity { color:var(--studio-muted); font-size:11px; }
+
+.detail-device-grid { top:calc(128 * var(--px)); height:calc(512 * var(--px)); bottom:auto; row-gap:calc(16 * var(--px)); }
+.detail-device-pages { position:absolute; top:calc(660 * var(--px)); inset-inline:0; display:flex; justify-content:center; align-items:center; gap:calc(20 * var(--px)); font:calc(28 * var(--px)) "Habbit Roboto",sans-serif; }
+.detail-device-pages button { border:0;background:transparent;color:inherit;padding:0;width:calc(90 * var(--px));font-size:calc(34 * var(--px)); }
+.device-group-options { margin-top:12px; }
+.device-detail-preview { display:flex; flex-direction:column; gap:calc(16 * var(--px)); overflow:auto; scrollbar-width:thin; }
+.device-detail-covers { display:grid;grid-template-columns:repeat(2,calc(568 * var(--px)));column-gap:calc(24 * var(--px));align-content:start; }
+.device-detail-covers .device-cover-card { width:calc(568 * var(--px)); }
+.device-detail-covers .device-cover-card:only-child { grid-column:1 / -1;width:calc(1166 * var(--px)); }
+.device-detail-grouped { display:grid;grid-template-columns:repeat(2,calc(568 * var(--px)));grid-auto-rows:max-content;column-gap:calc(24 * var(--px));row-gap:calc(16 * var(--px));align-content:start;align-items:start; }
+.device-detail-grouped > .device-control-card { width:calc(568 * var(--px));min-width:0; }
+.device-state-heading { flex:0 0 100%;width:100%;text-align:center; }
+.device-climate-dial-group { display:grid;gap:calc(10 * var(--px));justify-items:center; }
+.device-control-card { position:relative; flex:none; width:calc(1166 * var(--px)); min-height:calc(528 * var(--px)); background:rgba(18,27,36,.20); border-radius:calc(20 * var(--px)); color:#f1f7fa; }
+.device-detail-preview [hidden] { display:none !important; }
+.device-member-title { display:block; text-align:left; padding:calc(16 * var(--px)) calc(24 * var(--px)); font:calc(30 * var(--px)) "Habbit Outfit",sans-serif; }
+.device-light-card { display:flex; flex-direction:column; align-items:center; padding-top:calc(20 * var(--px)); }
+.device-light-status { font:calc(44 * var(--px))/1.15 "Habbit Roboto",sans-serif; color:#f1f7fa; }
+.device-light-changed { font:calc(30 * var(--px))/1.3 "Habbit Roboto",sans-serif; color:rgba(241,247,250,.67); margin-top:calc(8 * var(--px)); }
+.device-light-area { position:absolute;left:0;top:calc(132 * var(--px));width:100%;height:calc(282 * var(--px));display:flex;align-items:center;justify-content:center;margin:0; }
+.device-light-power { display:grid;place-items:center;width:calc(260 * var(--px));height:calc(282 * var(--px));padding:0;border:0;background:transparent;color:var(--light-color); }
+.device-light-power :is(.favorite-font-symbol,ha-icon,img,svg) { width:calc(190 * var(--px));height:calc(190 * var(--px));font-size:calc(190 * var(--px));--mdc-icon-size:calc(190 * var(--px)); }
+.device-light-power > ha-icon { --ha-icon-display:flex;display:flex;align-items:center;justify-content:center;line-height:0; }
+.device-light-dimmer { position:relative; width:calc(152 * var(--px));height:calc(282 * var(--px));border-radius:calc(42 * var(--px));overflow:hidden;background:rgba(241,247,250,.17);display:grid;place-items:center; }
+.device-light-fill { position:absolute;bottom:0;inset-inline:0;background:var(--light-color);pointer-events:none; }
+.device-light-value { position:relative;font:calc(44 * var(--px)) "Habbit Roboto",sans-serif;color:#263d43;pointer-events:none; }
+.device-light-dimmer input { position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;writing-mode:vertical-lr;direction:rtl; }
+.device-light-dimmer:focus-within,.device-light-wheel:focus-visible { outline:2px solid #f1f7fa;outline-offset:3px; }
+.device-light-colors { display:flex;flex-direction:column;align-items:center;gap:calc(10 * var(--px)); }
+.device-light-wheel { position:relative;width:calc(220 * var(--px));height:calc(220 * var(--px));border-radius:50%;touch-action:none;background:radial-gradient(circle,#fff 0%,transparent 100%),conic-gradient(red,yellow,lime,cyan,blue,magenta,red); }
+.device-light-point { position:absolute;transform:translate(-50%,-50%);border:calc(3 * var(--px)) solid #fff;width:calc(24 * var(--px));height:calc(24 * var(--px));border-radius:50%;background:var(--light-color);pointer-events:none; }
+.device-light-whites { position:relative;width:calc(152 * var(--px));height:calc(282 * var(--px));border-radius:calc(42 * var(--px));overflow:hidden;background:linear-gradient(to bottom,#ffa85f,#fff9f2); }
+.device-light-whites input { position:absolute;inset:0;width:100%;height:100%;margin:0;padding:calc(22 * var(--px)) 0;min-height:0;writing-mode:vertical-lr;direction:ltr;opacity:0; }
+.device-light-whites:focus-within { outline:2px solid #f1f7fa;outline-offset:3px; }
+.device-light-white-track { position:absolute;inset:calc(22 * var(--px)) 0;pointer-events:none; }
+.device-light-white-handle { position:absolute;left:0;width:100%;height:calc(44 * var(--px));transform:translateY(-50%);border-radius:calc(6 * var(--px));background:white;box-shadow:0 calc(2 * var(--px)) calc(5 * var(--px)) #0002;display:grid;place-items:center; }
+.device-light-white-grip { width:calc(76 * var(--px));height:calc(4 * var(--px));border-radius:calc(2 * var(--px));background:#adb5bb; }
+.device-light-white-icon { display:block;width:calc(34 * var(--px));height:calc(34 * var(--px));border-radius:50%;background:linear-gradient(to bottom,#ffa85f,#fff9f2); }
+.device-light-modes { position:absolute;top:calc(442 * var(--px));display:flex;align-items:center;padding:calc(5 * var(--px));gap:calc(7 * var(--px));background:rgba(241,247,250,.09);border-radius:calc(36 * var(--px));margin:0; }
+.device-light-modes button { display:flex;align-items:center;justify-content:center;line-height:0;padding:0;border:0;border-radius:50%;width:calc(56 * var(--px));height:calc(56 * var(--px));background:transparent;color:#f1f7fa; }
+.device-light-modes button[aria-pressed="true"] { background:#f1f7fa;color:#263d43; }
+.device-light-modes button[data-mode="white"][aria-pressed="true"] { background:transparent;border:calc(2 * var(--px)) solid #f1f7fa; }
+.device-light-modes :is(ha-icon,.favorite-font-symbol,img,svg) { width:calc(34 * var(--px));height:calc(34 * var(--px));font-size:calc(34 * var(--px));--mdc-icon-size:calc(34 * var(--px)); }
+.device-light-mode-icon { display:flex;align-items:center;justify-content:center;flex:none;width:calc(34 * var(--px));height:calc(34 * var(--px));line-height:0; }
+.device-light-modes ha-icon { --ha-icon-display:flex;display:flex;align-items:center;justify-content:center;line-height:0; }
+.device-light-power .favorite-original-symbol { width:calc(190 * var(--px));height:calc(190 * var(--px));background:currentColor; }
+.device-light-modes .favorite-original-symbol { width:calc(34 * var(--px));height:calc(34 * var(--px));background:currentColor; }
+.device-detail-button { padding:calc(14 * var(--px)) calc(20 * var(--px));border:0;border-radius:calc(22 * var(--px));background:rgba(32,62,72,.6);color:#f1f7fa;font:calc(30 * var(--px)) "Habbit Roboto",sans-serif; }
+.device-detail-actions { display:flex;flex-wrap:wrap;gap:calc(16 * var(--px)); }
+.device-detail-range { width:80%;accent-color:#9de7e4; }
+.device-cover-card { display:flex;flex-direction:column;align-items:center;padding-top:calc(16 * var(--px));gap:calc(16 * var(--px)); }
+.device-cover-card .device-state-heading { flex:none; }
+.device-cover-card .device-light-changed { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.device-cover-shutter { position:relative;box-sizing:content-box;flex:none;margin-top:calc(44 * var(--px));width:calc(260 * var(--px));height:calc(260 * var(--px));background:#59616c;border:calc(12 * var(--px)) solid rgba(48,59,75,.59);border-radius:calc(30 * var(--px));overflow:hidden; }
+.device-cover-fill { position:absolute;bottom:0;inset-inline:0;background:#85bde3;pointer-events:none; }
+.device-cover-handle { position:absolute;left:50%;width:calc(64 * var(--px));height:calc(10 * var(--px));border-radius:calc(5 * var(--px));background:#f1f7fa;transform:translate(-50%,50%);box-shadow:0 calc(2 * var(--px)) calc(5 * var(--px)) #17233066;pointer-events:none; }
+.device-cover-range { position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;writing-mode:vertical-lr;direction:rtl;cursor:ns-resize; }
+.device-cover-shutter:focus-within { outline:calc(2 * var(--px)) solid #f1f7fa;outline-offset:calc(4 * var(--px)); }
+.device-climate-card { display:block;padding:0;min-height:calc(528 * var(--px));--climate-color:#dd6462; }
+.device-climate-card:has(.device-member-title) { min-height:calc(576 * var(--px)); }
+.device-climate-dial-group { position:absolute;left:calc(418 * var(--px));top:calc(110 * var(--px));width:calc(330 * var(--px));gap:0; }
+.device-climate-card:has(.device-member-title) .device-climate-dial-group { top:calc(158 * var(--px)); }
+.device-climate-dial { position:relative;width:calc(330 * var(--px));height:calc(330 * var(--px));font:calc(30 * var(--px)) "Habbit Roboto",sans-serif; }
+.device-climate-dial svg { position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none;cursor:pointer; }
+.device-climate-dial svg:focus-visible { outline:calc(2 * var(--px)) solid var(--climate-color);border-radius:50%; }
+.device-climate-mode { position:absolute;top:calc(94 * var(--px));inset-inline:0;text-align:center;pointer-events:none; }
+.device-climate-target { position:absolute;top:calc(120 * var(--px));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;column-gap:calc(2 * var(--px));pointer-events:none;font-weight:400;line-height:1;font-variant-numeric:tabular-nums; }
+.device-climate-whole { grid-column:1;grid-row:1/3;font-size:calc(77 * var(--px)); }
+.device-climate-unit { grid-column:2;grid-row:1;font-size:calc(30 * var(--px));align-self:start; }
+.device-climate-fraction { grid-column:2;grid-row:2;font-size:calc(30 * var(--px));align-self:end; }
+.device-climate-target.is-range { display:block;white-space:nowrap; }
+.device-climate-target.is-range .device-climate-whole { font-size:calc(44 * var(--px)); }
+.device-climate-steps { position:absolute;top:calc(264 * var(--px));left:0;width:100%;justify-content:center;gap:calc(24 * var(--px)); }
+.device-climate-steps button { width:calc(56 * var(--px));height:calc(56 * var(--px));padding:0;border:calc(1 * var(--px)) solid #f1f7fa82;border-radius:50%;background:transparent;font-size:calc(30 * var(--px)); }
+.device-climate-controls { position:absolute;inset:0;pointer-events:none;font:calc(30 * var(--px)) "Habbit Roboto",sans-serif; }
+.device-climate-card:has(.device-member-title) .device-climate-controls { top:calc(48 * var(--px)); }
+.device-climate-readings { position:absolute;left:calc(303 * var(--px));top:calc(14 * var(--px));display:grid;grid-template-columns:repeat(2,calc(260 * var(--px)));column-gap:calc(40 * var(--px));text-align:center; }
+.device-climate-readings span { display:block;color:#abc5ce;font-size:calc(30 * var(--px)); }
+.device-climate-readings strong { display:block;margin-top:calc(4 * var(--px));font-size:calc(44 * var(--px));font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.device-climate-modes { position:absolute;top:calc(448 * var(--px));left:0;width:100%;display:flex;justify-content:center;flex-wrap:nowrap;gap:calc(12 * var(--px));pointer-events:auto; }
+.device-climate-modes button { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(6 * var(--px));width:calc(148 * var(--px));height:calc(72 * var(--px));padding:0;font-size:calc(24 * var(--px));border:calc(1 * var(--px)) solid transparent;border-radius:calc(20 * var(--px));background:#203e484b; }
+.device-climate-modes ha-icon { display:flex;align-items:center;justify-content:center;width:calc(48 * var(--px));height:calc(48 * var(--px));--mdc-icon-size:calc(48 * var(--px));line-height:0; }
+.device-climate-modes button[aria-pressed="true"] { background:color-mix(in srgb,var(--climate-color) 25%,transparent);border-color:color-mix(in srgb,var(--climate-color) 45%,transparent); }
+.device-printer-card { display:flex;flex-wrap:wrap;justify-content:center;align-items:center;padding:calc(16 * var(--px)) calc(32 * var(--px));gap:calc(24 * var(--px)) calc(40 * var(--px));font:calc(30 * var(--px)) "Habbit Roboto",sans-serif;min-height:calc(600 * var(--px)); }
+.device-printer-picture { width:calc(270 * var(--px));height:calc(270 * var(--px));object-fit:contain; }
+.device-printer-info { display:grid;gap:calc(24 * var(--px));min-width:0; }
+.device-printer-card { display:block;padding:0;--printer-image-y:168.5;--printer-bottom:calc(var(--printer-image-y) + 310.5); }
+.device-printer-card.has-printer-file { --printer-image-y:142.5; }
+.device-fan-power { position:absolute;left:calc(50% - 130 * var(--px));top:calc(132 * var(--px));width:calc(260 * var(--px));height:calc(282 * var(--px));display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--fan-color); }
+.device-fan-power ha-icon { display:block;width:calc(205 * var(--px));height:calc(205 * var(--px));--mdc-icon-size:calc(205 * var(--px));transform-origin:50% 50%;animation:device-fan-turn var(--fan-duration,2s) linear infinite; }
+.device-fan-card[data-fan-on="false"] .device-fan-power ha-icon { animation-play-state:paused; }
+.device-fan-card[data-fan-winter="true"] .device-fan-power ha-icon { animation-direction:reverse; }
+.device-fan-controls { position:absolute;left:50%;top:calc(444 * var(--px));width:min(calc(360 * var(--px)),calc(100% - 96 * var(--px)));height:calc(72 * var(--px));transform:translateX(-50%); }
+.device-fan-controls.is-disabled { opacity:.31; }
+.device-fan-controls > .device-fan-speed { appearance:none;display:block;width:100%;height:100%;min-height:0;padding:0;margin:0;border:0;border-radius:calc(20 * var(--px));background:linear-gradient(to right,#cce5ef66 var(--fan-fill,0%),#121b244d var(--fan-fill,0%)); }
+.device-fan-speed::-webkit-slider-runnable-track { height:100%;background:transparent; }
+.device-fan-speed::-webkit-slider-thumb { appearance:none;width:1px;height:100%;border:0;background:transparent; }
+.device-fan-speed::-moz-range-track { height:100%;background:transparent; }
+.device-fan-speed::-moz-range-thumb { width:1px;height:100%;border:0;background:transparent; }
+.device-fan-percent { position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:0;pointer-events:none;color:#f1f7fa;font:calc(36 * var(--px)) "Habbit Roboto",sans-serif;font-variant-numeric:tabular-nums; }
+@keyframes device-fan-turn { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .device-fan-power ha-icon { animation:none; } }
+.device-printer-name,.device-printer-status { position:absolute;left:calc(48 * var(--px));width:calc(308 * var(--px));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1f7fa; }
+.device-printer-name { top:calc(44 * var(--px));font:calc(30 * var(--px))/calc(36 * var(--px)) "Habbit Text Outfit","Habbit Roboto",sans-serif; }
+.device-printer-status { top:calc(88 * var(--px));font-size:calc(24 * var(--px));opacity:.698; }
+.device-printer-connection { position:absolute;left:calc(380 * var(--px));top:calc(150 * var(--px));width:calc(754 * var(--px));color:#abc5ce;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.device-printer-card .device-printer-picture { position:absolute;left:calc(50 * var(--px));top:calc(var(--printer-image-y) * var(--px));width:calc(280 * var(--px));height:calc(345 * var(--px));object-fit:contain;transform:scale(.8);transform-origin:center; }
+.device-printer-temperatures { position:absolute;left:calc(380 * var(--px));top:calc(44 * var(--px));width:calc(754 * var(--px));display:grid;grid-template-columns:1fr;gap:calc(6 * var(--px));text-align:right; }
+.device-printer-temperatures > div { display:flex;align-items:center;justify-content:flex-end;gap:calc(14 * var(--px));height:calc(44 * var(--px)); }
+.device-printer-temperatures ha-icon { flex:none;width:calc(32 * var(--px));height:calc(32 * var(--px));--mdc-icon-size:calc(32 * var(--px));color:#f1f7fa; }
+.device-printer-card.is-powered-off :is(.device-printer-temperatures,.device-printer-percent,.device-printer-remaining) { opacity:.5; }
+.device-printer-temperatures span { color:#f1f7fa;font-size:calc(30 * var(--px)); }
+.device-printer-temperatures strong { font-size:calc(30 * var(--px));font-weight:400; }
+.device-printer-card .device-printer-actions { position:absolute;left:calc(380 * var(--px));top:calc((var(--printer-bottom) - 272) * var(--px));display:grid;grid-template-columns:repeat(4,calc(176 * var(--px)));gap:calc(16 * var(--px)); }
+.device-printer-actions button { padding:calc(8 * var(--px)) 0;border:calc(1 * var(--px)) solid #344c5637;border-radius:calc(10 * var(--px));background:var(--habbit-surface);color:#f1f7fa;height:calc(116 * var(--px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(6 * var(--px));font:calc(30 * var(--px)) "Habbit Roboto",sans-serif; }
+.device-printer-actions ha-icon { display:block;width:calc(64 * var(--px));height:calc(64 * var(--px));--mdc-icon-size:calc(64 * var(--px)); }
+.device-printer-actions button.is-off { opacity:.627; }
+.device-printer-actions button:disabled { opacity:.31; }
+.device-printer-progress { position:absolute;left:calc(380 * var(--px));top:calc((var(--printer-bottom) - 128) * var(--px));width:calc(754 * var(--px));height:calc(128 * var(--px));background:#121b243c;border-radius:calc(18 * var(--px));overflow:hidden; }
+.device-printer-progress-fill { position:absolute;inset:0 auto 0 0;background:#799f9369; }
+.device-printer-percent { position:absolute;left:calc(24 * var(--px));top:calc(38 * var(--px));font-size:calc(44 * var(--px));font-weight:400; }
+.device-printer-remaining { position:absolute;left:calc(220 * var(--px));top:calc(20 * var(--px));width:calc(510 * var(--px));font-size:calc(30 * var(--px));text-align:right; }
+.device-printer-remaining span { display:block;color:#abc5ce; }
+.device-printer-remaining strong { display:block;margin-top:calc(8 * var(--px));font-size:inherit;font-weight:400; }
+.device-printer-progress.no-print .device-printer-remaining { top:50%;transform:translateY(-50%); }
+.device-printer-progress.no-print .device-printer-remaining strong { margin-top:0; }
+.device-printer-file { position:absolute;left:calc(380 * var(--px));top:calc((var(--printer-bottom) + 16) * var(--px));line-height:calc(36 * var(--px));width:calc(754 * var(--px));color:#abc5ce;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.device-generic-card { display:grid;align-content:center;gap:calc(30 * var(--px));padding:calc(40 * var(--px));font:calc(30 * var(--px)) "Habbit Roboto",sans-serif; }
+.device-switch-card { min-height:calc(528 * var(--px)); }
+.device-switch-card:has(.device-member-title) { min-height:calc(576 * var(--px)); }
+.device-switch-card > .device-state-heading { position:absolute;top:calc(16 * var(--px)); }
+.device-switch-card:has(.device-member-title) > .device-state-heading { top:calc(58 * var(--px)); }
+.device-switch-toggle { position:absolute;left:calc(503 * var(--px));top:calc(134 * var(--px));width:calc(160 * var(--px));height:calc(340 * var(--px));padding:0;border:0;border-radius:calc(46 * var(--px));background:#3b4553; }
+.device-switch-card:has(.device-member-title) .device-switch-toggle { top:calc(182 * var(--px)); }
+.device-switch-thumb { position:absolute;left:calc(8 * var(--px));top:calc(172 * var(--px));width:calc(144 * var(--px));height:calc(160 * var(--px));border-radius:calc(38 * var(--px));background:#9f9f9f;display:grid;place-items:center; }
+.device-switch-mark { box-sizing:border-box;width:calc(18 * var(--px));height:calc(18 * var(--px));border:calc(2 * var(--px)) solid #f1f7fa;border-radius:50%; }
+.device-switch-toggle[aria-checked="true"] .device-switch-thumb { top:calc(8 * var(--px));background:#ffd67c; }
+.device-switch-toggle[aria-checked="true"] .device-switch-mark { width:calc(3 * var(--px));border:0;border-radius:calc(1 * var(--px));background:#f1f7fa; }
+.device-switch-toggle:disabled { opacity:.4;cursor:default; }
+.device-switch-toggle:focus-visible { outline:calc(2 * var(--px)) solid #f1f7fa;outline-offset:calc(5 * var(--px)); }
+.device-group-options > input { margin-top:10px; width:100%; }
+.device-group-list { display:grid;gap:10px;max-height:260px;overflow:auto;margin:12px 0; }
+.device-detail-preview > .device-control-card { height:calc(544 * var(--px));min-height:calc(544 * var(--px));max-height:calc(544 * var(--px));border-radius:calc(20 * var(--px));overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#abc5ce44 transparent; }
+.device-cover-card { padding-top:calc(20 * var(--px)); }
+.device-switch-card > .device-state-heading { top:calc(20 * var(--px)); }
+.device-light-card > .device-light-status,.device-light-card > .device-light-changed,.device-light-area,.device-light-modes { flex:none; }
+.device-light-card > .device-light-status { position:absolute;top:calc(20 * var(--px)); }
+.device-light-card > .device-light-changed { position:absolute;top:calc(72 * var(--px));margin-top:0; }
+.device-light-changed { width:calc(100% - 48 * var(--px));text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.device-state-heading .device-light-changed { margin-inline:auto; }
+.device-climate-mode { top:calc(66 * var(--px)); }
+.device-climate-device-name { position:absolute;top:calc(80 * var(--px));left:calc(15 * var(--px));width:calc(300 * var(--px));text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1f7faab;font:calc(30 * var(--px))/1.3 "Habbit Roboto",sans-serif; }
+.device-humidifier-content { position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(300 * var(--px));display:flex;flex-direction:column;align-items:center;gap:calc(10 * var(--px));pointer-events:none; }
+.device-humidifier-content .device-climate-device-name { position:static;width:100%; }
+.device-humidifier-content .device-climate-target { position:static;transform:none;display:flex;align-items:center;gap:calc(2 * var(--px)); }
+.device-humidifier-content .device-climate-unit { align-self:center; }
+.device-humidifier-content .device-climate-fraction { display:none; }
+.device-detail-grouped .device-climate-dial-group { left:calc(119 * var(--px)); }
+.device-detail-grouped .device-climate-readings { left:calc(12 * var(--px));width:calc(544 * var(--px));grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(12 * var(--px)); }
+.device-detail-grouped .device-climate-readings span { font-size:calc(26 * var(--px)); }
+.device-detail-grouped .device-climate-modes { flex-wrap:wrap;padding-bottom:calc(16 * var(--px)); }
+.device-detail-grouped .device-climate-modes button { flex:none; }
+.device-detail-grouped .device-switch-toggle { left:calc(204 * var(--px)); }
+.device-detail-grouped .device-printer-card { flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start; }
+.device-detail-grouped .device-printer-picture { align-self:center; }
+.device-detail-grouped .device-printer-info { width:100%;overflow-wrap:anywhere; }
+.device-detail-grouped .device-printer-name,.device-detail-grouped .device-printer-status { width:calc(178 * var(--px)); }
+.device-detail-grouped .device-printer-connection { left:calc(250 * var(--px));width:calc(294 * var(--px)); }
+.device-detail-grouped .device-printer-card .device-printer-picture { left:calc(34.22 * var(--px));top:calc(144 * var(--px));width:calc(181.56 * var(--px));height:calc(223.71 * var(--px)); }
+.device-detail-grouped .device-printer-temperatures { left:calc(250 * var(--px));width:calc(294 * var(--px));grid-template-columns:1fr; }
+.device-detail-grouped .device-printer-card .device-printer-actions { left:calc(24 * var(--px));top:calc(400 * var(--px));grid-template-columns:repeat(4,calc(118 * var(--px))); }
+.device-detail-grouped .device-printer-temperatures span,.device-detail-grouped .device-printer-temperatures strong { font-size:calc(24 * var(--px)); }
+.device-detail-grouped .device-printer-temperatures > div { gap:calc(10 * var(--px));height:calc(36 * var(--px)); }
+.device-detail-grouped .device-printer-temperatures ha-icon { width:calc(26 * var(--px));height:calc(26 * var(--px));--mdc-icon-size:calc(26 * var(--px)); }
+.device-detail-grouped .device-printer-actions button { height:calc(88 * var(--px));gap:0; }
+.device-detail-grouped .device-printer-actions ha-icon { width:calc(48 * var(--px));height:calc(48 * var(--px));--mdc-icon-size:calc(48 * var(--px)); }
+.device-detail-grouped .device-printer-progress { left:calc(24 * var(--px));top:calc(516 * var(--px));width:calc(520 * var(--px)); }
+.device-detail-grouped .device-printer-remaining { left:calc(182 * var(--px));width:calc(314 * var(--px)); }
+.device-detail-grouped .device-printer-remaining strong { font-size:calc(24 * var(--px)); }
+.device-detail-grouped .device-printer-file { left:calc(24 * var(--px));top:calc(668 * var(--px));width:calc(520 * var(--px)); }
+.device-detail-grouped .device-detail-actions { justify-content:center; }
+.device-light-area .device-light-toggle { position:relative;left:auto;top:auto;height:calc(282 * var(--px));flex:none; }
+.device-light-toggle .device-switch-thumb { height:calc(131 * var(--px));top:calc(143 * var(--px)); }
+.device-switch-icon { position:absolute;left:calc(453 * var(--px));top:calc(132 * var(--px));height:calc(282 * var(--px));--light-color:#f1f7fa; }
+.device-detail-grouped .device-switch-icon { left:calc(154 * var(--px)); }
+.device-member-list [data-entity-icon] { width:100%; }
+.device-climate-options { display:grid;gap:14px;min-width:0;margin:0;padding:16px;border:1px solid var(--studio-rule);border-radius:12px; }
+.device-climate-options legend { padding:0 6px;font-weight:600; }
+.screen-settings { grid-column:1 / -1;display:grid;gap:20px;width:100%;max-width:1000px; }
+.screen-settings > p { margin:0; }
+.screen-level-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px; }
+.screen-level-field { display:grid;gap:18px;padding:22px;border-radius:16px;background:var(--studio-header); }
+.screen-level-caption { display:flex;justify-content:space-between;gap:16px;font-weight:600; }
+.screen-level-caption output { color:var(--studio-accent);font-variant-numeric:tabular-nums; }
+.screen-level-field input[type=range] { width:100%;padding:0;background:transparent;border:0;accent-color:var(--studio-accent);cursor:pointer; }
+.screen-idle-field { display:grid;gap:16px;min-width:0;margin:0;padding:20px 24px;border:1px solid var(--studio-rule);border-radius:16px; }
+.screen-idle-field legend { padding:0 8px;font-weight:600; }
+#fields .screen-idle-field label.checkbox { display:flex;align-items:center;gap:12px;justify-content:flex-start; }
+.screen-idle-field .text-button { justify-self:start; }
+.screen-idle-field .checkbox input { width:auto;order:-1; }
+.screen-idle-delay { display:flex;align-items:end;gap:12px; }
+.screen-idle-delay label { display:grid;gap:10px;flex:1; }
+.screen-idle-delay select { max-width:180px; }
+.screen-idle-delay :disabled { opacity:.45;cursor:default; }
+.detail-screen-settings { top:calc(128 * var(--px));bottom:auto;left:calc(48 * var(--px));right:calc(48 * var(--px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(20 * var(--px)); }
+.detail-setting-card { position:relative;height:calc(184 * var(--px));border-radius:calc(24 * var(--px));background:var(--habbit-surface);border:calc(1 * var(--px)) solid #344c5637;padding:calc(24 * var(--px)) calc(45 * var(--px));box-sizing:border-box; }
+.detail-setting-heading { display:flex;align-items:center;gap:calc(16 * var(--px));font-size:calc(36 * var(--px)); }
+.detail-setting-heading ha-icon { --mdc-icon-size:calc(44 * var(--px)); }
+.detail-setting-value { margin-left:auto; }
+.detail-setting-track { position:absolute;left:calc(52 * var(--px));top:calc(108 * var(--px));width:calc(478 * var(--px));height:calc(18 * var(--px));background:#17333e;border-radius:calc(20 * var(--px)); }
+.detail-setting-track span { display:block;height:100%;background:#a5dbd1;border-radius:inherit;position:relative; }
+.detail-setting-track span::after { content:'';position:absolute;right:calc(-12 * var(--px));top:calc(-3 * var(--px));width:calc(24 * var(--px));height:calc(24 * var(--px));border-radius:50%;background:#a5dbd1; }
+.detail-idle-card { font:calc(30 * var(--px))/1.3 "Habbit Roboto",sans-serif; }
+.detail-idle-heading > span:not(.detail-idle-toggle) { min-width:0;white-space:nowrap; }
+.detail-idle-toggle { position:absolute;left:calc(446 * var(--px));top:calc(26 * var(--px));width:calc(84 * var(--px));height:calc(44 * var(--px));border-radius:calc(22 * var(--px));background:#121b246e; }
+.detail-idle-toggle::after { content:"";position:absolute;top:calc(4 * var(--px));left:calc(4 * var(--px));width:calc(36 * var(--px));height:calc(36 * var(--px));border-radius:50%;background:#f1f7fa; }
+.detail-idle-toggle.is-enabled::after { left:calc(44 * var(--px)); }
+.detail-idle-toggle.is-enabled { background:#9de7e4b4; }
+.detail-idle-controls { position:absolute;left:calc(52 * var(--px));top:calc(108 * var(--px));display:grid;grid-template-columns:calc(56 * var(--px)) calc(128 * var(--px)) calc(56 * var(--px)) calc(190 * var(--px));gap:calc(16 * var(--px));align-items:center;text-align:center; }
+.detail-idle-step,.detail-idle-unit { display:grid;place-items:center;height:calc(56 * var(--px));border:calc(1 * var(--px)) solid #344c5637;border-radius:calc(18 * var(--px));background:var(--habbit-surface); }
+.detail-idle-value { font-size:calc(36 * var(--px));font-weight:400; }
+.detail-idle-controls.is-disabled { opacity:.35; }
+
+.is-screensaver { background:#000 !important; }
+.is-screensaver > .detail-title,.is-screensaver > .detail-close { display:none; }
+.detail-body.detail-screensaver { inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center; }
+.screensaver-clock { font:400 calc(320 * var(--px))/1 "Habbit Clock Outfit",sans-serif;color:#fff; }
+.screensaver-period { position:absolute;top:calc(560 * var(--px));font-size:calc(30 * var(--px));color:#abc5ce; }
+.screensaver-artwork,.screensaver-shade { position:absolute;inset:0;width:100%;height:100%;pointer-events:none; }
+.screensaver-artwork { object-fit:cover; }
+.screensaver-shade { background:#0007; }
+.screensaver-clock,.screensaver-period { z-index:1; }
+.screensaver-media,.screensaver-event { position:absolute;left:calc(100 * var(--px));right:calc(100 * var(--px));display:flex;align-items:center;justify-content:center;gap:calc(16 * var(--px));font:calc(36 * var(--px))/1.3 "Habbit Roboto",sans-serif;z-index:1; }
+.screensaver-media { top:calc(100 * var(--px)); }
+.screensaver-event { top:calc(600 * var(--px)); }
+.screensaver-media span,.screensaver-event span { overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
+.screensaver-media ha-icon,.screensaver-event ha-icon { flex:none;--mdc-icon-size:calc(40 * var(--px)); }
+@media(max-width:680px) { .screen-level-fields { grid-template-columns:1fr;gap:16px; }.screen-idle-delay { flex-wrap:wrap; }.screen-idle-delay select { max-width:none; } }
+@media(max-width:850px) { header { flex-wrap:wrap; }.target { margin-inline-start:auto; }.studio-tabs { order:3;width:100%;overflow-x:auto; } }
+
+.detail-body.device-detail-preview { top:calc(128 * var(--px));bottom:calc(48 * var(--px)); }
+
+/* Robot vacuum detail shares the printer's header and control geometry. */
+.device-vacuum-card { padding:0; }
+.device-vacuum-status,.device-vacuum-room { position:absolute;left:calc(48 * var(--px));width:calc(308 * var(--px));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1f7fa; }
+.device-vacuum-status { top:calc(44 * var(--px));font:calc(30 * var(--px))/calc(36 * var(--px)) "Habbit Text Outfit","Habbit Roboto",sans-serif; }
+.device-vacuum-room { top:calc(88 * var(--px));font-size:calc(24 * var(--px));opacity:.698; }
+.device-vacuum-picture { position:absolute;left:calc(190 * var(--px));top:calc(343 * var(--px));width:calc(300 * var(--px));height:calc(300 * var(--px));transform:translate(-50%,-50%);opacity:.4; }
+.device-vacuum-picture ha-icon { display:block;width:100%;height:100%;--mdc-icon-size:calc(300 * var(--px)); }
+.device-vacuum-card[data-vacuum-working="true"] .device-vacuum-picture { opacity:1; }
+.device-vacuum-readings { position:absolute;left:calc(380 * var(--px));top:calc(44 * var(--px));width:calc(754 * var(--px));display:grid;gap:calc(6 * var(--px));text-align:right;font-size:calc(30 * var(--px)); }
+.device-vacuum-readings > div { display:flex;align-items:center;justify-content:flex-end;gap:calc(14 * var(--px));height:calc(44 * var(--px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.device-vacuum-readings ha-icon { flex:none;width:calc(32 * var(--px));height:calc(32 * var(--px));--mdc-icon-size:calc(32 * var(--px));color:#f1f7fa; }
+.device-vacuum-readings .has-alert { color:#d9827b; }
+.device-vacuum-readings .water-alert,.device-vacuum-readings .water-alert ha-icon { color:#ff9c96; }
+.device-vacuum-actions { position:absolute;left:calc(380 * var(--px));top:calc(207 * var(--px));display:grid;grid-template-columns:repeat(4,calc(176 * var(--px)));gap:calc(16 * var(--px)); }
+.device-vacuum-actions button { padding:0;border:calc(1 * var(--px)) solid #344c5637;border-radius:calc(10 * var(--px));background:var(--habbit-surface);color:#f1f7fa;height:calc(116 * var(--px));display:flex;align-items:center;justify-content:center; }
+.device-vacuum-actions ha-icon { display:block;width:calc(64 * var(--px));height:calc(64 * var(--px));--mdc-icon-size:calc(64 * var(--px)); }
+.device-vacuum-actions button:disabled { opacity:.31; }
+.device-vacuum-progress { position:absolute;left:calc(380 * var(--px));top:calc(351 * var(--px));width:calc(754 * var(--px));height:calc(128 * var(--px));background:#121b2433;border-radius:calc(18 * var(--px));overflow:hidden; }
+.device-vacuum-progress-fill { position:absolute;inset:0 auto 0 0;background:#799f9369; }
+.device-vacuum-percent { position:absolute;left:calc(24 * var(--px));top:50%;transform:translateY(-50%);font-size:calc(44 * var(--px));font-weight:400; }
+.device-vacuum-time { position:absolute;left:calc(220 * var(--px));top:calc(20 * var(--px));width:calc(510 * var(--px));font-size:calc(30 * var(--px));text-align:right; }
+.device-vacuum-time span { display:block;color:#abc5ce; }
+.device-vacuum-time strong { display:block;margin-top:calc(10 * var(--px));font-size:inherit;font-weight:400; }
+.device-detail-grouped .device-vacuum-status,.device-detail-grouped .device-vacuum-room { width:calc(178 * var(--px));font-size:calc(30 * var(--px)); }
+.device-detail-grouped .device-vacuum-room { font-size:calc(24 * var(--px)); }
+.device-detail-grouped .device-vacuum-picture { left:calc(125 * var(--px));top:calc(266 * var(--px));width:calc(190 * var(--px));height:calc(190 * var(--px)); }
+.device-detail-grouped .device-vacuum-picture ha-icon { --mdc-icon-size:calc(190 * var(--px)); }
+.device-detail-grouped .device-vacuum-readings { left:calc(250 * var(--px));width:calc(294 * var(--px)); }
+.device-detail-grouped .device-vacuum-readings > div { gap:calc(10 * var(--px)); }
+.device-detail-grouped .device-vacuum-readings ha-icon { width:calc(26 * var(--px));height:calc(26 * var(--px));--mdc-icon-size:calc(26 * var(--px)); }
+.device-detail-grouped .device-vacuum-actions { left:calc(24 * var(--px));top:calc(400 * var(--px));grid-template-columns:repeat(4,calc(118 * var(--px))); }
+.device-detail-grouped .device-vacuum-actions button { height:calc(88 * var(--px)); }
+.device-detail-grouped .device-vacuum-actions ha-icon { width:calc(48 * var(--px));height:calc(48 * var(--px));--mdc-icon-size:calc(48 * var(--px)); }
+.device-detail-grouped .device-vacuum-progress { left:calc(24 * var(--px));top:calc(516 * var(--px));width:calc(520 * var(--px)); }
+.device-detail-grouped .device-vacuum-time { left:calc(182 * var(--px));width:calc(314 * var(--px)); }
+
+.screen-idle-field { position:relative;padding-top:36px; }
+.screen-voice-settings,.screen-voice-models { grid-column:1 / -1;min-width:0;margin:0;padding:20px 24px;border:1px solid var(--studio-rule);border-radius:16px; }
+.screen-voice-settings legend,.screen-voice-models legend { padding:0 8px;font-weight:600; }
+.screen-voice-models { margin-top:18px; }
+#fields .screen-voice-settings label.checkbox { justify-content:flex-start;gap:12px; }
+.screen-voice-settings .checkbox input { width:auto;order:-1; }
+.screen-voice-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px; }
+.screen-voice-field,.screen-voice-model-add label { display:grid;gap:8px;min-width:0; }
+.screen-voice-model-add { display:flex;align-items:end;gap:12px;margin:16px 0;flex-wrap:wrap; }
+.screen-voice-model-add label { flex:1; }
+.screen-voice-model-row { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;overflow-wrap:anywhere; }
+.screen-voice-number { display:flex;align-items:center;gap:10px; }
+.screen-voice-number input { width:100%;min-width:0; }
+.screen-voice-settings select,.screen-voice-model-add input { width:100%;min-width:0; }
+@media(max-width:680px) { .screen-voice-grid { grid-template-columns:1fr; } }
+#fields .screen-toggle { position:absolute;right:24px;top:4px;display:block;width:48px;height:28px; }
+#fields .screen-toggle input[type=checkbox] { appearance:none;-webkit-appearance:none;position:relative;width:48px;height:28px;padding:0;margin:0;border:0;border-radius:999px;background:#34444d;cursor:pointer; }
+#fields .screen-toggle input[type=checkbox]::after { content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#f1f7fa; }
+#fields .screen-toggle input[type=checkbox]:checked { background:#629f94; }
+#fields .screen-toggle input[type=checkbox]:checked::after { transform:translateX(20px); }
+#fields .screen-toggle input[type=checkbox]:focus-visible { outline:2px solid var(--studio-accent);outline-offset:3px; }
+.screen-assistant-field { display:grid;gap:12px;padding:22px;border-radius:16px;background:var(--studio-header);font-weight:600; }
+.screen-assistant-field select { width:100%; }

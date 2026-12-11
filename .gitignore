@@ -1,0 +1,50 @@
+.venv/
+.esphome/
+**/.esphome/
+**/__pycache__/
+firmware/secrets.yaml
+firmware/assets/setup-wifi.png
+firmware/assets/weather-icons.local/
+firmware/tab5-st7121-es-weather-local.yaml
+firmware/tab5-ili9881c-es-weather-local.yaml
+research/
+build/
+*.log
+
+custom_components/habbit_desk_pro/frontend/preview/weather-icons.local/
+
+# Local secrets, captured firmware and generated test data must never be published.
+*.bin
+*.elf
+*.map
+*.zip
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+node_modules/
+.pytest_cache/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+# Historical working notes remain local; public documentation is explicitly listed.
+/docs/*
+!/docs/instalacion.md
+!/docs/compatibilidad.md
+!/docs/desarrollo.md
+!/docs/recursos.md
+!/docs/auditoria-publicacion.md
+# Accidental shell artifact, not project source.
+/panel.layout.favorites.devices*
+
+# Obsolete or unlicensed test-only resources, retained locally.
+/firmware/assets/setup-wifi.png
+/firmware/assets/pairing-background.png
+/firmware/assets/main-background-source.jpg
+/firmware/assets/main-background.png
+/firmware/assets/pairing-tile.svg
+/firmware/assets/offline-tile.svg
+/firmware/assets/vacuum-detail.png
+/custom_components/habbit_desk_pro/frontend/preview/vacuum-detail.png

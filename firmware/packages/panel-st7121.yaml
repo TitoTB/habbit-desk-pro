@@ -1,0 +1,18 @@
+display:
+  - platform: mipi_dsi
+    id: tab5_display
+    model: M5STACK-TAB5-ST7121
+    update_interval: never
+    auto_clear_enabled: false
+touchscreen:
+  - platform: st7123
+    id: tab5_touch
+    on_touch:
+      - lambda: id(runtime).record_touch(true);
+    on_release:
+      - lambda: id(runtime).record_touch(false);
+    display: tab5_display
+    interrupt_pin: GPIO23
+    reset_pin:
+      pi4ioe5v6408: pi4ioe1
+      number: 5

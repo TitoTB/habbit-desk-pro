@@ -1,0 +1,5 @@
+# Portable source/asset tests; ESPHome compilation uses requirements.txt separately.
+fonttools==4.68.0
+Jinja2==3.1.6
+PyYAML==6.0.3
+Pillow==12.0.0

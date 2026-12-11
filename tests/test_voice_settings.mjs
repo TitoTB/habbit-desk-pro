@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {VOICE_DEFAULTS,WAKE_WORDS,libraryModelId,wakeModelCaption} from '../custom_components/habbit_desk_pro/frontend/voice-settings.js';
+import {liveSpeechEnd} from '../custom_components/habbit_desk_pro/frontend/settings.js';
+assert.equal(VOICE_DEFAULTS.wake_enabled,false);assert.deepEqual(VOICE_DEFAULTS.wake_models,[]);
+assert.equal(libraryModelId('  abc-123_X  '),'library:abc-123_X');
+for(const id of ['','../secret','https://microwakeword.com/library','bad word','a?b','a'.repeat(161)])assert.throws(()=>libraryModelId(id));
+assert.deepEqual(Object.keys(WAKE_WORDS),['okay_nabu','hey_jarvis','hey_mycroft']);
+assert.equal(wakeModelCaption('library:3941',{wake_word:'Hola Habbit'}),'Hola Habbit · ID 3941');
+assert.equal(wakeModelCaption('library:3941'),'Biblioteca · 3941');
+assert.equal(wakeModelCaption('hey_jarvis'),'Hey Jarvis');
+const states={'select.end':{state:'default',attributes:{options:['default','relaxed','aggressive']}}};
+assert.equal(liveSpeechEnd({speech_end_entity:'select.end'},states).available,true);
+assert.equal(liveSpeechEnd({},states).available,false);
+console.log('PASS voice: no default model, bounded library IDs, predefined models and real speech-end selector');

@@ -1,0 +1,21 @@
+{
+  "domain": "habbit_desk_pro",
+  "name": "Habbit Desk PRO",
+  "after_dependencies": [
+    "esphome"
+  ],
+  "codeowners": [
+    "@TitoTB"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "version": "0.1.31",
+  "documentation": "https://github.com/TitoTB/habbit-desk-pro#readme",
+  "issue_tracker": "https://github.com/TitoTB/habbit-desk-pro/issues"
+}

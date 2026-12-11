@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../custom_components/habbit_desk_pro/frontend/editor.css">
+<style>body{background:#152128;color:white}#detail{--px:.8px;width:947.2px;height:435.2px;background:#42707b}#fields{max-width:1000px}output{display:block;margin:12px}</style>
+<output id="result">WAIT</output><div id="detail"></div><div id="fields"></div>
+<script type="module">
+import {FavoriteSettings,homeFavoritesFromMenu} from '../../custom_components/habbit_desk_pro/frontend/favorites.js';
+import {renderDeviceDetail} from '../../custom_components/habbit_desk_pro/frontend/device-detail-preview.js';
+customElements.define('ha-icon',class extends HTMLElement{connectedCallback(){this.textContent='•';}});
+const root=document.querySelector('#fields'),detail=document.querySelector('#detail'),result=document.querySelector('#result'),check=(c,m)=>{if(!c)throw Error(m)};
+const states={'climate.salon':{state:'off',attributes:{friendly_name:'Calefacción',hvac_modes:['off','auto','heat'],temperature:21,current_temperature:22.3,current_humidity:55,min_temp:5,max_temp:25,target_temp_step:.1,supported_features:1}},'climate.ac':{state:'off',attributes:{friendly_name:'Aire acondicionado',hvac_modes:['off','cool','heat','dry','fan_only','auto'],temperature:24,current_temperature:23,fan_mode:'MEDIUM',fan_modes:['LOW','MEDIUM','HIGH','AUTO'],min_temp:16,max_temp:30,target_temp_step:1,supported_features:1}}};
+let items=[{entity:'climate.salon',entities:['climate.salon','climate.ac'],name:'Climatización',icon:'mdi:thermostat',action:'detail',favorite:true}],home=[];
+const draw=()=>{detail.replaceChildren();detail.className='';renderDeviceDetail(detail,items[0],{favorites:{devices:items}},states);};
+const editor=new FavoriteSettings(root,{menu:true,getBadges:()=>items,getConfig:()=>({devices:items,items:home}),getStates:()=>states,onChange:values=>{items=values;home=homeFavoritesFromMenu(items,{devices:items,items:home});draw();},onError:e=>{throw Error(e)}});
+const card=id=>detail.querySelector(`[data-entity="${id}"]`),color=id=>card(id).style.getPropertyValue('--climate-color');
+try{
+editor.open=new Set([0]);editor.render();draw();
+check(color('climate.salon')==='#dd6462' && color('climate.ac')==='#67acd9','No distingue calefacción y aire apagados');
+check(card('climate.salon').querySelector('.device-climate-target').textContent==='21,0°' && card('climate.ac').querySelector('.device-climate-target').textContent==='24,0°','Las consignas del grupo se mezclan');
+check(card('climate.ac').querySelector('.device-climate-readings').textContent.includes('23°') && !card('climate.ac').querySelector('.device-climate-readings').textContent.includes('55%'),'Mezcla sensores entre entidades');check(card('climate.ac').querySelector('.device-climate-readings').textContent.includes('VentiladorMedia'),'No muestra la velocidad del ventilador');
+check(card('climate.ac').querySelectorAll('.device-climate-modes button').length===6,'Faltan modos del aire acondicionado');
+card('climate.ac').querySelector('[data-mode=heat]').click();check(color('climate.ac')==='#dd6462' && color('climate.salon')==='#dd6462','El modo calor usa otro tipo o entidad');
+card('climate.ac').querySelector('[data-mode=cool]').click();check(color('climate.ac')==='#67acd9','El modo frío no es azul');
+card('climate.ac').querySelector('[data-mode=off]').click();check(color('climate.ac')==='#67acd9','Apagar el aire lo vuelve rojo');
+check(root.querySelectorAll('[data-climate-type]').length===2,'Falta selector de tipo por entidad');
+let select=root.querySelector('[data-climate-type="climate.ac"]');select.value='heating';select.dispatchEvent(new Event('change'));check(items[0].climate_types['climate.ac']==='heating' && color('climate.ac')==='#dd6462','No aplica el tipo elegido');
+select=root.querySelector('[data-climate-type="climate.ac"]');select.value='cooling';select.dispatchEvent(new Event('change'));check(color('climate.ac')==='#67acd9' && home[0].climate_types['climate.ac']==='cooling','No conserva el tipo en favoritos');
+[...root.querySelectorAll('button')].find(b=>b.textContent==='Desagrupar').click();check(items[1].climate_types['climate.ac']==='cooling' && !items[0].climate_types,'Desagrupar mezcla los tipos');
+if(location.search.includes('visual')){items=[{...items[0],entities:['climate.salon','climate.ac'],climate_types:{'climate.salon':'heating','climate.ac':'cooling'}}];editor.open=new Set([0]);editor.render();draw();}
+result.textContent='PASS dos climate independientes, calor/frío en reposo y activo, tipos por entidad, sensores ausentes y desagrupación';
+}catch(error){result.textContent='FAIL '+error.stack;}
+</script>

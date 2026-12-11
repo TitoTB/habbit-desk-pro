@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "blocks": [
+    {"id":"temperature","type":"sensor","title":"Temperatura","entity":"sensor.habbit_test_temperature","unit":" C","x":24,"y":100,"w":600,"h":230,"color":"#64748B"},
+    {"id":"power","type":"toggle","title":"Interruptor","entity":"switch.habbit_test_switch","x":648,"y":100,"w":608,"h":230,"color":"#64748B"},
+    {"id":"lamp","type":"light","title":"Luz de escritorio","entity":"light.habbit_test_light","x":24,"y":354,"w":600,"h":280,"color":"#94A3B8"},
+    {"id":"voice","type":"assist","title":"Assist","x":648,"y":354,"w":608,"h":280,"color":"#64748B"}
+  ]
+}

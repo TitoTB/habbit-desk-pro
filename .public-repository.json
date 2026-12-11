@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "repository": "TitoTB/habbit-desk-pro",
+  "files": [
+    ".gitignore",
+    ".gitattributes",
+    ".public-repository.json",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "hacs.json",
+    "requirements.txt",
+    "requirements-test.txt",
+    "docs/instalacion.md",
+    "docs/compatibilidad.md",
+    "docs/desarrollo.md",
+    "docs/recursos.md",
+    "docs/auditoria-publicacion.md",
+    "firmware/tab5-ili9881c.yaml",
+    "firmware/tab5-ili9881c-es.yaml",
+    "firmware/tab5-st7121.yaml",
+    "firmware/tab5-st7121-es.yaml",
+    "firmware/tab5-st7123.yaml",
+    "firmware/secrets.example.yaml",
+    "firmware/.gitignore",
+    "publication.json",
+    "ARTWORK-LICENSE.md"
+  ],
+  "trees": [
+    ".github",
+    "custom_components",
+    "firmware/components",
+    "firmware/packages",
+    "firmware/assets",
+    "examples",
+    "tests",
+    "tools"
+  ],
+  "excluded_files": [
+    "firmware/assets/setup-wifi.png",
+    "firmware/assets/pairing-background.png",
+    "firmware/assets/main-background-source.jpg",
+    "firmware/assets/main-background.png",
+    "firmware/assets/pairing-tile.svg",
+    "firmware/assets/offline-tile.svg",
+    "firmware/assets/vacuum-detail.png",
+    "custom_components/habbit_desk_pro/frontend/preview/vacuum-detail.png"
+  ]
+}
