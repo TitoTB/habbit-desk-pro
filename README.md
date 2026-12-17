@@ -7,9 +7,9 @@ El configurador aparece en la barra lateral y permite editar el diseño con prev
 sin programar ni reflashear por cada cambio.
 
 **Estado: versión de pruebas comunitarias.** Instalación mediante repositorio personalizado
-para validar el recorrido desde GitHub. Todavía no forma parte del catálogo público ni
-hay una release estable o instalador web de firmware. El manifiesto conserva la versión
-de desarrollo 0.1.31.
+para validar el recorrido desde GitHub. La versión 0.1.32 incorpora el instalador USB
+para Tab5 ST7121 e ILI9881C/GT911. La integración se distribuye como repositorio
+personalizado de Marketplace.
 
 [Instalar desde Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TitoTB&repository=habbit-desk-pro&category=integration)
 
@@ -37,8 +37,8 @@ se usa **ESPHome 2026.10.2**. La instalación actual para desarrollo se explica 
 [instalación](docs/instalacion.md). El objetivo del instalador público será:
 
 1. Instalar la integración desde Marketplace.
-2. Instalar por USB el firmware correspondiente a la Tab5.
-3. Configurar la Wi-Fi mediante el portal de la pantalla.
+2. Abrir **Instalar una Tab5 por USB** en el configurador y elegir el modelo.
+3. Configurar el Wi-Fi por USB tras instalar el firmware.
 4. Vincular con ESPHome; Home Assistant aprovisiona la clave de cifrado automáticamente.
 5. Abrir Habbit Desk PRO y personalizar el dispositivo seleccionado.
 

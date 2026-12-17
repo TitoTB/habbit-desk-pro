@@ -3,5 +3,6 @@ substitutions:
   friendly_name: Habbit Desk PRO
 packages:
   common: !include packages/common.yaml
+  setup: !include packages/local-setup.yaml
   hardware: !include packages/tab5-hardware.yaml
   panel: !include packages/panel-st7123.yaml

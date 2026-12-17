@@ -10,6 +10,8 @@ import json
 from pathlib import Path
 import sys
 
+from build_usb_installer import PROFILES
+
 
 def main():
     if sys.platform != "win32":
@@ -17,7 +19,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build_name", nargs="?", default="habbit-desk-pro",
                         choices=["habbit-desk-pro", "habbit-tab5-test", "habbit-tab5-test-es",
-                                 "habbit-tab5-ili9881c", "habbit-tab5-ili9881c-es"])
+                                 "habbit-tab5-ili9881c", "habbit-tab5-ili9881c-es",
+                                 *(f"habbit-usb-{profile}" for profile in PROFILES)])
     options = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     build = root / "firmware" / ".esphome" / "build" / options.build_name / "build"

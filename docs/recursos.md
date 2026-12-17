@@ -22,6 +22,9 @@ ilustración de impresora, icono propio y aportación propia a la imagen de vinc
 Las versiones recortadas o reducidas ya preparadas para la interfaz conservan ese permiso.
 No se ha aplicado MIT automáticamente a las imágenes.
 
+La fotografía de identificación del panel ST7121, que aparece en el asistente USB,
+fue aportada por TitoTB para ilustrar dónde se lee el modelo en la Tab5.
+
 ## Logo de Home Assistant
 
 El trazado del SVG local coincide con Simple Icons 14.0.0. Su catálogo remite a

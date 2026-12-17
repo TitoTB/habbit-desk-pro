@@ -1,0 +1,62 @@
+name: USB installer
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this build to GitHub Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [st7121, st7121-es, ili9881c, ili9881c-es]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements.txt
+      - run: python tools/build_usb_installer.py build/usb-site --profile ${{ matrix.profile }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: usb-profile-${{ matrix.profile }}
+          path: build/usb-site
+          if-no-files-found: error
+
+  assemble:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: usb-profile-*
+          merge-multiple: true
+          path: build/usb-site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/usb-site
+
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    needs: assemble
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy installer
+        id: deployment
+        uses: actions/deploy-pages@v4

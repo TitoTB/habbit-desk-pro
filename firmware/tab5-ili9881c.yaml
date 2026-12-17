@@ -5,5 +5,6 @@ esphome:
   build_path: build/habbit-tab5-ili9881c
 packages:
   common: !include packages/common.yaml
+  setup: !include packages/local-setup.yaml
   hardware: !include packages/tab5-hardware.yaml
   panel: !include packages/panel-ili9881c.yaml

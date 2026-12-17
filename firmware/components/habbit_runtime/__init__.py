@@ -60,10 +60,10 @@ CONFIG_SCHEMA = cv.Schema({
     cv.Required("clock_images"): cv.All(cv.ensure_list(cv.use_id(image.Image_)), cv.Length(min=1, max=8)),
     cv.Required("assist_player"): cv.use_id(media_player.MediaPlayer),
     cv.Optional("backlight"): cv.use_id(light.LightState),
-    cv.Required("setup_qr"): cv.use_id(image.Image_),
+    cv.Inclusive("setup_qr", "wifi_portal"): cv.use_id(image.Image_),
     cv.Required("setup_watermark"): cv.use_id(image.Image_),
-    cv.Required("setup_ap_ssid"): cv.string,
-    cv.Required("setup_ap_password"): cv.sensitive(cv.string),
+    cv.Inclusive("setup_ap_ssid", "wifi_portal"): cv.string,
+    cv.Inclusive("setup_ap_password", "wifi_portal"): cv.sensitive(cv.string),
     cv.Optional("demo_mode", default=False): cv.boolean,
     cv.Optional("on_assist_stop"): automation.validate_automation(single=True),
     cv.Optional("on_assist"): automation.validate_automation(single=True),
@@ -121,9 +121,10 @@ async def to_code(config):
     if "backlight" in config:
         cg.add(var.set_backlight(await cg.get_variable(config["backlight"])))
     cg.add(var.set_demo_mode(config["demo_mode"]))
-    cg.add(var.set_setup_qr(await cg.get_variable(config["setup_qr"])))
+    if "setup_qr" in config:
+        cg.add(var.set_setup_qr(await cg.get_variable(config["setup_qr"])))
+        cg.add(var.set_setup_credentials(config["setup_ap_ssid"], config["setup_ap_password"]))
     cg.add(var.set_setup_watermark(await cg.get_variable(config["setup_watermark"])))
-    cg.add(var.set_setup_credentials(config["setup_ap_ssid"], config["setup_ap_password"]))
     cg.add(var.set_render_diagnostics(config["render_diagnostics"]))
     cg.add_define("USE_LVGL_FONT")
     cg.add_define("USE_API_HOMEASSISTANT_SERVICES")

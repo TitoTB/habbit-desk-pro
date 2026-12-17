@@ -1,0 +1,15 @@
+substitutions:
+  name: habbit-desk-pro
+  friendly_name: Habbit Desk PRO
+
+packages:
+  common: !include packages/common.yaml
+  hardware: !include packages/tab5-hardware.yaml
+  panel: !include packages/panel-st7121.yaml
+  usb_setup: !include packages/usb-setup.yaml
+
+esphome:
+  build_path: build/habbit-usb-st7121
+
+esp32:
+  engineering_sample: false

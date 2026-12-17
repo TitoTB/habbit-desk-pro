@@ -1,0 +1,75 @@
+"""Build the USB installer site from the public, credential-free Tab5 profiles."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = ROOT / "custom_components" / "habbit_desk_pro"
+PANELS = ("st7121", "ili9881c")
+PROFILES = tuple(panel + suffix for panel in PANELS for suffix in ("", "-es"))
+SITE_FILES = ("index.html", "install.css", "install.js", "profiles.js", "tab5-model.png")
+
+
+def build(profile):
+    source = f"firmware/tab5-usb-{profile}.yaml"
+    subprocess.run([sys.executable, "-m", "esphome", "compile", source], cwd=ROOT, check=True)
+    return ROOT / "firmware" / ".esphome" / "build" / f"habbit-usb-{profile}" / "build" / "firmware.factory.bin"
+
+
+def verify_factory_image(profile, binary):
+    # ESPHome pads the merged file to flash offset 0. The P4 bootloader is at 0x2000.
+    with binary.open("rb") as stream:
+        stream.seek(0x2000)
+        header = stream.read(24)
+        if len(header) != 24 or header[0] != 0xE9 or int.from_bytes(header[12:14], "little") != 18:
+            raise ValueError(f"{profile}: expected an ESP32-P4 bootloader at offset 0x2000")
+
+
+def stage_site(output, binaries):
+    for profile, binary in binaries.items():
+        verify_factory_image(profile, binary)
+    version = json.loads((PACKAGE / "manifest.json").read_text(encoding="utf-8"))["version"]
+    output.mkdir(parents=True)
+    for filename in SITE_FILES:
+        shutil.copyfile(PACKAGE / "frontend" / "usb" / filename, output / filename)
+    notices = output / "notices"
+    notices.mkdir()
+    for filename in ("LICENSE", "ARTWORK-LICENSE.md", "THIRD_PARTY_NOTICES.md"):
+        shutil.copyfile(ROOT / filename, notices / filename)
+    for pattern in ("*-OFL.txt", "*-LICENSE.txt", "*-NOTICE.txt"):
+        for notice in (ROOT / "firmware" / "assets").glob(pattern):
+            shutil.copyfile(notice, notices / notice.name)
+    for profile, binary in binaries.items():
+        directory = output / "firmware" / profile
+        directory.mkdir(parents=True)
+        with binary.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        filename = f"habbit-{profile}-{digest[:16]}.factory.bin"
+        shutil.copyfile(binary, directory / filename)
+        manifest = {
+            "name": f"Habbit Desk PRO ({profile})",
+            "version": version,
+            "home_assistant_domain": "esphome",
+            "new_install_prompt_erase": True,
+            "builds": [{"chipFamily": "ESP32-P4", "parts": [{"path": filename, "offset": 0}]}],
+        }
+        (directory / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="New directory for the static site")
+    parser.add_argument("--profile", choices=PROFILES, action="append", help="Build just these profiles for local testing")
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error("output must be a new directory")
+    stage_site(args.output, {profile: build(profile) for profile in dict.fromkeys(args.profile or PROFILES)})
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,23 @@
+wifi:
+  ap:
+    ssid: !secret setup_ap_ssid
+    password: !secret fallback_password
+
+captive_portal:
+
+habbit_portal:
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+habbit_runtime:
+  setup_qr: wifi_setup_qr
+  setup_ap_ssid: !secret setup_ap_ssid
+  setup_ap_password: !secret fallback_password
+
+image:
+  - platform: file
+    file: assets/setup-wifi.png
+    id: wifi_setup_qr
+    type: RGB565

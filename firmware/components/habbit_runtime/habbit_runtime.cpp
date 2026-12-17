@@ -1084,9 +1084,11 @@ void HabbitRuntime::render_setup_() {
   lv_obj_set_style_radius(setup_qr_, 24, 0);
   lv_obj_set_style_clip_corner(setup_qr_, true, 0);
   lv_obj_remove_flag(setup_qr_, LV_OBJ_FLAG_SCROLLABLE);
-  auto *qr_image = lv_image_create(setup_qr_);
-  lv_image_set_src(qr_image, setup_qr_image_->get_lv_image_dsc());
-  lv_obj_set_pos(qr_image, 0, 0);
+  if (setup_qr_image_) {
+    auto *qr_image = lv_image_create(setup_qr_);
+    lv_image_set_src(qr_image, setup_qr_image_->get_lv_image_dsc());
+    lv_obj_set_pos(qr_image, 0, 0);
+  }
   setup_steps_ = setup_text_(setup_, "", 480, 166, 736);
   setup_address_ = setup_text_(setup_, "http://192.168.4.1", 64, 608, 544, 0x5EEAD4);
   setup_password_label_ = setup_text_(setup_, "", 650, 608, 566);
@@ -1183,7 +1185,11 @@ void HabbitRuntime::update_connection_screen_() {
   visible(setup_qr_, ap_active);
   visible(setup_back_, force_wifi_setup_);
   visible(offline_wifi_button_, !wifi_connected);
-  if (ap_active) {
+  if (!setup_qr_image_) {
+    visible(setup_address_, false);
+    text(setup_status_, wifi->has_sta() ? "Conectando a tu red Wi-Fi…" : "Configura el Wi-Fi por USB");
+    text(setup_steps_, "Mantén la Tab5 conectada por USB.\n\nEn el instalador, selecciona «Conectar a Wi-Fi» y elige tu red.");
+  } else if (ap_active) {
     text(setup_status_, "Red de configuración disponible: " + setup_ssid_);
     text(setup_steps_, "1. Escanea el código QR con tu móvil.\n\n"
          "2. Conéctate a " + setup_ssid_ + ".\n\n"
@@ -1203,10 +1209,15 @@ void HabbitRuntime::update_connection_screen_() {
     lv_obj_align(setup_password_label_, LV_ALIGN_BOTTOM_RIGHT, -64, -margin);
     const int content_top = lv_obj_get_y(setup_status_) + lv_obj_get_height(setup_status_);
     const int content_bottom = lv_obj_get_height(setup_) - margin - lv_obj_get_height(setup_address_);
-    const int content_height = std::max(lv_obj_get_height(setup_qr_), lv_obj_get_height(setup_steps_));
-    const int content_y = content_top + (content_bottom - content_top - content_height) / 2;
-    lv_obj_set_y(setup_qr_, content_y + (content_height - lv_obj_get_height(setup_qr_)) / 2);
-    lv_obj_align_to(setup_steps_, setup_qr_, LV_ALIGN_OUT_RIGHT_MID, 56, 0);
+    if (setup_qr_image_) {
+      const int content_height = std::max(lv_obj_get_height(setup_qr_), lv_obj_get_height(setup_steps_));
+      const int content_y = content_top + (content_bottom - content_top - content_height) / 2;
+      lv_obj_set_y(setup_qr_, content_y + (content_height - lv_obj_get_height(setup_qr_)) / 2);
+      lv_obj_align_to(setup_steps_, setup_qr_, LV_ALIGN_OUT_RIGHT_MID, 56, 0);
+    } else {
+      lv_obj_set_width(setup_steps_, 1152);
+      lv_obj_align(setup_steps_, LV_ALIGN_LEFT_MID, 64, 0);
+    }
     lv_obj_align_to(setup_password_icon_, setup_password_label_, LV_ALIGN_OUT_LEFT_MID, -12, 0);
     lv_obj_align_to(setup_back_, setup_steps_, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 24);
   }

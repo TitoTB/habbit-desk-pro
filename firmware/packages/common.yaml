@@ -29,13 +29,6 @@ logger:
 
 wifi:
   reboot_timeout: 0s
-  ap:
-    ssid: !secret setup_ap_ssid
-    password: !secret fallback_password
-
-captive_portal:
-
-habbit_portal:
 
 # Home Assistant provisions a unique key on first pairing; ESPHome persists it.
 # Never put a shared API key in distributed firmware.
@@ -61,10 +54,6 @@ api:
       then:
         - lambda: id(runtime).preview_assist_popup(state);
 
-
-ota:
-  - platform: esphome
-    password: !secret ota_password
 
 http_request:
   timeout: 3s
@@ -121,10 +110,7 @@ habbit_runtime:
   assist_player: tab5_player
   backlight: backlight
   demo_mode: false
-  setup_qr: wifi_setup_qr
   setup_watermark: wifi_setup_watermark
-  setup_ap_ssid: !secret setup_ap_ssid
-  setup_ap_password: !secret fallback_password
   on_assist:
     - if:
         condition: voice_assistant.is_running
@@ -234,10 +220,6 @@ image:
     id: wifi_setup_watermark
     type: RGB565
     transparency: alpha_channel
-  - platform: file
-    file: assets/setup-wifi.png
-    id: wifi_setup_qr
-    type: RGB565
   - platform: file
     file: assets/homeassistant-offline.svg
     id: ha_offline_logo

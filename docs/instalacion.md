@@ -1,8 +1,7 @@
 # Instalación y prueba desde GitHub
 
-La primera distribución se prueba como repositorio personalizado. No hay todavía
-una release estable ni instalador web de firmware. Instalar la integración no modifica
-ni flashea automáticamente las Tab5 existentes.
+La primera distribución se prueba como repositorio personalizado. Instalar la
+integración no modifica ni flashea automáticamente las Tab5 existentes.
 
 ## Desde Marketplace
 
@@ -32,7 +31,36 @@ seguridad de Home Assistant antes de sustituirla y no borrar el diseño ni la en
 La versión de referencia validada es Home Assistant 2026.12.2. No se ha comprobado
 la instalación en todas las versiones anteriores ni en todos los tipos de instalación.
 
-## Firmware
+## Primera instalación por USB
+
+En el panel lateral de **Habbit Desk PRO**, pulsa **Instalar una Tab5 por USB**.
+En la parte trasera de la Tab5, junto a «5″ IPS-LCD», puedes comprobar si tu pantalla
+usa ST7121 o ILI9881C/GT911. Selecciona también la revisión del ESP32-P4. La etiqueta
+de la pantalla no identifica la revisión del chip.
+
+El botón **Abrir instalador USB** carga la página HTTPS del proyecto con tu selección.
+Si el panel ya está en un contexto seguro, puedes usarla allí mismo o abrirla en otra
+pestaña. Desde una dirección local HTTP se abre en una pestaña independiente.
+En Chrome o Edge de escritorio, sigue las instrucciones de modo de descarga y concede
+acceso al puerto de la Tab5 cuando lo pida el navegador. Después del flasheo, el mismo
+instalador configura la red mediante Improv Wi-Fi por USB. A continuación, añade
+la pantalla descubierta por ESPHome y vuelve al panel de Habbit Desk PRO.
+
+El firmware inicial por USB usa un nombre de red distinto por unidad y permite a
+Home Assistant aprovisionar la clave API en el primer emparejamiento. Las compilaciones
+USB no incluyen credenciales compartidas ni exponen un servicio de actualización OTA.
+En estas compilaciones, la actualización de firmware se hace por USB.
+
+El [instalador USB público](https://titotb.github.io/habbit-desk-pro/) también se
+puede abrir directamente desde el ordenador conectado a la Tab5.
+Para pruebas locales, compila un sitio estático con
+`python tools/build_usb_installer.py build/usb-site` y ábrelo desde localhost tras
+servirlo con `python -m http.server 8765 --bind 127.0.0.1 --directory build/usb-site`.
+Usa `--profile st7121-es` o `--profile ili9881c-es` para compilar solo esa variante
+en una prueba. La canalización «USB installer» genera el sitio y permite publicar
+en GitHub Pages mediante su ejecución manual.
+
+## Compilación local con portal Wi-Fi
 
 Consulta primero [compatibilidad](compatibilidad.md). Los comandos siguientes solo
 validan el perfil; no escriben nada en una Tab5.
@@ -63,7 +91,8 @@ para comandos de enlace largos; no se aplica a una compilación Linux normal.
 
 ## Wi-Fi y Home Assistant
 
-1. Seguir el QR y las instrucciones que aparecen en la Tab5 para configurar su Wi-Fi.
+1. Configurar el Wi-Fi por USB si se usó el instalador web, o seguir el QR de la Tab5
+   si se instaló un perfil local con portal.
 2. Añadir la pantalla descubierta por ESPHome, o indicar su IP en **ESPHome → Añadir dispositivo**.
 3. El firmware sin clave API compilada permite que Home Assistant aprovisione una propia.
    Se guarda en la Tab5 y se conserva tras reiniciar. La ventana inicial es de 15 minutos;

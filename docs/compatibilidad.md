@@ -13,6 +13,11 @@ el dispositivo se anuncie como ESP32-P4.
 `-es` significa *engineering sample*, no idioma español. Los perfiles de producción
 no deben usarse en silicio antiguo por asumir que el panel es el mismo.
 
+La etiqueta trasera, junto a «5″ IPS-LCD», identifica la pantalla. Para comprobar
+la revisión del ESP32-P4, conecta la Tab5 por USB en modo de descarga y ejecuta
+`python -m esptool --chip esp32p4 --port COMX flash-id` (sustituye `COMX` por su
+puerto). El comando informa de la revisión sin escribir en la flash.
+
 Pruebas realizadas con las dos primeras variantes: arranque, interfaz horizontal,
 interacción y conexión con Home Assistant. El usuario confirmó el funcionamiento
 de la unidad antigua. La prueba de vinculación sin clave manual reutilizó su entrada

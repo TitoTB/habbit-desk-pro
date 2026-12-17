@@ -1,0 +1,17 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.5 system-ui, sans-serif;
+  background: #10191e;
+  color: #eef7f7;
+}
+main { max-width: 40rem; margin: 2rem auto; padding: 0 1.25rem 2rem; }
+h1 { line-height: 1.15; }
+a { color: #9de0d1; }
+img { display: block; max-width: 100%; max-height: 14rem; border-radius: .75rem; }
+form { display: grid; gap: .75rem; margin-block: 1rem; }
+label { display: grid; gap: .3rem; }
+select, button { font: inherit; padding: .6rem .8rem; border-radius: .55rem; }
+select { background: #1c2a30; border: 1px solid #536a73; }
+button { cursor: pointer; color: #0c2022; background: #9de0d1; border: 0; font-weight: 650; }
+li { margin-block: .4rem; }
+[hidden] { display: none !important; }

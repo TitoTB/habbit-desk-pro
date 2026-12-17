@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.1.32
+
+- Asistente de primera instalación por USB desde el panel de Habbit Desk PRO.
+- Selector para Tab5 ST7121 y Tab5 ILI9881C/GT911 con una foto para identificar el modelo.
+- Configuración inicial de Wi-Fi por USB y aprovisionamiento de la clave API en Home Assistant.
+
 ## Preparación de pruebas desde repositorio
 
 - Preparación del repositorio comunitario y sus comprobaciones de contenido.
@@ -9,6 +15,3 @@
 - Favoritos con posiciones fijas alineadas a la derecha y menú de dispositivos 3×3.
 - Corrección de centrado de iconos MDI en la previsualización de luces e interruptores.
 - Licencias de las fuentes incluidas también en el paquete de previsualización.
-
-El manifiesto conserva la versión de desarrollo 0.1.31. La publicación del repositorio para pruebas no constituye una
-release estable ni inclusión en el catálogo del Marketplace.

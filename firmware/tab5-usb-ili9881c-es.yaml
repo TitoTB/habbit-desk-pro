@@ -1,0 +1,15 @@
+substitutions:
+  name: habbit-desk-pro
+  friendly_name: Habbit Desk PRO
+
+packages:
+  common: !include packages/common.yaml
+  hardware: !include packages/tab5-hardware.yaml
+  panel: !include packages/panel-ili9881c.yaml
+  usb_setup: !include packages/usb-setup.yaml
+
+esphome:
+  build_path: build/habbit-usb-ili9881c-es
+
+esp32:
+  engineering_sample: true
