@@ -295,6 +295,18 @@ class ConfiguratorLayoutTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "enabled"):
             layout.edit(omitted, {"clock_area": {"enabled": False}})
 
+    def test_retired_mascot_falls_back_to_avocado_in_saved_designs(self):
+        payload = '{"version":1,"blocks":[],"clock_area":{"mascot":"turtle","font":"outfit"}}'
+        old_revision = layout.revision(payload)
+        self.assertEqual(layout.import_payload(payload, old_revision), payload)
+        self.assertEqual(layout.parse(payload)["clock_area"]["mascot"], "habbit_avocado")
+        edited = layout.edit(payload, {"clock_area": {"time_format": "12h"}})
+        self.assertEqual(layout.parse(edited)["clock_area"]["mascot"], "habbit_avocado")
+        self.assertEqual(layout.parse(edited)["clock_area"]["font"], "outfit")
+        with self.assertRaisesRegex(ValueError, "mascot"):
+            layout.edit(payload, {"clock_area": {"mascot": "turtle"}})
+        self.assertEqual(layout.parse(layout.edit(payload, {"clock_area": {"mascot": "homie"}}))["clock_area"]["mascot"], "homie")
+
     def test_legacy_battery_entity_is_readable_but_cannot_be_saved(self):
         original = layout.serialize({
             "version": 1, "blocks": [], "header": {"battery_entity": "sensor.otro_dispositivo"}

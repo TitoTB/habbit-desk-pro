@@ -36,7 +36,6 @@ void HabbitRuntime::render_clock_area_() {
       scene_top = std::min(scene_top, 130 - clock_font->get_baseline() + glyph->offset_y);
   // Use the lowest visible pixel (alpha >= 8) across both poses of the mascot.
   float baseline = 361.0f / 400;
-  if (clock_config_.mascot == "turtle") baseline = 902.0f / 1024;
   if (clock_config_.mascot == "homie") baseline = 1014.0f / 1024;
   const int scene_bottom = clock_art_top_() + std::lround(poses.front()->get_height() * baseline);
   const int available_bottom = CLOCK_AREA_HEIGHT - (clock_config_.badge.empty() ? 0 : CLOCK_BADGE_HEIGHT);

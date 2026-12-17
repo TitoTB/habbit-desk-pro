@@ -182,6 +182,7 @@ bool HabbitRuntime::parse_(const std::string &payload, std::vector<Block> &block
       if (!c["mascot"].isNull()) {
         if (!c["mascot"].is<const char *>()) { error = "mascot debe ser texto"; return true; }
         clock_area.mascot = c["mascot"].as<std::string>();
+        if (clock_area.mascot == "turtle") clock_area.mascot = "habbit_avocado";
         if (clock_area.mascot != "habbit_avocado" && mascot_images_.find(clock_area.mascot) == mascot_images_.end()) {
           error = "Mascota no disponible";
           return true;

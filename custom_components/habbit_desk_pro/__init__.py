@@ -64,7 +64,7 @@ async def async_setup_entry(hass, entry):
         webcomponent_name="habbit-desk-pro-editor",
         sidebar_title="Habbit Desk PRO",
         sidebar_icon="mdi:tablet-dashboard",
-        module_url=f"{ASSETS}/editor.js?v=1.0.1",
+        module_url=f"{ASSETS}/editor.js?v=1.0.2",
         require_admin=True,
     )
     return True

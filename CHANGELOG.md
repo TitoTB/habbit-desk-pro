@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.0.2
+
+- Deja **Aguacatec** y **Homie** como las dos mascotas disponibles. Los diseños guardados que usaban Tortuga pasan a mostrar Aguacatec al volver a aplicarlos.
+
 ## 1.0.1
 
 - Añade Tortuga y Homie al desplegable **Home → Reloj y mascota**, con dos poses por mascota en la previsualización y en la Tab5.

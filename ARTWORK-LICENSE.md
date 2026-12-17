@@ -11,8 +11,8 @@ Este permiso comprende los originales y sus versiones ya preparadas para el proy
 - `custom_components/habbit_desk_pro/brand/icon.png`, compuesto con el fondo y la mascota.
 - La aportación propia a `firmware/assets/habbit-pairing.png`.
 
-Las dos poses de Tortuga y las dos de Homie, aportadas por TitoTB para esta
-versión, se incluyen en `custom_components/habbit_desk_pro/frontend/preview/`.
+Las dos poses de Homie, aportadas por TitoTB, se incluyen en
+`custom_components/habbit_desk_pro/frontend/preview/`.
 
 Es una autorización para acompañar este proyecto, no una declaración de que las
 imágenes sean de dominio público ni una aplicación automática de MIT a todos los

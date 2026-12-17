@@ -35,7 +35,7 @@ CHOICES = {
         "time_format": {"12h", "24h"},
         "font": FONTS,
         "animation_effect": {"floating", "static"},
-        "mascot": {"habbit_avocado", "turtle", "homie"},
+        "mascot": {"habbit_avocado", "homie"},
     },
     "favorites": {},
     "widgets": {},
@@ -66,6 +66,9 @@ def parse(payload):
         or any(layout.get(section) is not None and not isinstance(layout[section], dict) for section in CHOICES)
     ):
         raise ValueError("El archivo debe contener un diseño Habbit de versión 1.")
+    clock = layout.get("clock_area") or {}
+    if clock.get("mascot") == "turtle":
+        clock["mascot"] = "habbit_avocado"
     if layout.get("settings") is not None:
         validate_screen_settings(layout["settings"])
     favorites = layout.get("favorites") or {}
