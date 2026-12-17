@@ -14,6 +14,7 @@
     "hacs.json",
     "requirements.txt",
     "requirements-test.txt",
+    "docs/habbit-desk-pro.png",
     "docs/instalacion.md",
     "docs/compatibilidad.md",
     "docs/desarrollo.md",

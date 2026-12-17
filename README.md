@@ -1,5 +1,7 @@
 # Habbit Desk PRO
 
+![Habbit Desk PRO en una M5Stack Tab5 con carcasa de madera](docs/habbit-desk-pro.png)
+
 Una interfaz personalizable para M5Stack Tab5, conectada a Home Assistant mediante ESPHome.
 El configurador aparece en la barra lateral y permite editar el diseño con previsualización,
 sin programar ni reflashear por cada cambio.

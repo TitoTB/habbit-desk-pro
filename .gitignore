@@ -31,6 +31,7 @@ node_modules/
 Thumbs.db
 # Historical working notes remain local; public documentation is explicitly listed.
 /docs/*
+!/docs/habbit-desk-pro.png
 !/docs/instalacion.md
 !/docs/compatibilidad.md
 !/docs/desarrollo.md
