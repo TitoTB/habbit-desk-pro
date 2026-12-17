@@ -16,6 +16,7 @@ from homeassistant.util import dt as dt_util
 from . import layout
 from .vacuum_bindings import vacuum_bindings_for_registry, bind_vacuum_layout
 from .device_metadata import screen_level_entities, screen_assistant_state, validate_assistant_option, validate_speech_end_option
+from .esphome_recovery import RECOVERY_KEY, incomplete_entries
 
 DOMAIN = "habbit_desk_pro"
 NODE = probatio.Match(r"^[a-z0-9_]+_apply_layout\Z")
@@ -112,15 +113,22 @@ def starter(hass, connection, msg):
 
 @ws.websocket_command({"type": f"{DOMAIN}/devices"})
 @ws.require_admin
-def devices(hass, connection, msg):
-    """List online screens with their current revision."""
-    connection.send_result(
-        msg["id"],
-        [
-            {"name": screen.name, "action": screen.action, "revision": active_revision(hass, screen)}
-            for screen in screens(hass)
-        ],
+@ws.async_response
+async def devices(hass, connection, msg):
+    """List known screens and repair an incomplete ESPHome entry once."""
+    def screen_ready(action):
+        return any(screen.action == action and active_revision(hass, screen) for screen in screens(hass))
+
+    await hass.data[RECOVERY_KEY].async_recover(screen_ready)
+    results = [
+        {"name": screen.name, "action": screen.action, "revision": active_revision(hass, screen)}
+        for screen in screens(hass)
+    ]
+    results.extend(
+        {"name": screen.name, "action": screen.action, "revision": None, "diagnostics_missing": True}
+        for screen in incomplete_entries(hass)
     )
+    connection.send_result(msg["id"], results)
 
 
 @ws.websocket_command({"type": f"{DOMAIN}/load", probatio.Required("node"): NODE})

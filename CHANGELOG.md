@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.0.0
+
+- Si una Tab5 reconocida no termina de registrar sus diagnósticos, el configurador intenta revalidar una sola vez su entrada ESPHome con la dirección y el puerto guardados.
+- Si ESPHome requiere intervención, el panel explica cómo completar manualmente la revalidación.
+
 ## 0.1.37
 
 - El instalador abre el asistente de Wi-Fi por USB en una vista separada después de flashear. El navegador vuelve a solicitar el puerto de la Tab5.

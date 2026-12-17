@@ -17,7 +17,7 @@ import {INSTALLER_URL, modelOptions, panelLabel} from "./usb/profiles.js?v=0.1.3
 
 const DOMAIN = "habbit_desk_pro";
 const ASSETS = new URL("./", import.meta.url);
-const UI_VERSION = "0.1.36";
+const UI_VERSION = "1.0.0";
 const FONTS = {outfit: "Outfit", figtree: "Figtree", space_grotesk: "Space Grotesk", rajdhani: "Rajdhani"};
 const FIELDS = {
   header: [
@@ -396,8 +396,9 @@ class HabbitDeskProEditor extends HTMLElement {
       let remembered = "";
       try { remembered = localStorage.getItem("habbit-desk-pro-target") || ""; } catch { /* Storage can be disabled. */ }
       const selected = this.$("device").value || remembered;
-      const options = devices.map(({name, action, revision}) => {
-        const option = new Option(revision ? name : name + " · sin conexión", action);
+      const options = devices.map(({name, action, revision, diagnostics_missing}) => {
+        const suffix = diagnostics_missing ? " · pendiente de ESPHome" : " · sin conexión";
+        const option = new Option(revision ? name : name + suffix, action);
         option.disabled = !revision;
         return option;
       });
@@ -405,7 +406,11 @@ class HabbitDeskProEditor extends HTMLElement {
       this.$("device").replaceChildren(new Option(online.length ? "Selecciona una Tab5" : "Sin pantalla conectada", ""), ...options);
       this.$("device").value = online.some(({action}) => action === selected) ? selected : online[0]?.action || "";
       await this.loadDevice(this.$("device").value, true);
-      if (!online.length) this.message(devices.length ? "Tu pantalla no está conectada. Comprueba su conexión con ESPHome." : "");
+      if (devices.some(device => device.diagnostics_missing)) {
+        this.message("ESPHome ha detectado una Tab5, pero falta completar su registro. En Dispositivos y servicios → ESPHome, abre el menú de esa Tab5 y elige Reconfigurar. Confirma la dirección y el puerto actuales, y vuelve a buscar pantallas.");
+      } else if (!online.length) {
+        this.message(devices.length ? "Tu pantalla no está conectada. Comprueba su conexión con ESPHome." : "");
+      }
     } catch (error) {
       this.error(error);
     } finally {

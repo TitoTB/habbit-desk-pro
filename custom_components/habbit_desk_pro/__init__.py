@@ -14,6 +14,7 @@ import probatio
 
 from . import editor
 from .device_metadata import device_metadata, screen_assistant_state
+from .esphome_recovery import ESPHomeRecovery, RECOVERY_KEY
 
 DOMAIN = "habbit_desk_pro"
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -31,6 +32,7 @@ async def async_setup(hass, config):
         ]
     )
     hass.data[DOMAIN] = (Store(hass, 1, DOMAIN), asyncio.Lock())
+    hass.data[RECOVERY_KEY] = ESPHomeRecovery(hass)
     async def device_details(call):
         entity_id = call.data["entity_id"]
         entries = entity_registry.async_get(hass).entities.values() if entity_id.startswith('humidifier.') else ()
@@ -62,7 +64,7 @@ async def async_setup_entry(hass, entry):
         webcomponent_name="habbit-desk-pro-editor",
         sidebar_title="Habbit Desk PRO",
         sidebar_icon="mdi:tablet-dashboard",
-        module_url=f"{ASSETS}/editor.js?v=0.1.36",
+        module_url=f"{ASSETS}/editor.js?v=1.0.0",
         require_admin=True,
     )
     return True

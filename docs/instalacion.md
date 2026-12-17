@@ -57,6 +57,12 @@ cierra cuando la Tab5 se conecta a tu Wi-Fi o caduca el plazo de configuración 
 15 minutos. Si caduca, reinicia la Tab5 para volver a abrirlo. Cuando esté conectada,
 añádela desde **Configuración → Dispositivos y servicios** como dispositivo descubierto por ESPHome.
 
+Si una Tab5 conectada y reconocida aún no tiene los diagnósticos del diseño registrados,
+Habbit Desk PRO intenta revalidar su entrada ESPHome una sola vez. Si sigue pendiente,
+abre **Configuración → Dispositivos y servicios → ESPHome**, localiza la Tab5 y elige
+**⋮ → Reconfigurar**. Confirma la dirección y el puerto que ya aparecen y vuelve a abrir
+el configurador.
+
 El firmware inicial por USB usa un nombre de red distinto por unidad y permite a
 Home Assistant aprovisionar la clave API en el primer emparejamiento. Las compilaciones
 USB no incluyen credenciales compartidas ni exponen un servicio de actualización OTA.
