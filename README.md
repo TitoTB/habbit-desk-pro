@@ -7,8 +7,8 @@ El configurador aparece en la barra lateral y permite editar el diseño con prev
 sin programar ni reflashear por cada cambio.
 
 **Estado: versión de pruebas comunitarias.** Instalación mediante repositorio personalizado
-para validar el recorrido desde GitHub. La versión 0.1.32 incorpora el instalador USB
-para Tab5 ST7121 e ILI9881C/GT911. La integración se distribuye como repositorio
+para validar el recorrido desde GitHub. El instalador USB para Tab5 ST7121 e
+ILI9881C/GT911 detecta automáticamente la revisión del chip. La integración se distribuye como repositorio
 personalizado de Marketplace.
 
 [Instalar desde Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TitoTB&repository=habbit-desk-pro&category=integration)

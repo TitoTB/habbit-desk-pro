@@ -35,14 +35,16 @@ la instalación en todas las versiones anteriores ni en todos los tipos de insta
 
 En el panel lateral de **Habbit Desk PRO**, pulsa **Instalar una Tab5 por USB**.
 En la parte trasera de la Tab5, junto a «5″ IPS-LCD», puedes comprobar si tu pantalla
-usa ST7121 o ILI9881C/GT911. Selecciona también la revisión del ESP32-P4. La etiqueta
-de la pantalla no identifica la revisión del chip.
+usa ST7121 o ILI9881C/GT911. El icono **?** junto al selector muestra dónde está
+la etiqueta. El instalador lee por USB la revisión del ESP32-P4.
 
 El botón **Abrir instalador USB** carga la página HTTPS del proyecto con tu selección.
 Si el panel ya está en un contexto seguro, puedes usarla allí mismo o abrirla en otra
 pestaña. Desde una dirección local HTTP se abre en una pestaña independiente.
-En Chrome o Edge de escritorio, sigue las instrucciones de modo de descarga y concede
-acceso al puerto de la Tab5 cuando lo pida el navegador. Después del flasheo, el mismo
+En Chrome o Edge de escritorio, mantén pulsado el botón de encendido unos dos segundos
+y suéltalo al parpadear el LED verde. Pulsa **Detectar Tab5 por USB**, selecciona
+su puerto y comprueba el modelo y la revisión que muestra el instalador antes de
+continuar. Después del flasheo, el mismo
 instalador configura la red mediante Improv Wi-Fi por USB. A continuación, añade
 la pantalla descubierta por ESPHome y vuelve al panel de Habbit Desk PRO.
 

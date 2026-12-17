@@ -1,0 +1,32 @@
+.usb-model-label { display: block; margin-bottom: .35rem; font-weight: 650; }
+.usb-model-row { display: flex; align-items: center; gap: .55rem; }
+.usb-model-row select { flex: 1; min-width: 0; }
+.usb-model-help { position: relative; flex: none; }
+.usb-model-help .usb-help-button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+.usb-model-tip {
+  position: fixed;
+  z-index: 3;
+  display: grid;
+  gap: .65rem;
+  box-sizing: border-box;
+  width: min(21rem, calc(100vw - 5rem));
+  padding: .8rem;
+  border: 1px solid var(--divider-color, #536a73);
+  border-radius: .75rem;
+  background: var(--card-background-color, #162229);
+  color: var(--primary-text-color, #f3f6f7);
+  box-shadow: 0 .45rem 1.5rem rgb(0 0 0 / 28%);
+}
+.usb-model-tip[hidden] { display: none; }
+.usb-model-tip img { display: block; width: 100%; height: auto; border-radius: .45rem; }

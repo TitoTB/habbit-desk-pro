@@ -868,7 +868,5 @@ input[type="checkbox"] { accent-color: var(--studio-accent); width: 17px; height
 #usb-setup::backdrop { background: rgb(0 0 0 / 65%); }
 .usb-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .usb-heading h2 { margin: 0; }
-.usb-model-photo { display: block; max-width: 100%; max-height: 15rem; border-radius: .6rem; }
-.usb-profile-fields { display: grid; gap: .65rem; margin-block: 1rem; }
-.usb-profile-fields label { display: grid; gap: .35rem; }
+.usb-profile-fields { margin-block: 1rem; }
 #usb-iframe { display: block; width: min(30rem, calc(100vw - 4.5rem)); height: min(34rem, 65dvh); border: 0; }

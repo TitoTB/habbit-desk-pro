@@ -13,8 +13,9 @@ el dispositivo se anuncie como ESP32-P4.
 `-es` significa *engineering sample*, no idioma español. Los perfiles de producción
 no deben usarse en silicio antiguo por asumir que el panel es el mismo.
 
-La etiqueta trasera, junto a «5″ IPS-LCD», identifica la pantalla. Para comprobar
-la revisión del ESP32-P4, conecta la Tab5 por USB en modo de descarga y ejecuta
+La etiqueta trasera, junto a «5″ IPS-LCD», identifica la pantalla. El instalador
+web lee la revisión del ESP32-P4 por USB en modo de descarga. Para comprobarla
+manualmente, conecta la Tab5 en ese modo y ejecuta
 `python -m esptool --chip esp32p4 --port COMX flash-id` (sustituye `COMX` por su
 puerto). El comando informa de la revisión sin escribir en la flash.
 

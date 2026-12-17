@@ -1,0 +1,25 @@
+// Pinned releases keep the ESP Web Tools dialog and esptool-js port APIs reproducible.
+const ESPTOOL = "https://unpkg.com/esptool-js@0.7.1/bundle.js";
+const INSTALL_DIALOG = "https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-dialog-ChRWE6GU.js";
+
+export async function readChipRevision(port, {Transport, ESPLoader}) {
+  const transport = new Transport(port);
+  const loader = new ESPLoader({transport, baudrate: 115200});
+  try {
+    // The Tab5 is already in download mode. detectChip uses the ROM loader
+    // to identify the chip without uploading a stub or writing to flash.
+    await loader.detectChip("no_reset", 2);
+    if (loader.chip?.CHIP_NAME !== "ESP32-P4") return null;
+    return await loader.chip.getChipRevision(loader);
+  } finally {
+    if (port.readable || port.writable) await transport.disconnect();
+  }
+}
+
+export function loadEspTool() {
+  return import(ESPTOOL);
+}
+
+export function loadInstallDialog() {
+  return import(INSTALL_DIALOG);
+}

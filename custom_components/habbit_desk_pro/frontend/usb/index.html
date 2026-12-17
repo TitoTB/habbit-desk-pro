@@ -5,28 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Instalar Habbit Desk PRO por USB</title>
   <link rel="stylesheet" href="./install.css">
-  <script type="module" src="./install.js"></script>
+  <link rel="stylesheet" href="./model-picker.css">
+  <script type="module" src="./install.js?v=auto"></script>
 </head>
 <body>
   <main>
     <h1>Instalar una Tab5 por USB</h1>
-    <p>Busca el modelo de pantalla en la parte trasera, junto a «5″ IPS-LCD».</p>
-    <a href="./tab5-model.png" target="_blank" rel="noopener">
-      <img src="./tab5-model.png" alt="Parte trasera de una M5Stack Tab5 con el modelo ST7121 marcado en rosa">
-    </a>
-    <form id="profile"></form>
-    <p>La etiqueta indica el modelo de pantalla. Consulta la <a href="https://github.com/TitoTB/habbit-desk-pro/blob/main/docs/compatibilidad.md">guía de compatibilidad</a> si no sabes qué revisión tiene el chip.</p>
-    <ol>
-      <li>Conecta la Tab5 a este ordenador con un cable USB-C de datos.</li>
-      <li>Mantén pulsado el botón de encendido unos dos segundos, hasta que el LED verde parpadee rápido. Suelta el botón.</li>
-      <li>Selecciona el puerto de la Tab5 e instala el firmware. Si antes estaba en uso, conserva una copia del firmware anterior antes de instalar.</li>
-      <li>Deja el USB conectado. Elige <strong>Connect to Wi-Fi</strong> para configurar tu red. Si el puerto cambia tras el reinicio, vuelve a seleccionarlo.</li>
-      <li>En Home Assistant, añade la pantalla descubierta por ESPHome y vuelve al panel de Habbit Desk PRO.</li>
-    </ol>
-    <p id="status" role="status" aria-live="polite"></p>
-    <esp-web-install-button hidden id="installer">
-      <button type="button" slot="activate">Conectar e instalar por USB</button>
-    </esp-web-install-button>
+    <section class="setup-card" aria-label="Pasos para instalar">
+      <form id="profile"></form>
+      <div id="selected-model" class="selected-model" hidden>
+        <strong id="model-name"></strong>
+        <button id="edit-model" class="secondary" type="button">Cambiar modelo</button>
+      </div>
+      <ol class="setup-steps">
+        <li>Conecta la Tab5 a este ordenador con un cable USB-C de datos.</li>
+        <li>Mantén pulsado el <strong>botón de encendido unos dos segundos</strong>. Suéltalo cuando el LED verde parpadee rápido.</li>
+        <li>Conecta el puerto USB de la Tab5. Leeremos la revisión del chip antes de instalar.</li>
+      </ol>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div class="setup-actions">
+        <button type="button" id="connect" disabled>Detectar Tab5 por USB</button>
+        <button type="button" id="install" hidden>Continuar a la instalación</button>
+      </div>
+    </section>
+    <p>Si quieres conservar el firmware anterior, haz una copia antes de instalar. Tras la instalación, deja el USB conectado para configurar el Wi-Fi y añade la Tab5 descubierta por ESPHome en Home Assistant.</p>
     <noscript>Activa JavaScript para usar el instalador USB.</noscript>
     <p><a href="https://github.com/TitoTB/habbit-desk-pro">Código fuente y licencias</a></p>
   </main>

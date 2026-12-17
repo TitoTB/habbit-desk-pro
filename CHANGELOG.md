@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.1.33
+
+- Detección por USB de la revisión del ESP32-P4 antes de elegir el firmware.
+- Un solo selector de pantalla, con una foto de ayuda junto a él.
+- Instrucciones de modo descarga y confirmación del perfil detectado antes de flashear.
+
 ## 0.1.32
 
 - Asistente de primera instalación por USB desde el panel de Habbit Desk PRO.

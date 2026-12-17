@@ -12,7 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "custom_components" / "habbit_desk_pro"
 PANELS = ("st7121", "ili9881c")
 PROFILES = tuple(panel + suffix for panel in PANELS for suffix in ("", "-es"))
-SITE_FILES = ("index.html", "install.css", "install.js", "profiles.js", "tab5-model.png")
+SITE_FILES = (
+    "index.html", "install.css", "install.js", "profiles.js", "model-picker.css",
+    "tab5-model.jpg", "usb-device.js",
+)
 
 
 def build(profile):

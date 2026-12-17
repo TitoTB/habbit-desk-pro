@@ -13,11 +13,11 @@ import {WeatherForecast} from "./weather-preview.js?v=0.1.31";
 import {renderDetailPreview} from "./detail-preview.js?v=0.1.31";
 import {supportsDeviceDetail} from "./device-detail-preview.js?v=0.1.31";
 import {ScreenSettings, liveScreenLevels, liveScreenAssistant, liveSpeechEnd} from "./settings.js?v=0.1.31";
-import {INSTALLER_URL, profileFields, selectedProfile} from "./usb/profiles.js";
+import {INSTALLER_URL, bindModelHelp, modelPicker, panelLabel} from "./usb/profiles.js?v=auto";
 
 const DOMAIN = "habbit_desk_pro";
 const ASSETS = new URL("./", import.meta.url);
-const UI_VERSION = "0.1.32";
+const UI_VERSION = "0.1.33";
 const FONTS = {outfit: "Outfit", figtree: "Figtree", space_grotesk: "Space Grotesk", rajdhani: "Rajdhani"};
 const FIELDS = {
   header: [
@@ -91,6 +91,7 @@ class HabbitDeskProEditor extends HTMLElement {
   connectedCallback() {
     this.root.innerHTML = `
       <link rel="stylesheet" href="${new URL("editor.css?v=" + UI_VERSION, ASSETS)}">
+      <link rel="stylesheet" href="${new URL("usb/model-picker.css", ASSETS)}">
       <header>
         <div class="brand">
           <ha-menu-button></ha-menu-button>
@@ -191,13 +192,10 @@ class HabbitDeskProEditor extends HTMLElement {
             <h2 id="usb-title">Instalar una Tab5 por USB</h2>
             <button type="button" class="icon-button" id="close-usb" aria-label="Cerrar"><ha-icon icon="mdi:close" aria-hidden="true"></ha-icon></button>
           </div>
-          <p>Busca el modelo de pantalla en la parte trasera de la Tab5, junto a «5″ IPS-LCD».</p>
-          <a href="${new URL("usb/tab5-model.png", ASSETS)}" target="_blank" rel="noopener">
-            <img class="usb-model-photo" src="${new URL("usb/tab5-model.png", ASSETS)}" loading="lazy" alt="Parte trasera de una M5Stack Tab5 con el modelo ST7121 marcado en rosa">
-          </a>
-          <div class="usb-profile-fields">${profileFields}</div>
-          <p>La etiqueta identifica la pantalla. Si tienes dudas sobre la revisión del chip, consulta <a href="https://github.com/TitoTB/habbit-desk-pro/blob/main/docs/compatibilidad.md" target="_blank" rel="noopener">la guía de compatibilidad</a> antes de continuar.</p>
-          <button type="submit">Abrir instalador USB</button>
+          <p>Elige tu pantalla. El instalador detectará la revisión del chip por USB.</p>
+          <div class="usb-profile-fields">${modelPicker(new URL("usb/tab5-model.jpg", ASSETS))}</div>
+          <p>Conecta la Tab5 con un cable USB-C de datos. Mantén pulsado el botón de encendido unos dos segundos y suéltalo cuando el LED verde parpadee rápido.</p>
+          <button type="submit">Continuar al instalador USB</button>
         </form>
         <section id="usb-embedded" hidden>
           <div class="usb-heading">
@@ -215,6 +213,7 @@ class HabbitDeskProEditor extends HTMLElement {
     this.$("refresh").onclick = () => this.loadDevices();
     const usbDialog = this.$("usb-setup");
     const usbForm = this.$("usb-profile");
+    const hideModelHelp = bindModelHelp(usbForm);
     this.$("install-first").onclick = this.$("install-another").onclick = () => usbDialog.showModal();
     this.$("close-usb").onclick = () => usbDialog.close();
     this.$("close-embedded-usb").onclick = () => usbDialog.close();
@@ -222,14 +221,14 @@ class HabbitDeskProEditor extends HTMLElement {
       this.$("usb-iframe").removeAttribute("src");
       this.$("usb-embedded").hidden = true;
       usbForm.hidden = false;
+      hideModelHelp();
     });
     usbForm.onsubmit = (event) => {
       event.preventDefault();
-      const {panel, silicon} = usbForm.elements;
-      const profile = selectedProfile(panel.value, silicon.value);
-      if (!profile) return;
+      const {panel} = usbForm.elements;
+      if (!panelLabel(panel.value)) return;
       const url = new URL(INSTALLER_URL);
-      url.search = new URLSearchParams({panel: profile.panel, silicon: profile.silicon});
+      url.search = new URLSearchParams({panel: panel.value});
       if (window.isSecureContext && navigator.serial) {
         this.$("open-usb-tab").href = url.href;
         this.$("usb-iframe").src = url.href;
