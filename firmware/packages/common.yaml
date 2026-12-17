@@ -107,6 +107,9 @@ habbit_runtime:
     space_grotesk: badge_space_grotesk
     rajdhani: badge_rajdhani
   clock_images: [desk_active, desk_idle]
+  mascot_images:
+    turtle: [turtle_active, turtle_idle]
+    homie: [homie_active, homie_idle]
   assist_player: tab5_player
   backlight: backlight
   demo_mode: false
@@ -203,6 +206,34 @@ image:
     id: desk_idle
     resize: 420x420
     type: RGB565
+    transparency: alpha_channel
+  - platform: habbit_rgb565
+    file: ../custom_components/habbit_desk_pro/frontend/preview/turtle-active.png
+    id: turtle_active
+    size: 384x384
+    type: RGB
+    compressed: true
+    transparency: alpha_channel
+  - platform: habbit_rgb565
+    file: ../custom_components/habbit_desk_pro/frontend/preview/turtle-idle.png
+    id: turtle_idle
+    size: 384x384
+    type: RGB
+    compressed: true
+    transparency: alpha_channel
+  - platform: habbit_rgb565
+    file: ../custom_components/habbit_desk_pro/frontend/preview/homie-active.png
+    id: homie_active
+    size: 296x296
+    type: RGB
+    compressed: true
+    transparency: alpha_channel
+  - platform: habbit_rgb565
+    file: ../custom_components/habbit_desk_pro/frontend/preview/homie-idle.png
+    id: homie_idle
+    size: 296x296
+    type: RGB
+    compressed: true
     transparency: alpha_channel
   - platform: file
     file: assets/background-tile.svg

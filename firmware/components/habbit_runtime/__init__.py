@@ -58,6 +58,9 @@ CONFIG_SCHEMA = cv.Schema({
         cv.Optional("rajdhani"): cv.use_id(font.Font),
     }),
     cv.Required("clock_images"): cv.All(cv.ensure_list(cv.use_id(image.Image_)), cv.Length(min=1, max=8)),
+    cv.Optional("mascot_images", default={}): cv.Schema({
+        cv.string: cv.All(cv.ensure_list(cv.use_id(image.Image_)), cv.Length(min=1, max=2)),
+    }),
     cv.Required("assist_player"): cv.use_id(media_player.MediaPlayer),
     cv.Optional("backlight"): cv.use_id(light.LightState),
     cv.Inclusive("setup_qr", "wifi_portal"): cv.use_id(image.Image_),
@@ -118,6 +121,9 @@ async def to_code(config):
         cg.add(var.add_badge_font(name, await cg.get_variable(font_id)))
     for image_id in config["clock_images"]:
         cg.add(var.add_clock_image(await cg.get_variable(image_id)))
+    for name, image_ids in config["mascot_images"].items():
+        for image_id in image_ids:
+            cg.add(var.add_mascot_image(name, await cg.get_variable(image_id)))
     cg.add(var.set_assist_player(await cg.get_variable(config["assist_player"])))
     if "backlight" in config:
         cg.add(var.set_backlight(await cg.get_variable(config["backlight"])))

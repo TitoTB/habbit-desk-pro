@@ -35,7 +35,7 @@ CHOICES = {
         "time_format": {"12h", "24h"},
         "font": FONTS,
         "animation_effect": {"floating", "static"},
-        "mascot": {"habbit_avocado"},
+        "mascot": {"habbit_avocado", "turtle", "homie"},
     },
     "favorites": {},
     "widgets": {},

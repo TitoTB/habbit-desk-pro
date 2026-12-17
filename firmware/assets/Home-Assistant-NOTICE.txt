@@ -28,6 +28,8 @@ Derived files in this project retain the original artwork conditions:
 - homeassistant-offline.svg: opacity adjustment and diagonal disconnected indicator.
 - background-tile.svg: repeated, rotated and translucent logo pattern.
 - habbit-pairing.png: composite of the project mascot and Home Assistant artwork.
+- homie-active.png and homie-idle.png (frontend/preview): blue mascot with eyes
+  added to the Home Assistant house-and-circuit motif, contributed by TitoTB.
 
 These logo assets and adaptations are distinct from the project's MIT source code
 and from the separately authorized mascot, background and printer illustration.

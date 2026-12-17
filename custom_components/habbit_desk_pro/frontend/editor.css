@@ -118,6 +118,10 @@ h2 { font-size: clamp(21px, 2.4vw, 26px); line-height: 1.15; font-weight: 650; l
 #preview-mascot { position: absolute; top: calc(80 * var(--px)); left: calc(30 * var(--px)); width: calc(420 * var(--px)); height: calc(420 * var(--px)); object-fit: contain; pointer-events: none; }
 .without-badges .clock { top: calc(66 * var(--px)); }
 .without-badges #preview-mascot { top: calc(112 * var(--px)); }
+#preview-mascot.turtle { top: calc(101 * var(--px)); left: calc(48 * var(--px)); width: calc(384 * var(--px)); height: calc(384 * var(--px)); }
+.without-badges #preview-mascot.turtle { top: calc(133 * var(--px)); }
+#preview-mascot.homie { top: calc(173 * var(--px)); left: calc(92 * var(--px)); width: calc(296 * var(--px)); height: calc(296 * var(--px)); }
+.without-badges #preview-mascot.homie { top: calc(205 * var(--px)); }
 .floating { animation: mascot-float 4.4s ease-in-out infinite; }
 @keyframes mascot-float { 50% { transform: translateY(-.85cqw); } }
 @media (prefers-reduced-motion: reduce) { .floating { animation: none; } }

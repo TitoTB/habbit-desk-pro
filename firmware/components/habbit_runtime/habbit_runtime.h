@@ -217,6 +217,7 @@ class HabbitRuntime : public Component, public api::CustomAPIDevice {
   void add_clock_font(const std::string &name, font::Font *font) { clock_fonts_.emplace_back(name, font); }
   void add_badge_font(const std::string &name, font::Font *font) { badge_fonts_.emplace_back(name, font); }
   void add_clock_image(image::Image *image) { clock_images_.push_back(image); }
+  void add_mascot_image(const std::string &name, image::Image *image) { mascot_images_[name].push_back(image); }
   void set_demo_mode(bool enabled) { demo_enabled_ = enabled; }
   void set_offline_logo(image::Image *logo) { offline_logo_ = logo; }
   void set_pairing_logo(image::Image *logo) { pairing_logo_ = logo; }
@@ -497,6 +498,12 @@ class HabbitRuntime : public Component, public api::CustomAPIDevice {
   ClockAreaConfig clock_config_;
   std::vector<std::pair<std::string, font::Font *>> clock_fonts_;
   std::vector<image::Image *> clock_images_;
+  std::map<std::string, std::vector<image::Image *>> mascot_images_;
+  const std::vector<image::Image *> &clock_poses_() const {
+    const auto mascot = mascot_images_.find(clock_config_.mascot);
+    return mascot != mascot_images_.end() && !mascot->second.empty() ? mascot->second : clock_images_;
+  }
+  int clock_art_top_() const { return clock_config_.mascot == "homie" ? 136 : 64; }
   lv_obj_t *clock_area_{nullptr}, *clock_text_{nullptr}, *clock_period_{nullptr};
   lv_obj_t *clock_art_{nullptr};
   uint32_t clock_started_{0}, clock_frame_at_{0}, clock_changed_at_{0};

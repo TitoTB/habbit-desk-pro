@@ -17,8 +17,13 @@ import {INSTALLER_URL, modelOptions, panelLabel} from "./usb/profiles.js?v=0.1.3
 
 const DOMAIN = "habbit_desk_pro";
 const ASSETS = new URL("./", import.meta.url);
-const UI_VERSION = "1.0.0";
+const UI_VERSION = "1.0.1";
 const FONTS = {outfit: "Outfit", figtree: "Figtree", space_grotesk: "Space Grotesk", rajdhani: "Rajdhani"};
+const MASCOT_POSES = {
+  habbit_avocado: ["desk-active.png", "desk-idle.png"],
+  turtle: ["preview/turtle-active.png", "preview/turtle-idle.png"],
+  homie: ["preview/homie-active.png", "preview/homie-idle.png"],
+};
 const FIELDS = {
   header: [
     ["weather_entity", "Entidad del clima", "", "weather"],
@@ -30,7 +35,7 @@ const FIELDS = {
   clock_area: [
     ["time_format", "Formato de hora", "24h", {"24h": "24 horas", "12h": "12 horas"}],
     ["font", "Tipografía", "outfit", FONTS],
-    ["mascot", "Mascota", "habbit_avocado", {habbit_avocado: "Aguacate Habbit"}],
+    ["mascot", "Mascota", "habbit_avocado", {habbit_avocado: "Aguacate Habbit", turtle: "Tortuga", homie: "Homie"}],
     ["animation_effect", "Animación", "floating", {floating: "Flotante", static: "Estática"}],
   ],
 };
@@ -780,10 +785,15 @@ class HabbitDeskProEditor extends HTMLElement {
     this.$("preview-period").textContent = parts.dayPeriod?.toUpperCase() ?? "";
     this.$("preview-clock").style.fontFamily = '"Habbit Clock ' + (FONTS[clock("font", "outfit")] ?? "Outfit") + '"';
     this.$("preview-clock").parentElement.classList.toggle("hour12", hour12);
-    this.$("preview-mascot").classList.toggle("floating", clock("animation_effect", "floating") === "floating");
+    const mascotImage = this.$("preview-mascot");
+    const mascot = clock("mascot", "habbit_avocado");
+    const poses = MASCOT_POSES[mascot] ?? MASCOT_POSES.habbit_avocado;
+    mascotImage.classList.toggle("floating", clock("animation_effect", "floating") === "floating");
+    mascotImage.classList.toggle("turtle", mascot === "turtle");
+    mascotImage.classList.toggle("homie", mascot === "homie");
     const pose = Math.floor(now.getTime() / (1000 * clock("image_interval_seconds", 10))) % 2;
-    const src = new URL(pose ? "desk-idle.png" : "desk-active.png", ASSETS).href;
-    if (this.$("preview-mascot").src !== src) this.$("preview-mascot").src = src;
+    const src = new URL(poses[pose], ASSETS).href;
+    if (mascotImage.src !== src) mascotImage.src = src;
     const spanish = header("language", "es") === "es";
     const badges = clock("badge", []);
     const clockArea = this.$("preview-clock").closest(".clock-area");

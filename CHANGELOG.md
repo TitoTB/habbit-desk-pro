@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.0.1
+
+- Añade Tortuga y Homie al desplegable **Home → Reloj y mascota**, con dos poses por mascota en la previsualización y en la Tab5.
+- Para aplicar las nuevas mascotas en una Tab5 ya instalada, actualiza primero su firmware desde el instalador USB.
+
 ## 1.0.0
 
 - Si una Tab5 reconocida no termina de registrar sus diagnósticos, el configurador intenta revalidar una sola vez su entrada ESPHome con la dirección y el puerto guardados.

@@ -11,13 +11,17 @@ Este permiso comprende los originales y sus versiones ya preparadas para el proy
 - `custom_components/habbit_desk_pro/brand/icon.png`, compuesto con el fondo y la mascota.
 - La aportación propia a `firmware/assets/habbit-pairing.png`.
 
+Las dos poses de Tortuga y las dos de Homie, aportadas por TitoTB para esta
+versión, se incluyen en `custom_components/habbit_desk_pro/frontend/preview/`.
+
 Es una autorización para acompañar este proyecto, no una declaración de que las
 imágenes sean de dominio público ni una aplicación automática de MIT a todos los
 recursos. La licencia MIT del repositorio corresponde al código propio.
 
 Los elementos de Home Assistant incluidos en una ilustración conservan sus propios
 derechos y condiciones. En particular, `habbit-pairing.png` se trata como una adaptación
-que contiene su logo y se distribuye con el aviso CC BY-NC-SA 4.0 del recurso original.
+que contiene su logo. Las poses de Homie incorporan una adaptación del símbolo.
+Estos recursos se distribuyen con el aviso CC BY-NC-SA 4.0 del recurso original.
 El permiso anterior no concede derechos sobre marcas ajenas.
 
 Véanse [los recursos](docs/recursos.md), [los avisos de terceros](THIRD_PARTY_NOTICES.md)

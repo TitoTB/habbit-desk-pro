@@ -10,7 +10,8 @@ void HabbitRuntime::render_clock_area_() {
   clock_art_ = nullptr;
   badge_viewport_ = nullptr;
   clock_pose_ = 0;
-  if (clock_images_.empty()) return;
+  const auto &poses = clock_poses_();
+  if (poses.empty()) return;
   clock_area_ = lv_obj_create(root_);
   lv_obj_remove_style_all(clock_area_);
   lv_obj_set_pos(clock_area_, 12, CLOCK_AREA_TOP);
@@ -33,10 +34,11 @@ void HabbitRuntime::render_clock_area_() {
   for (uint32_t digit = '0'; digit <= '9'; digit++)
     if (const auto *glyph = clock_font->find_glyph(digit))
       scene_top = std::min(scene_top, 130 - clock_font->get_baseline() + glyph->offset_y);
-  // Both bundled avocado poses have their visible foot baseline at 361/400
-  // of the image height (alpha >= 8). Ignore transparent padding and faint
-  // trailing pixels when centering the artwork at its neutral float position.
-  const int scene_bottom = 64 + std::lround(clock_images_[0]->get_height() * (361.0f / 400));
+  // Use the lowest visible pixel (alpha >= 8) across both poses of the mascot.
+  float baseline = 361.0f / 400;
+  if (clock_config_.mascot == "turtle") baseline = 902.0f / 1024;
+  if (clock_config_.mascot == "homie") baseline = 1014.0f / 1024;
+  const int scene_bottom = clock_art_top_() + std::lround(poses.front()->get_height() * baseline);
   const int available_bottom = CLOCK_AREA_HEIGHT - (clock_config_.badge.empty() ? 0 : CLOCK_BADGE_HEIGHT);
   clock_scene_shift_ = (available_bottom - scene_top - scene_bottom) / 2;
   ESP_LOGD("habbit_runtime", "Clock scene: upper gap=%d lower gap=%d, badges top=%d",
@@ -59,8 +61,8 @@ void HabbitRuntime::render_clock_area_() {
   lv_obj_remove_flag(clock_period_, LV_OBJ_FLAG_CLICKABLE);
 
   clock_art_ = lv_image_create(clock_area_);
-  lv_image_set_src(clock_art_, clock_images_[0]->get_lv_image_dsc());
-  lv_obj_set_pos(clock_art_, 30, 64 + clock_scene_shift_);
+  lv_image_set_src(clock_art_, poses.front()->get_lv_image_dsc());
+  lv_obj_set_pos(clock_art_, (480 - poses.front()->get_width()) / 2, clock_art_top_() + clock_scene_shift_);
   lv_obj_remove_flag(clock_art_, LV_OBJ_FLAG_CLICKABLE);
   clock_started_ = clock_changed_at_ = millis();
   clock_frame_at_ = clock_started_;
@@ -101,12 +103,13 @@ void HabbitRuntime::animate_clock_area_(uint32_t now) {
   // A bounded phase avoids loss of precision after days of uptime. No timers,
   // new widgets, image transforms or allocation are needed for each frame.
   float wave = clock_config_.floating ? std::sin((now - clock_started_) % 4400 * (6.283185307f / 4400)) : 0;
-  int y = 64 + clock_scene_shift_ + std::lround(10 * wave);
+  int y = clock_art_top_() + clock_scene_shift_ + std::lround(10 * wave);
   if (lv_obj_get_y(clock_art_) != y) lv_obj_set_y(clock_art_, y);
-  if (clock_images_.size() > 1 &&
+  const auto &poses = clock_poses_();
+  if (poses.size() > 1 &&
       now - clock_changed_at_ >= clock_config_.image_interval_seconds * 1000) {
-    clock_pose_ = (clock_pose_ + 1) % clock_images_.size();
-    lv_image_set_src(clock_art_, clock_images_[clock_pose_]->get_lv_image_dsc());
+    clock_pose_ = (clock_pose_ + 1) % poses.size();
+    lv_image_set_src(clock_art_, poses[clock_pose_]->get_lv_image_dsc());
     clock_changed_at_ = now;
   }
 }
