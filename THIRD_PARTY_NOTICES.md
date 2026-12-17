@@ -9,6 +9,7 @@ de terceros. Véase [recursos](docs/recursos.md) para el inventario y los permis
 | ESPHome | [esphome/esphome](https://github.com/esphome/esphome) | Python y otras partes: MIT; runtime C/C++: GPL-3.0. Véase su [licencia completa](https://github.com/esphome/esphome/blob/dev/LICENSE). |
 | LVGL | [lvgl/lvgl](https://github.com/lvgl/lvgl) | MIT; dependencia incorporada al compilar con ESPHome. |
 | ESP-IDF | [espressif/esp-idf](https://github.com/espressif/esp-idf) | Apache-2.0 y avisos específicos de sus componentes; se obtiene mediante ESPHome. |
+| Improv Wi-Fi Serial SDK | [improv-wifi/sdk-serial-js](https://github.com/improv-wifi/sdk-serial-js) | Apache-2.0. El instalador web carga el diálogo de aprovisionamiento por USB de la versión 2.8.1. |
 | Material Design Icons | [Pictogrammers](https://github.com/Templarian/MaterialDesign) | `firmware/assets/MDI-LICENSE.txt`. Incluye catálogo, fuente y vectores derivados. |
 | Google Material Symbols | [google/material-design-icons](https://github.com/google/material-design-icons) | Apache-2.0; `Material-Symbols-LICENSE.txt` junto a los recursos. |
 | Roboto | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/roboto) | `Roboto-OFL.txt`; incluye la variante negrita. |

@@ -38,7 +38,7 @@ se usa **ESPHome 2026.10.2**. La instalación actual para desarrollo se explica 
 
 1. Instalar la integración desde Marketplace.
 2. Abrir **Instalar una Tab5 por USB** en el configurador y elegir el modelo.
-3. Configurar el Wi-Fi por USB tras instalar el firmware.
+3. Configurar el Wi-Fi escaneando el QR de la Tab5 o desde el instalador por USB.
 4. Vincular con ESPHome; Home Assistant aprovisiona la clave de cifrado automáticamente.
 5. Abrir Habbit Desk PRO y personalizar el dispositivo seleccionado.
 

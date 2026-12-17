@@ -61,6 +61,7 @@ CONFIG_SCHEMA = cv.Schema({
     cv.Required("assist_player"): cv.use_id(media_player.MediaPlayer),
     cv.Optional("backlight"): cv.use_id(light.LightState),
     cv.Inclusive("setup_qr", "wifi_portal"): cv.use_id(image.Image_),
+    cv.Optional("dynamic_setup_qr", default=False): cv.boolean,
     cv.Required("setup_watermark"): cv.use_id(image.Image_),
     cv.Inclusive("setup_ap_ssid", "wifi_portal"): cv.string,
     cv.Inclusive("setup_ap_password", "wifi_portal"): cv.sensitive(cv.string),
@@ -124,6 +125,10 @@ async def to_code(config):
     if "setup_qr" in config:
         cg.add(var.set_setup_qr(await cg.get_variable(config["setup_qr"])))
         cg.add(var.set_setup_credentials(config["setup_ap_ssid"], config["setup_ap_password"]))
+    if config["dynamic_setup_qr"]:
+        cg.add_define("HABBIT_DYNAMIC_SETUP_QR")
+        for widget in ("QRCODE", "CANVAS"):
+            df.add_define(f"LV_USE_{widget}", "1")
     cg.add(var.set_setup_watermark(await cg.get_variable(config["setup_watermark"])))
     cg.add(var.set_render_diagnostics(config["render_diagnostics"]))
     cg.add_define("USE_LVGL_FONT")

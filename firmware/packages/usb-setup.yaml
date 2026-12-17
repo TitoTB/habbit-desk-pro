@@ -1,6 +1,20 @@
 esphome:
   name_add_mac_suffix: true
+  on_boot:
+    # Generate the AP credentials before peripherals or Wi-Fi start.
+    priority: 850
+    then:
+      - lambda: id(runtime).configure_setup_network();
 
-# Configure Wi-Fi over the same USB cable that installed the firmware.
-# This profile has no shared setup access point or network OTA credentials.
+wifi:
+  ap:
+    ap_timeout: 30s
+
+captive_portal:
+
+habbit_portal:
+
+habbit_runtime:
+  dynamic_setup_qr: true
+
 improv_serial:

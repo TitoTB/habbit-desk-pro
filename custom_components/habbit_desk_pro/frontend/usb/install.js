@@ -1,5 +1,5 @@
 import {bindModelHelp, modelPicker, panelLabel, selectedProfile} from "./profiles.js?v=auto";
-import {firmwareInstalled, loadEspTool, loadInstallDialog, readChipRevision} from "./usb-device.js?v=0.1.34";
+import {firmwareInstalled, loadEspTool, loadInstallDialog, loadWifiDialog, readChipRevision} from "./usb-device.js?v=0.1.36";
 
 const form = document.getElementById("profile");
 const summary = document.getElementById("selected-model");
@@ -9,12 +9,15 @@ const connect = document.getElementById("connect");
 const install = document.getElementById("install");
 const retry = document.getElementById("retry");
 const wifi = document.getElementById("wifi");
+const configureExisting = document.getElementById("configure-existing");
+const wifiBack = document.getElementById("wifi-back");
 const stages = [...document.querySelectorAll("[data-stage]")];
 const progress = [...document.querySelectorAll("[data-progress]")];
 form.innerHTML = modelPicker("./tab5-model.jpg");
 bindModelHelp(form);
 const {panel} = form.elements;
-const initialPanel = new URLSearchParams(location.search).get("panel");
+const options = new URLSearchParams(location.search);
+const initialPanel = options.get("panel");
 if (panelLabel(initialPanel)) {
   panel.value = initialPanel;
   document.getElementById("model-name").textContent = panelLabel(initialPanel);
@@ -23,7 +26,7 @@ if (panelLabel(initialPanel)) {
 }
 
 let ready = null;
-let installed = null;
+let verifiedPort = null;
 let busy = false;
 const serial = isSecureContext ? navigator.serial : undefined;
 const detectHelp = "Mantén pulsado el botón de encendido unos dos segundos, suéltalo al parpadear el LED verde y vuelve a conectar.";
@@ -39,7 +42,9 @@ function updateControls() {
   connect.disabled = !serial || !panelLabel(panel.value) || busy;
   install.disabled = !ready || busy;
   retry.disabled = busy;
-  wifi.disabled = !installed || busy;
+  wifi.disabled = !serial || busy;
+  configureExisting.disabled = busy;
+  wifiBack.disabled = busy;
 }
 
 function showStage(stage, focusId) {
@@ -80,6 +85,15 @@ editModel.addEventListener("click", async () => {
   summary.hidden = true;
   form.hidden = false;
   panel.focus();
+});
+configureExisting.addEventListener("click", () => {
+  message("");
+  showStage("wifi", "wifi-title");
+});
+wifiBack.addEventListener("click", () => {
+  message("");
+  verifiedPort = null;
+  showStage("usb", "configure-existing");
 });
 
 connect.addEventListener("click", async () => {
@@ -137,7 +151,9 @@ connect.addEventListener("click", async () => {
 });
 
 serial?.addEventListener("disconnect", (event) => {
-  if (ready?.port !== (event.port ?? event.target)) return;
+  const port = event.port ?? event.target;
+  if (verifiedPort === port) verifiedPort = null;
+  if (ready?.port !== port) return;
   ready = null;
   showStage("usb");
   message("La Tab5 se ha desconectado. Vuelve a detectar su revisión antes de instalar.", true);
@@ -182,7 +198,7 @@ install.addEventListener("click", () => {
   updateControls();
   openDialog(selection, (dialog) => {
     if (firmwareInstalled(dialog)) {
-      installed = selection;
+      verifiedPort = selection.port.connected === false ? null : selection.port;
       showStage("wifi", "wifi-title");
     } else {
       showStage("usb");
@@ -191,22 +207,40 @@ install.addEventListener("click", () => {
 });
 
 wifi.addEventListener("click", async () => {
-  if (!installed || busy) return;
+  if (!serial || busy) return;
   busy = true;
   updateControls();
-  const {port} = installed;
+  let port = verifiedPort;
   try {
-    if (port.connected === false) throw new Error("USB disconnected");
+    if (!port || port.connected === false) {
+      port = await serial.requestPort({filters: [{usbVendorId: 0x303a}]});
+    }
+    message("Conectando con la Tab5 por USB…");
+    await loadWifiDialog();
     await port.open({baudRate: 115200, bufferSize: 8192});
-    message("Elige «Connect to Wi-Fi» o «Change Wi-Fi» en el asistente.");
-    openDialog(installed, () => message(""));
-  } catch {
+    verifiedPort = port;
+    const dialog = document.createElement("improv-wifi-serial-provision-dialog");
+    dialog.port = port;
+    dialog.addEventListener("closed", async (event) => {
+      await closePort(port);
+      busy = false;
+      if (event.detail?.provisioned) message("La Tab5 ya está conectada al Wi-Fi.");
+      else if (event.detail?.error) message("Enciende la Tab5 normalmente, espera a que aparezca la pantalla de Wi-Fi y vuelve a intentarlo.", true);
+      else message("");
+      updateControls();
+    }, {once: true});
+    document.body.append(dialog);
+    message("");
+  } catch (error) {
     await closePort(port);
+    verifiedPort = null;
     busy = false;
-    message("No se pudo abrir el puerto de la Tab5. Vuelve a conectarla al mismo USB e inténtalo de nuevo.", true);
+    if (error.name === "NotFoundError") message("");
+    else message("No se pudo iniciar la configuración. Cierra otras aplicaciones que usen el puerto USB e inténtalo de nuevo.", true);
     updateControls();
   }
 });
 
+if (options.get("wifi") === "1") showStage("wifi");
 if (!serial) message("Abre el instalador en Chrome o Edge de escritorio para acceder al USB.", true);
 updateControls();

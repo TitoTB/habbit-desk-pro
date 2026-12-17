@@ -17,7 +17,7 @@ import {INSTALLER_URL, modelOptions, panelLabel} from "./usb/profiles.js?v=0.1.3
 
 const DOMAIN = "habbit_desk_pro";
 const ASSETS = new URL("./", import.meta.url);
-const UI_VERSION = "0.1.35";
+const UI_VERSION = "0.1.36";
 const FONTS = {outfit: "Outfit", figtree: "Figtree", space_grotesk: "Space Grotesk", rajdhani: "Rajdhani"};
 const FIELDS = {
   header: [
@@ -152,7 +152,7 @@ class HabbitDeskProEditor extends HTMLElement {
           <ol class="setup-link-steps" role="list">
             <li class="setup-row">
               <span class="setup-icon" aria-hidden="true"><ha-icon icon="mdi:wifi"></ha-icon></span>
-              <div><strong><span>1.</span> Conecta tu Tab5 al Wi-Fi</strong><p>Usa el instalador USB. Si tu Tab5 muestra un código QR, escanéalo para configurar la red.</p></div>
+              <div><strong><span>1.</span> Conecta tu Tab5 al Wi-Fi</strong><p>Escanea el QR que aparece en tu Tab5 y elige tu red en el portal. También puedes <a class="setup-text setup-wifi-link" href="${INSTALLER_URL}?wifi=1" target="_blank" rel="noopener noreferrer">configurar el Wi-Fi por USB</a>.</p></div>
             </li>
             <li class="setup-row">
               <span class="setup-icon" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/esphome.svg" alt="" loading="lazy" referrerpolicy="no-referrer"></span>

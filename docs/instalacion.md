@@ -43,10 +43,19 @@ en una pestaña independiente, tanto si Home Assistant usa HTTP como si usa HTTP
 En Chrome o Edge de escritorio, mantén pulsado el botón de encendido unos dos segundos
 y suéltalo al parpadear el LED verde. Pulsa **Detectar Tab5 por USB**, selecciona
 su puerto y comprueba el modelo y la revisión que muestra el instalador antes de
-continuar. Después del flasheo, el instalador configura la red mediante Improv Wi-Fi
-por USB. Vuelve al panel y pulsa **Ya instalé el firmware** para ver cómo añadir la
-pantalla descubierta por ESPHome. Si la pantalla ya tiene el firmware, puedes ir
-directamente a esas instrucciones con **Añadir mi Tab5**.
+continuar. Después del flasheo, deja que la Tab5 arranque normalmente.
+
+- **Desde el móvil.** Escanea el QR de la pantalla y únete a la red temporal de la Tab5.
+  Elige la red de casa en el portal. Si el móvil no abre el portal, visita `http://192.168.4.1`
+  mientras sigues conectado a esa red temporal.
+- **Por USB.** Pulsa **Configurar Wi-Fi por USB** en el instalador. Si lo cerraste,
+  vuelve a abrirlo y pulsa **Ya instalé el firmware**. También puedes abrir ese paso
+  desde **Añadir mi Tab5** en el panel. Enciende la Tab5 normalmente para configurar la red.
+
+El firmware público genera la contraseña de su red temporal al arrancar. La red se
+cierra cuando la Tab5 se conecta a tu Wi-Fi o caduca el plazo de configuración de
+15 minutos. Si caduca, reinicia la Tab5 para volver a abrirlo. Cuando esté conectada,
+añádela desde **Configuración → Dispositivos y servicios** como dispositivo descubierto por ESPHome.
 
 El firmware inicial por USB usa un nombre de red distinto por unidad y permite a
 Home Assistant aprovisionar la clave API en el primer emparejamiento. Las compilaciones
@@ -93,7 +102,7 @@ para comandos de enlace largos; no se aplica a una compilación Linux normal.
 
 ## Wi-Fi y Home Assistant
 
-1. Configurar el Wi-Fi por USB si se usó el instalador web, o seguir el QR de la Tab5
+1. Configurar el Wi-Fi con el QR de la Tab5 o usar la opción por USB del instalador web
    si se instaló un perfil local con portal.
 2. Añadir la pantalla descubierta por ESPHome, o indicar su IP en **ESPHome → Añadir dispositivo**.
 3. El firmware sin clave API compilada permite que Home Assistant aprovisione una propia.

@@ -12,6 +12,11 @@
 #include <cstring>
 #include "esp_heap_caps.h"
 #include "esphome/components/wifi/wifi_component.h"
+#ifdef HABBIT_DYNAMIC_SETUP_QR
+#include "bootloader_random.h"
+#include "esp_random.h"
+#include "esphome/components/provisioning/provisioning.h"
+#endif
 
 namespace esphome::habbit_runtime {
 static const char *const TAG = "habbit_runtime";
@@ -1058,6 +1063,30 @@ void HabbitRuntime::tile_background_(lv_obj_t *parent) {
   lv_obj_set_pos(background, 0, 0);
 }
 
+#ifdef HABBIT_DYNAMIC_SETUP_QR
+void HabbitRuntime::configure_setup_network() {
+  const auto &name = App.get_name();
+  setup_ssid_ = "Habbit-Tab5-" + name.substr(name.size() - std::min<size_t>(6, name.size()));
+  uint8_t bytes[10];
+  // The P4's Wi-Fi radio is a separate chip. Feed the P4 RNG from its own
+  // entropy source here, before any ADC drivers are started.
+  bootloader_random_enable();
+  esp_fill_random(bytes, sizeof(bytes));
+  bootloader_random_disable();
+  static constexpr char HEX[] = "0123456789ABCDEF";
+  setup_password_.resize(sizeof(bytes) * 2);
+  for (size_t i = 0; i < sizeof(bytes); ++i) {
+    setup_password_[i * 2] = HEX[bytes[i] >> 4];
+    setup_password_[i * 2 + 1] = HEX[bytes[i] & 15];
+  }
+  auto *wifi = wifi::global_wifi_component;
+  auto ap = wifi->get_ap();
+  ap.set_ssid(setup_ssid_.c_str());
+  ap.set_password(setup_password_.c_str());
+  wifi->set_ap(ap);
+}
+#endif
+
 void HabbitRuntime::render_setup_() {
   auto page = [this]() {
     auto *obj = lv_obj_create(root_);
@@ -1182,24 +1211,39 @@ void HabbitRuntime::update_connection_screen_() {
   visible(setup_, next == ConnectionScreen::WIFI_SETUP);
   visible(pairing_, next == ConnectionScreen::HA_PAIRING);
   visible(offline_, next == ConnectionScreen::LOST);
-  visible(setup_qr_, ap_active);
   visible(setup_back_, force_wifi_setup_);
   visible(offline_wifi_button_, !wifi_connected);
-  if (!setup_qr_image_) {
-    visible(setup_address_, false);
-    text(setup_status_, wifi->has_sta() ? "Conectando a tu red Wi-Fi…" : "Configura el Wi-Fi por USB");
-    text(setup_steps_, "Mantén la Tab5 conectada por USB.\n\nEn el instalador, selecciona «Conectar a Wi-Fi» y elige tu red.");
-  } else if (ap_active) {
+  bool qr_ready = setup_qr_image_ != nullptr;
+#ifdef HABBIT_DYNAMIC_SETUP_QR
+  if (next == ConnectionScreen::WIFI_SETUP && ap_active && lv_obj_get_child_count(setup_qr_) == 0) {
+    // Both fields are generated from ASCII letters, digits and hyphens.
+    const std::string payload = "WIFI:T:WPA;S:" + setup_ssid_ + ";P:" + setup_password_ + ";;";
+    auto *qr = lv_qrcode_create(setup_qr_);
+    lv_qrcode_set_size(qr, 280);
+    lv_obj_center(qr);
+    setup_qr_encoded_ = lv_qrcode_update(qr, payload.data(), payload.size()) == LV_RESULT_OK;
+  }
+  qr_ready = setup_qr_encoded_;
+#endif
+  visible(setup_qr_, ap_active && qr_ready);
+  visible(setup_address_, ap_active);
+  if (ap_active) {
     text(setup_status_, "Red de configuración disponible: " + setup_ssid_);
-    text(setup_steps_, "1. Escanea el código QR con tu móvil.\n\n"
-         "2. Conéctate a " + setup_ssid_ + ".\n\n"
-         "3. Abre el portal y elige tu red Wi-Fi.");
+    text(setup_steps_, (qr_ready ? "1. Escanea el código QR y únete a la red temporal.\n\n" :
+         "1. Conecta el móvil a la red temporal de la Tab5.\n\n") +
+         std::string("2. Abre el portal y elige tu red Wi-Fi.\n\n") +
+         "Si el portal no aparece, abre la dirección de abajo.");
+#ifdef HABBIT_DYNAMIC_SETUP_QR
+  } else if (provisioning::global_provisioning_manager->closed()) {
+    text(setup_status_, "El plazo de configuración ha terminado");
+    text(setup_steps_, "Reinicia la Tab5 para volver a abrir la red temporal.");
+#endif
   } else {
     text(setup_status_, wifi->has_sta() ? "Conectando a tu red Wi-Fi..." : "Preparando la red de configuración...");
-    text(setup_steps_, "Espera mientras intentamos conectar.\n\n"
-         "Si no es posible, aparecerá aquí un código QR para configurar otra red.");
+    text(setup_steps_, "Cuando la red temporal esté lista, aparecerá aquí el código QR.\n\n"
+         "También puedes configurar el Wi-Fi desde el instalador web por USB.");
   }
-  text(setup_password_label_, ap_active ? "Password: " + setup_password_ : "");
+  text(setup_password_label_, ap_active ? "Contraseña: " + setup_password_ : "");
   visible(setup_password_icon_, ap_active);
   if (next == ConnectionScreen::WIFI_SETUP) {
     // Measure text before distributing the space between the header and footer.
@@ -1209,7 +1253,8 @@ void HabbitRuntime::update_connection_screen_() {
     lv_obj_align(setup_password_label_, LV_ALIGN_BOTTOM_RIGHT, -64, -margin);
     const int content_top = lv_obj_get_y(setup_status_) + lv_obj_get_height(setup_status_);
     const int content_bottom = lv_obj_get_height(setup_) - margin - lv_obj_get_height(setup_address_);
-    if (setup_qr_image_) {
+    if (ap_active && qr_ready) {
+      lv_obj_set_width(setup_steps_, 736);
       const int content_height = std::max(lv_obj_get_height(setup_qr_), lv_obj_get_height(setup_steps_));
       const int content_y = content_top + (content_bottom - content_top - content_height) / 2;
       lv_obj_set_y(setup_qr_, content_y + (content_height - lv_obj_get_height(setup_qr_)) / 2);

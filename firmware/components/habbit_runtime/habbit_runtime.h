@@ -237,6 +237,9 @@ class HabbitRuntime : public Component, public api::CustomAPIDevice {
   void set_pairing_title_font(font::Font *font) { pairing_title_font_ = font; }
   void set_pairing_ip_font(font::Font *font) { pairing_ip_font_ = font; }
   void set_setup_qr(image::Image *qr) { setup_qr_image_ = qr; }
+#ifdef HABBIT_DYNAMIC_SETUP_QR
+  void configure_setup_network();
+#endif
   void set_setup_watermark(image::Image *image) { setup_watermark_image_ = image; }
   void set_setup_credentials(const std::string &ssid, const std::string &password) {
     setup_ssid_ = ssid; setup_password_ = password;
@@ -607,6 +610,9 @@ class HabbitRuntime : public Component, public api::CustomAPIDevice {
   lv_obj_t *offline_status_{nullptr};
   lv_obj_t *offline_wifi_button_{nullptr};
   image::Image *setup_qr_image_{nullptr};
+#ifdef HABBIT_DYNAMIC_SETUP_QR
+  bool setup_qr_encoded_{false};
+#endif
   image::Image *setup_watermark_image_{nullptr};
   std::string setup_ssid_, setup_password_;
   lv_obj_t *root_{nullptr}, *offline_{nullptr};

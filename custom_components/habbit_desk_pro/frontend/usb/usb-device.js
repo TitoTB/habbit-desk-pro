@@ -1,6 +1,7 @@
 // Pinned releases keep the ESP Web Tools dialog and esptool-js port APIs reproducible.
 const ESPTOOL = "https://unpkg.com/esptool-js@0.7.1/bundle.js";
 const INSTALL_DIALOG = "https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-dialog-ChRWE6GU.js";
+const WIFI_DIALOG = "https://unpkg.com/improv-wifi-serial-sdk@2.8.1/dist/web/serial-provision-dialog-B6Ce_aXv.js";
 
 export async function readChipRevision(port, {Transport, ESPLoader}) {
   const transport = new Transport(port);
@@ -22,6 +23,10 @@ export function loadEspTool() {
 
 export function loadInstallDialog() {
   return import(INSTALL_DIALOG);
+}
+
+export function loadWifiDialog() {
+  return import(WIFI_DIALOG);
 }
 
 export function firmwareInstalled(dialog) {

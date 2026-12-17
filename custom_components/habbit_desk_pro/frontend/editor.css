@@ -466,6 +466,7 @@ main:not([data-setup-open]):has(> .welcome:not([hidden])) { display: flex; flex-
 .setup-link-steps .setup-row .setup-icon :is(ha-icon, img) { width: 40px; height: 40px; --mdc-icon-size: 40px; }
 .setup-link-steps .setup-icon img { object-fit: contain; }
 .setup-link-steps strong > span { color: var(--setup-accent); }
+.setup-link-steps .setup-wifi-link { padding: 0; }
 main[data-setup-open] > :is(#welcome, #intro, #workspace, .settings, #import) { display: none; }
 main:has(#welcome:not([hidden])) > .settings:not(:has(#status:not(:empty))) { display: none; }
 @media (max-width: 415px) {

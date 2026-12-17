@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.1.36
+
+- La Tab5 pública genera su propio QR y abre una red temporal protegida para configurar el Wi-Fi desde el móvil.
+- El instalador conserva la configuración por USB y permite retomarla con el firmware ya instalado.
+
 ## 0.1.35
 
 - El fondo del panel cubre toda la altura disponible y la tarjeta «Añade tu Tab5» queda centrada bajo la cabecera.
