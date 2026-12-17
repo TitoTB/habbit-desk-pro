@@ -48,7 +48,7 @@ continuar. Después del flasheo, deja que la Tab5 arranque normalmente.
 - **Desde el móvil.** Escanea el QR de la pantalla y únete a la red temporal de la Tab5.
   Elige la red de casa en el portal. Si el móvil no abre el portal, visita `http://192.168.4.1`
   mientras sigues conectado a esa red temporal.
-- **Por USB.** Pulsa **Configurar Wi-Fi por USB** en el instalador. Si lo cerraste,
+- **Por USB.** Pulsa **Configurar Wi-Fi por USB** y selecciona de nuevo el puerto de la Tab5. Si cerraste el instalador,
   vuelve a abrirlo y pulsa **Ya instalé el firmware**. También puedes abrir ese paso
   desde **Añadir mi Tab5** en el panel. Enciende la Tab5 normalmente para configurar la red.
 

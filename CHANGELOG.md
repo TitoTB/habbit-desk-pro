@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.1.37
+
+- El instalador abre el asistente de Wi-Fi por USB en una vista separada después de flashear. El navegador vuelve a solicitar el puerto de la Tab5.
+- Los avisos distinguen entre un fallo al cargar el asistente y un fallo al abrir el puerto USB.
+
 ## 0.1.36
 
 - La Tab5 pública genera su propio QR y abre una red temporal protegida para configurar el Wi-Fi desde el móvil.

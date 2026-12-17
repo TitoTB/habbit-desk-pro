@@ -26,7 +26,6 @@ if (panelLabel(initialPanel)) {
 }
 
 let ready = null;
-let verifiedPort = null;
 let busy = false;
 const serial = isSecureContext ? navigator.serial : undefined;
 const detectHelp = "Mantén pulsado el botón de encendido unos dos segundos, suéltalo al parpadear el LED verde y vuelve a conectar.";
@@ -59,6 +58,16 @@ function showStage(stage, focusId) {
   if (focusId) document.getElementById(focusId).focus({preventScroll: true});
 }
 
+function navigateToWifi(enabled) {
+  // The flash and provisioning dialogs register some of the same custom
+  // elements. Load them in separate documents, even when reusing this tab.
+  const url = new URL(location.href);
+  if (panelLabel(panel.value)) url.searchParams.set("panel", panel.value);
+  if (enabled) url.searchParams.set("wifi", "1");
+  else url.searchParams.delete("wifi");
+  location.replace(url.href);
+}
+
 async function closePort(port) {
   if (port?.readable || port?.writable) {
     try { await port.close(); } catch { /* The browser may already have closed a disconnected port. */ }
@@ -86,15 +95,8 @@ editModel.addEventListener("click", async () => {
   form.hidden = false;
   panel.focus();
 });
-configureExisting.addEventListener("click", () => {
-  message("");
-  showStage("wifi", "wifi-title");
-});
-wifiBack.addEventListener("click", () => {
-  message("");
-  verifiedPort = null;
-  showStage("usb", "configure-existing");
-});
+configureExisting.addEventListener("click", () => navigateToWifi(true));
+wifiBack.addEventListener("click", () => navigateToWifi(false));
 
 connect.addEventListener("click", async () => {
   const model = panel.value;
@@ -151,9 +153,7 @@ connect.addEventListener("click", async () => {
 });
 
 serial?.addEventListener("disconnect", (event) => {
-  const port = event.port ?? event.target;
-  if (verifiedPort === port) verifiedPort = null;
-  if (ready?.port !== port) return;
+  if (ready?.port !== (event.port ?? event.target)) return;
   ready = null;
   showStage("usb");
   message("La Tab5 se ha desconectado. Vuelve a detectar su revisión antes de instalar.", true);
@@ -197,12 +197,8 @@ install.addEventListener("click", () => {
   busy = true;
   updateControls();
   openDialog(selection, (dialog) => {
-    if (firmwareInstalled(dialog)) {
-      verifiedPort = selection.port.connected === false ? null : selection.port;
-      showStage("wifi", "wifi-title");
-    } else {
-      showStage("usb");
-    }
+    if (firmwareInstalled(dialog)) navigateToWifi(true);
+    else showStage("usb");
   });
 });
 
@@ -210,15 +206,17 @@ wifi.addEventListener("click", async () => {
   if (!serial || busy) return;
   busy = true;
   updateControls();
-  let port = verifiedPort;
+  let port;
+  let opened = false;
+  let phase = "selection";
   try {
-    if (!port || port.connected === false) {
-      port = await serial.requestPort({filters: [{usbVendorId: 0x303a}]});
-    }
-    message("Conectando con la Tab5 por USB…");
+    port = await serial.requestPort({filters: [{usbVendorId: 0x303a}]});
+    phase = "assistant";
+    message("Cargando el asistente de Wi-Fi…");
     await loadWifiDialog();
+    phase = "port";
     await port.open({baudRate: 115200, bufferSize: 8192});
-    verifiedPort = port;
+    opened = true;
     const dialog = document.createElement("improv-wifi-serial-provision-dialog");
     dialog.port = port;
     dialog.addEventListener("closed", async (event) => {
@@ -232,15 +230,16 @@ wifi.addEventListener("click", async () => {
     document.body.append(dialog);
     message("");
   } catch (error) {
-    await closePort(port);
-    verifiedPort = null;
+    if (opened) await closePort(port);
     busy = false;
-    if (error.name === "NotFoundError") message("");
-    else message("No se pudo iniciar la configuración. Cierra otras aplicaciones que usen el puerto USB e inténtalo de nuevo.", true);
+    if (phase === "selection" && error.name === "NotFoundError") message("");
+    else if (phase === "assistant") message("No se pudo cargar el asistente de Wi-Fi. Comprueba la conexión a Internet y vuelve a intentarlo.", true);
+    else if (phase === "port") message("No se pudo abrir el puerto USB. Comprueba el cable y cierra las aplicaciones que puedan estar usando el puerto.", true);
+    else message("El navegador no pudo seleccionar el puerto USB. Comprueba los permisos e inténtalo de nuevo.", true);
     updateControls();
   }
 });
 
-if (options.get("wifi") === "1") showStage("wifi");
+if (options.get("wifi") === "1") showStage("wifi", "wifi-title");
 if (!serial) message("Abre el instalador en Chrome o Edge de escritorio para acceder al USB.", true);
 updateControls();
