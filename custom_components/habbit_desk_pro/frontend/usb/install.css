@@ -23,7 +23,7 @@ footer { width: min(100%, 550px); margin: 12px auto; font-size: 12px; }
 a { color: var(--accent); }
 .installer-progress { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 17px; padding: 0 0 13px; border-bottom: 1px solid var(--setup-line); color: var(--setup-muted); font-size: 12px; }
 .installer-progress li { display: flex; align-items: center; gap: 6px; }
-.installer-progress span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--setup-well); font-weight: 650; }
+.installer-progress span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--setup-well); font-size: 13px; font-weight: 650; }
 .installer-progress [aria-current] { color: var(--setup-accent); font-weight: 720; }
 .installer-progress [aria-current] span { color: var(--setup-button-text); background: var(--setup-accent); }
 .installer-progress .done span { color: var(--setup-accent); }
@@ -31,8 +31,11 @@ a { color: var(--accent); }
 .selected-model { display: grid; gap: 3px; padding: 8px 10px; border: 1px solid var(--setup-line); border-radius: 9px; font-size: 12px; }
 .selected-model .setup-text { text-align: left; padding: 0; }
 .installer-steps { display: grid; gap: 7px; padding: 0; margin: 14px 0 0; list-style: none; }
+.setup-card .setup-row { grid-template-columns: 52px minmax(0, 1fr); align-items: center; }
+.setup-card .setup-icon { width: 52px; height: 52px; font-size: 30px; }
+.setup-card .setup-icon svg { width: 36px; height: 36px; }
 .installer-steps p, .detected-profile p, .installer-after { font-size: 13px; }
-.detected-profile { margin-top: 13px; align-items: center; }
+.detected-profile { margin-top: 13px; }
 .setup-card .setup-primary { margin-top: 14px; }
 .setup-card .installer-after { margin-top: 10px; }
 #profile { margin: 12px 0; }

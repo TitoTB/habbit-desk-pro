@@ -17,7 +17,7 @@ import {INSTALLER_URL, modelOptions, panelLabel} from "./usb/profiles.js?v=0.1.3
 
 const DOMAIN = "habbit_desk_pro";
 const ASSETS = new URL("./", import.meta.url);
-const UI_VERSION = "0.1.34";
+const UI_VERSION = "0.1.35";
 const FONTS = {outfit: "Outfit", figtree: "Figtree", space_grotesk: "Space Grotesk", rajdhani: "Rajdhani"};
 const FIELDS = {
   header: [
@@ -155,7 +155,7 @@ class HabbitDeskProEditor extends HTMLElement {
               <div><strong><span>1.</span> Conecta tu Tab5 al Wi-Fi</strong><p>Usa el instalador USB. Si tu Tab5 muestra un código QR, escanéalo para configurar la red.</p></div>
             </li>
             <li class="setup-row">
-              <span class="setup-icon" aria-hidden="true"><span class="setup-esphome-icon"></span></span>
+              <span class="setup-icon" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/esphome.svg" alt="" loading="lazy" referrerpolicy="no-referrer"></span>
               <div><strong><span>2.</span> Vincúlala con ESPHome</strong><p>En <strong>Configuración → Dispositivos y servicios</strong>, busca la Tab5 descubierta y pulsa <strong>Añadir</strong>.</p></div>
             </li>
           </ol>

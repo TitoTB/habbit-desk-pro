@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.1.35
+
+- El fondo del panel cubre toda la altura disponible y la tarjeta «Añade tu Tab5» queda centrada bajo la cabecera.
+- Iconos más grandes en la guía de vinculación, con el logotipo a color de ESPHome.
+- Iconos y números más grandes en el instalador USB, texto «Activa el modo instalación» y enlace a Aguacatec en el pie.
+
 ## 0.1.34
 
 - Alta en línea de la primera Tab5, con instrucciones para vincularla por ESPHome.
