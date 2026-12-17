@@ -23,3 +23,8 @@ export function loadEspTool() {
 export function loadInstallDialog() {
   return import(INSTALL_DIALOG);
 }
+
+export function firmwareInstalled(dialog) {
+  // The pinned dialog's "closed" event also fires on cancel and failure.
+  return dialog._installState?.state === "finished";
+}

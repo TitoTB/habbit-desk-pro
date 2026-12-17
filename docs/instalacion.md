@@ -33,20 +33,20 @@ la instalación en todas las versiones anteriores ni en todos los tipos de insta
 
 ## Primera instalación por USB
 
-En el panel lateral de **Habbit Desk PRO**, pulsa **Instalar una Tab5 por USB**.
+En el panel lateral de **Habbit Desk PRO**, pulsa **Instalar firmware**.
 En la parte trasera de la Tab5, junto a «5″ IPS-LCD», puedes comprobar si tu pantalla
-usa ST7121 o ILI9881C/GT911. El icono **?** junto al selector muestra dónde está
+usa ST7121 o ILI9881C/GT911. La foto junto al selector muestra dónde está
 la etiqueta. El instalador lee por USB la revisión del ESP32-P4.
 
-El botón **Abrir instalador USB** carga la página HTTPS del proyecto con tu selección.
-Si el panel ya está en un contexto seguro, puedes usarla allí mismo o abrirla en otra
-pestaña. Desde una dirección local HTTP se abre en una pestaña independiente.
+El botón **Abrir instalador USB** abre la página HTTPS del proyecto con tu selección
+en una pestaña independiente, tanto si Home Assistant usa HTTP como si usa HTTPS.
 En Chrome o Edge de escritorio, mantén pulsado el botón de encendido unos dos segundos
 y suéltalo al parpadear el LED verde. Pulsa **Detectar Tab5 por USB**, selecciona
 su puerto y comprueba el modelo y la revisión que muestra el instalador antes de
-continuar. Después del flasheo, el mismo
-instalador configura la red mediante Improv Wi-Fi por USB. A continuación, añade
-la pantalla descubierta por ESPHome y vuelve al panel de Habbit Desk PRO.
+continuar. Después del flasheo, el instalador configura la red mediante Improv Wi-Fi
+por USB. Vuelve al panel y pulsa **Ya instalé el firmware** para ver cómo añadir la
+pantalla descubierta por ESPHome. Si la pantalla ya tiene el firmware, puedes ir
+directamente a esas instrucciones con **Añadir mi Tab5**.
 
 El firmware inicial por USB usa un nombre de red distinto por unidad y permite a
 Home Assistant aprovisionar la clave API en el primer emparejamiento. Las compilaciones

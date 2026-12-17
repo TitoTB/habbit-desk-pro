@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import {selectedProfile} from "../custom_components/habbit_desk_pro/frontend/usb/profiles.js";
-import {readChipRevision} from "../custom_components/habbit_desk_pro/frontend/usb/usb-device.js";
+import {firmwareInstalled, readChipRevision} from "../custom_components/habbit_desk_pro/frontend/usb/usb-device.js";
+
+assert.equal(firmwareInstalled({}), false);
+assert.equal(firmwareInstalled({_installState: {state: "error"}}), false);
+assert.equal(firmwareInstalled({_installState: {state: "writing"}}), false);
+assert.equal(firmwareInstalled({_installState: {state: "finished"}}), true);
 
 for (const panel of ["st7121", "ili9881c"]) {
   for (const [revision, suffix, text] of [[100, "-es", "1.0"], [103, "-es", "1.3"], [300, "", "3.0"], [302, "", "3.2"]]) {

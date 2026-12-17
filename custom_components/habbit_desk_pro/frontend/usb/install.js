@@ -1,5 +1,5 @@
 import {bindModelHelp, modelPicker, panelLabel, selectedProfile} from "./profiles.js?v=auto";
-import {loadEspTool, loadInstallDialog, readChipRevision} from "./usb-device.js";
+import {firmwareInstalled, loadEspTool, loadInstallDialog, readChipRevision} from "./usb-device.js?v=0.1.34";
 
 const form = document.getElementById("profile");
 const summary = document.getElementById("selected-model");
@@ -7,6 +7,10 @@ const editModel = document.getElementById("edit-model");
 const status = document.getElementById("status");
 const connect = document.getElementById("connect");
 const install = document.getElementById("install");
+const retry = document.getElementById("retry");
+const wifi = document.getElementById("wifi");
+const stages = [...document.querySelectorAll("[data-stage]")];
+const progress = [...document.querySelectorAll("[data-progress]")];
 form.innerHTML = modelPicker("./tab5-model.jpg");
 bindModelHelp(form);
 const {panel} = form.elements;
@@ -19,6 +23,7 @@ if (panelLabel(initialPanel)) {
 }
 
 let ready = null;
+let installed = null;
 let busy = false;
 const serial = isSecureContext ? navigator.serial : undefined;
 const detectHelp = "Mantén pulsado el botón de encendido unos dos segundos, suéltalo al parpadear el LED verde y vuelve a conectar.";
@@ -32,9 +37,21 @@ function updateControls() {
   panel.disabled = busy;
   editModel.disabled = busy;
   connect.disabled = !serial || !panelLabel(panel.value) || busy;
-  connect.hidden = Boolean(ready);
-  install.hidden = !ready;
-  install.disabled = busy;
+  install.disabled = !ready || busy;
+  retry.disabled = busy;
+  wifi.disabled = !installed || busy;
+}
+
+function showStage(stage, focusId) {
+  stages.forEach((section) => { section.hidden = section.dataset.stage !== stage; });
+  const active = progress.findIndex((step) => step.dataset.progress === stage);
+  progress.forEach((step, index) => {
+    step.classList.toggle("done", index < active);
+    if (index === active) step.setAttribute("aria-current", "step");
+    else step.removeAttribute("aria-current");
+    step.firstElementChild.textContent = index < active ? "✓" : index + 1;
+  });
+  if (focusId) document.getElementById(focusId).focus({preventScroll: true});
 }
 
 async function closePort(port) {
@@ -51,11 +68,13 @@ async function resetSelection() {
   await closePort(previous?.port);
   busy = false;
   message("");
+  showStage("usb");
   updateControls();
 }
 
 form.addEventListener("submit", (event) => event.preventDefault());
 panel.addEventListener("change", resetSelection);
+retry.addEventListener("click", resetSelection);
 editModel.addEventListener("click", async () => {
   await resetSelection();
   summary.hidden = true;
@@ -98,7 +117,10 @@ connect.addEventListener("click", async () => {
     phase = "open";
     await port.open({baudRate: 115200, bufferSize: 8192});
     ready = {port, manifestPath};
-    message(`${profile.label} · ESP32-P4 rev. ${profile.revision}. Firmware ${manifest.version} listo.`);
+    document.getElementById("detected-model").textContent = profile.label;
+    document.getElementById("detected-revision").textContent = `ESP32-P4 · rev. ${profile.revision}`;
+    message("");
+    showStage("firmware", "firmware-title");
   } catch (error) {
     if (phase === "permission" && error.name === "NotFoundError") {
       message("No se seleccionó ningún puerto USB. " + detectHelp, true);
@@ -117,30 +139,73 @@ connect.addEventListener("click", async () => {
 serial?.addEventListener("disconnect", (event) => {
   if (ready?.port !== (event.port ?? event.target)) return;
   ready = null;
+  showStage("usb");
   message("La Tab5 se ha desconectado. Vuelve a detectar su revisión antes de instalar.", true);
   updateControls();
 });
 
+function openDialog({port, manifestPath}, onClose) {
+  const dialog = document.createElement("ewt-install-dialog");
+  dialog.port = port;
+  dialog.manifestPath = manifestPath;
+  dialog.style.setProperty("--md-sys-color-primary", "var(--accent)");
+  dialog.style.setProperty("--md-sys-color-on-primary", "var(--dialog-accent-text)");
+  dialog.style.setProperty("--md-sys-color-on-surface", "var(--ink)");
+  dialog.style.setProperty("--md-sys-color-on-surface-variant", "var(--dialog-muted)");
+  for (const suffix of ["", "-container", "-container-high", "-container-highest"]) {
+    dialog.style.setProperty("--md-sys-color-surface" + suffix, "var(--dialog-surface)");
+  }
+  dialog.style.setProperty("--mdc-theme-surface", "var(--dialog-surface)");
+  dialog.style.setProperty("--mdc-theme-on-surface", "var(--ink)");
+  dialog.style.setProperty("--text-color", "var(--dialog-muted)");
+  dialog.addEventListener("closed", async () => {
+    await closePort(port);
+    busy = false;
+    onClose(dialog);
+    updateControls();
+  }, {once: true});
+  document.body.append(dialog);
+}
+
 install.addEventListener("click", () => {
   if (!ready || busy) return;
-  const {port, manifestPath} = ready;
+  const selection = ready;
   ready = null;
+  const {port} = selection;
   if (!port.readable && !port.writable) {
+    showStage("usb");
     message("El puerto se ha cerrado. Vuelve a detectar la Tab5 antes de instalar.", true);
     updateControls();
     return;
   }
   busy = true;
   updateControls();
-  const dialog = document.createElement("ewt-install-dialog");
-  dialog.port = port;
-  dialog.manifestPath = manifestPath;
-  dialog.addEventListener("closed", async () => {
+  openDialog(selection, (dialog) => {
+    if (firmwareInstalled(dialog)) {
+      installed = selection;
+      showStage("wifi", "wifi-title");
+    } else {
+      showStage("usb");
+    }
+  });
+});
+
+wifi.addEventListener("click", async () => {
+  if (!installed || busy) return;
+  busy = true;
+  updateControls();
+  const {port} = installed;
+  try {
+    if (port.connected === false) throw new Error("USB disconnected");
+    await port.open({baudRate: 115200, bufferSize: 8192});
+    message("Elige «Connect to Wi-Fi» o «Change Wi-Fi» en el asistente.");
+    openDialog(installed, () => message(""));
+  } catch {
     await closePort(port);
     busy = false;
+    message("No se pudo abrir el puerto de la Tab5. Vuelve a conectarla al mismo USB e inténtalo de nuevo.", true);
     updateControls();
-  }, {once: true});
-  document.body.append(dialog);
+  }
 });
 
 if (!serial) message("Abre el instalador en Chrome o Edge de escritorio para acceder al USB.", true);

@@ -1,23 +1,45 @@
 :root {
-  color-scheme: dark;
-  font: 16px/1.5 system-ui, sans-serif;
-  background: #10191e;
-  color: #eef7f7;
+  color-scheme: light dark;
+  --page: light-dark(#edf4f2, #0f191e);
+  --header: light-dark(#f7fbfa, #152126);
+  --line: light-dark(#c6dbd6, #34494e);
+  --ink: light-dark(#122825, #eff9f7);
+  --accent: light-dark(#16695e, #a5e5d2);
+  --dialog-surface: light-dark(#fbfefd, #17252c);
+  --dialog-muted: light-dark(#465f5c, #b0c7c7);
+  --dialog-accent-text: light-dark(#fff, #10332b);
+  --error: light-dark(#9e2419, #ffb6a8);
+  font: 14px/1.48 system-ui, sans-serif;
+  background: var(--page);
+  color: var(--ink);
 }
-main { max-width: 39rem; margin: clamp(1.25rem, 5vw, 3rem) auto; padding: 0 1.25rem 2rem; }
-h1 { line-height: 1.15; }
-a { color: #9de0d1; }
-.setup-card { background: #18262d; border: 1px solid #364b53; border-radius: 1rem; padding: clamp(1rem, 4vw, 1.55rem); }
-.setup-steps { margin-block: 1.2rem; padding-inline-start: 1.4rem; }
-form { margin-block: .2rem .85rem; }
-.selected-model, .setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
-.selected-model { justify-content: space-between; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+.installer-header { display: flex; align-items: center; gap: 9px; padding: 10px clamp(14px, 3vw, 26px); background: var(--header); border-bottom: 1px solid var(--line); }
+.installer-header span { margin-inline-start: auto; font-size: 12px; }
+main { padding: clamp(14px, 5vw, 36px) 14px; }
+h1, h2 { font-size: clamp(23px, 4vw, 27px); line-height: 1.17; letter-spacing: -.025em; margin: 0; }
+footer { width: min(100%, 550px); margin: 12px auto; font-size: 12px; }
+a { color: var(--accent); }
+.installer-progress { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 17px; padding: 0 0 13px; border-bottom: 1px solid var(--setup-line); color: var(--setup-muted); font-size: 12px; }
+.installer-progress li { display: flex; align-items: center; gap: 6px; }
+.installer-progress span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--setup-well); font-weight: 650; }
+.installer-progress [aria-current] { color: var(--setup-accent); font-weight: 720; }
+.installer-progress [aria-current] span { color: var(--setup-button-text); background: var(--setup-accent); }
+.installer-progress .done span { color: var(--setup-accent); }
+.installer-stage-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 9px 14px; }
+.selected-model { display: grid; gap: 3px; padding: 8px 10px; border: 1px solid var(--setup-line); border-radius: 9px; font-size: 12px; }
+.selected-model .setup-text { text-align: left; padding: 0; }
+.installer-steps { display: grid; gap: 7px; padding: 0; margin: 14px 0 0; list-style: none; }
+.installer-steps p, .detected-profile p, .installer-after { font-size: 13px; }
+.detected-profile { margin-top: 13px; align-items: center; }
+.setup-card .setup-primary { margin-top: 14px; }
+.setup-card .installer-after { margin-top: 10px; }
+#profile { margin: 12px 0; }
+#profile select { font: inherit; color: inherit; background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
 #status:empty { display: none; }
-#status[data-error] { color: #ffb6a8; }
-select, button { font: inherit; padding: .6rem .8rem; border-radius: .55rem; }
-select { background: #1c2a30; border: 1px solid #536a73; }
-button { cursor: pointer; color: #0c2022; background: #9de0d1; border: 0; font-weight: 650; }
-button:disabled { opacity: .5; cursor: default; }
-.secondary { color: #9de0d1; background: transparent; padding: .25rem .4rem; }
-li { margin-block: .4rem; }
+#status { margin-top: 10px; }
+#status[data-error] { color: var(--error); }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .5; }
 [hidden] { display: none !important; }

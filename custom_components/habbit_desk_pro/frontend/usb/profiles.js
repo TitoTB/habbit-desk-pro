@@ -5,13 +5,17 @@ const PANELS = [
   ["ili9881c", "ILI9881C / GT911"],
 ];
 
+export function modelOptions() {
+  return `<option value="">Selecciona el modelo</option>
+    ${PANELS.map(([id, name]) => `<option value="${id}">${name}</option>`).join("")}`;
+}
+
 export function modelPicker(photo) {
   return `
     <label class="usb-model-label" for="usb-model-select">Modelo de pantalla</label>
     <div class="usb-model-row">
       <select id="usb-model-select" name="panel" required>
-        <option value="">Selecciona el modelo</option>
-        ${PANELS.map(([id, name]) => `<option value="${id}">${name}</option>`).join("")}
+        ${modelOptions()}
       </select>
       <div class="usb-model-help">
         <button type="button" class="usb-help-button" aria-label="Dónde consultar el modelo" aria-describedby="usb-model-help" aria-expanded="false">?</button>

@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.1.34
+
+- Alta en línea de la primera Tab5, con instrucciones para vincularla por ESPHome.
+- Selector con foto para identificar el modelo y enlace al instalador externo.
+- Instalador con pasos diferenciados para USB, firmware y Wi-Fi.
+
 ## 0.1.33
 
 - Detección por USB de la revisión del ESP32-P4 antes de elegir el firmware.

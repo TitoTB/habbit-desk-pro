@@ -13,11 +13,11 @@ import {WeatherForecast} from "./weather-preview.js?v=0.1.31";
 import {renderDetailPreview} from "./detail-preview.js?v=0.1.31";
 import {supportsDeviceDetail} from "./device-detail-preview.js?v=0.1.31";
 import {ScreenSettings, liveScreenLevels, liveScreenAssistant, liveSpeechEnd} from "./settings.js?v=0.1.31";
-import {INSTALLER_URL, bindModelHelp, modelPicker, panelLabel} from "./usb/profiles.js?v=auto";
+import {INSTALLER_URL, modelOptions, panelLabel} from "./usb/profiles.js?v=0.1.34";
 
 const DOMAIN = "habbit_desk_pro";
 const ASSETS = new URL("./", import.meta.url);
-const UI_VERSION = "0.1.33";
+const UI_VERSION = "0.1.34";
 const FONTS = {outfit: "Outfit", figtree: "Figtree", space_grotesk: "Space Grotesk", rajdhani: "Rajdhani"};
 const FIELDS = {
   header: [
@@ -91,7 +91,7 @@ class HabbitDeskProEditor extends HTMLElement {
   connectedCallback() {
     this.root.innerHTML = `
       <link rel="stylesheet" href="${new URL("editor.css?v=" + UI_VERSION, ASSETS)}">
-      <link rel="stylesheet" href="${new URL("usb/model-picker.css", ASSETS)}">
+      <link rel="stylesheet" href="${new URL("usb/setup-theme.css", ASSETS)}">
       <header>
         <div class="brand">
           <ha-menu-button></ha-menu-button>
@@ -104,19 +104,61 @@ class HabbitDeskProEditor extends HTMLElement {
           <button type="button" role="tab" data-tab="devices">Dispositivos</button>
           <button type="button" role="tab" data-tab="settings">Ajustes</button>
         </nav>
-        <div class="target">
+        <div class="target" id="device-controls" hidden>
           <button id="install-another" class="icon-button" type="button" aria-label="Instalar una Tab5 por USB" title="Instalar una Tab5 por USB"><ha-icon icon="mdi:usb" aria-hidden="true"></ha-icon></button>
           <select id="device" aria-label="Pantalla de destino"><option value="">Buscando pantallas…</option></select>
           <button id="refresh" class="icon-button" type="button" aria-label="Buscar pantallas" title="Buscar pantallas"><ha-icon icon="mdi:refresh" aria-hidden="true"></ha-icon></button>
         </div>
       </header>
       <main>
-        <section id="welcome" class="welcome">
-          <ha-icon icon="mdi:tablet-dashboard"></ha-icon>
-          <h1 id="welcome-title">Conecta tu primer dispositivo</h1>
-          <p id="welcome-copy">Conecta una Tab5 por USB para instalar el firmware de Habbit Desk PRO. Después, conéctala al Wi-Fi y añádela a Home Assistant mediante ESPHome.</p>
-          <button id="install-first" type="button">Instalar una Tab5 por USB</button>
-          <p>Cuando esté disponible, cargaremos aquí su diseño automáticamente.</p>
+        <section id="welcome" class="setup-card welcome">
+          <span class="setup-icon" aria-hidden="true"><ha-icon icon="mdi:tablet-dashboard"></ha-icon></span>
+          <h1 id="welcome-title">Añade tu Tab5</h1>
+          <p id="welcome-copy">Configura tu Tab5 para empezar.</p>
+          <div class="setup-actions" id="welcome-actions">
+            <button type="button" class="setup-primary" id="install-first">Instalar firmware <span aria-hidden="true">→</span></button>
+            <button type="button" class="setup-text" id="link-first">Añadir mi Tab5</button>
+          </div>
+        </section>
+        <section id="usb-setup" class="setup-card setup-inline" aria-labelledby="usb-title" hidden>
+          <form id="usb-profile">
+            <div class="setup-model-heading">
+              <div>
+                <button type="button" class="setup-text setup-back" id="close-usb">‹ Volver</button>
+                <h2 id="usb-title" tabindex="-1">Instalar por USB</h2>
+                <p>Busca el modelo en la parte trasera.</p>
+              </div>
+              <img src="${new URL("usb/tab5-model-back.png", ASSETS)}" alt="Parte trasera de la Tab5 con el modelo ILI9881C señalado" width="307" height="201">
+            </div>
+            <label for="setup-panel-model">Modelo de pantalla</label>
+            <div class="setup-model-controls">
+              <select id="setup-panel-model" name="panel" required>${modelOptions()}</select>
+              <button type="submit" class="setup-primary" aria-label="Abrir instalador USB en otra pestaña">Abrir instalador USB <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+        </section>
+        <section id="usb-handoff" class="setup-card setup-inline" aria-labelledby="usb-handoff-title" hidden>
+          <button type="button" class="setup-text setup-back" id="back-to-model">‹ Volver</button>
+          <h2 id="usb-handoff-title" tabindex="-1">Continúa en el instalador USB</h2>
+          <p>Instala el firmware y configura el Wi-Fi en la otra pestaña. Luego vuelve aquí para vincular tu Tab5.</p>
+          <div class="setup-actions">
+            <button type="button" class="setup-primary" id="installed-usb">Ya instalé el firmware <span aria-hidden="true">→</span></button>
+            <a class="setup-text" id="reopen-usb" target="_blank" rel="noopener noreferrer">Volver a abrir el instalador ↗</a>
+          </div>
+        </section>
+        <section id="usb-link" class="setup-card setup-inline" aria-labelledby="usb-link-title" hidden>
+          <button type="button" class="setup-text setup-back" id="close-link">‹ Volver</button>
+          <h2 id="usb-link-title" tabindex="-1">Añadir mi Tab5</h2>
+          <ol class="setup-link-steps" role="list">
+            <li class="setup-row">
+              <span class="setup-icon" aria-hidden="true"><ha-icon icon="mdi:wifi"></ha-icon></span>
+              <div><strong><span>1.</span> Conecta tu Tab5 al Wi-Fi</strong><p>Usa el instalador USB. Si tu Tab5 muestra un código QR, escanéalo para configurar la red.</p></div>
+            </li>
+            <li class="setup-row">
+              <span class="setup-icon" aria-hidden="true"><span class="setup-esphome-icon"></span></span>
+              <div><strong><span>2.</span> Vincúlala con ESPHome</strong><p>En <strong>Configuración → Dispositivos y servicios</strong>, busca la Tab5 descubierta y pulsa <strong>Añadir</strong>.</p></div>
+            </li>
+          </ol>
         </section>
         <div id="intro" class="intro" hidden>
           <div><h1>Diseña tu pantalla</h1><p id="preview-source">Pulsa una zona para editarla</p></div>
@@ -185,59 +227,31 @@ class HabbitDeskProEditor extends HTMLElement {
           <p>Si quieres conservar el diseño que ya tiene esta Tab5, puedes cargar una copia que coincida con su revisión.</p>
           <label>Archivo de diseño <input id="file" type="file" accept=".json,application/json"></label>
         </details>
-      </main>
-      <dialog id="usb-setup" aria-labelledby="usb-title">
-        <form id="usb-profile">
-          <div class="usb-heading">
-            <h2 id="usb-title">Instalar una Tab5 por USB</h2>
-            <button type="button" class="icon-button" id="close-usb" aria-label="Cerrar"><ha-icon icon="mdi:close" aria-hidden="true"></ha-icon></button>
-          </div>
-          <p>Elige tu pantalla. El instalador detectará la revisión del chip por USB.</p>
-          <div class="usb-profile-fields">${modelPicker(new URL("usb/tab5-model.jpg", ASSETS))}</div>
-          <p>Conecta la Tab5 con un cable USB-C de datos. Mantén pulsado el botón de encendido unos dos segundos y suéltalo cuando el LED verde parpadee rápido.</p>
-          <button type="submit">Continuar al instalador USB</button>
-        </form>
-        <section id="usb-embedded" hidden>
-          <div class="usb-heading">
-            <h2>Instalador USB</h2>
-            <button type="button" class="icon-button" id="close-embedded-usb" aria-label="Cerrar"><ha-icon icon="mdi:close" aria-hidden="true"></ha-icon></button>
-          </div>
-          <p>Si el navegador no permite usar el USB aquí, <a id="open-usb-tab" target="_blank" rel="noopener noreferrer">abre el instalador en otra pestaña</a>.</p>
-          <iframe id="usb-iframe" title="Instalador USB de Habbit Desk PRO" referrerpolicy="no-referrer" allow="serial https://titotb.github.io"></iframe>
-        </section>
-      </dialog>`;
+      </main>`;
     this.badgeCarousel = new BadgeCarousel(this.$("preview-badges"));
     this.agendaClient = new AgendaPreview((entities) => this.request("agenda", {entities}), () => this.refreshPreview());
     this.historyClient = new BadgeHistory((entity, period) => this.request("history", {entity_id: entity, period}), () => this.refreshPreview());
     this.forecastClient = new WeatherForecast((entity) => this.request("forecast", {entity_id: entity}), () => this.refreshPreview());
     this.$("refresh").onclick = () => this.loadDevices();
-    const usbDialog = this.$("usb-setup");
     const usbForm = this.$("usb-profile");
-    const hideModelHelp = bindModelHelp(usbForm);
-    this.$("install-first").onclick = this.$("install-another").onclick = () => usbDialog.showModal();
-    this.$("close-usb").onclick = () => usbDialog.close();
-    this.$("close-embedded-usb").onclick = () => usbDialog.close();
-    usbDialog.addEventListener("close", () => {
-      this.$("usb-iframe").removeAttribute("src");
-      this.$("usb-embedded").hidden = true;
-      usbForm.hidden = false;
-      hideModelHelp();
-    });
+    const model = usbForm.elements.panel;
+    const submit = usbForm.querySelector("button[type=submit]");
+    const validateModel = () => { submit.disabled = !panelLabel(model.value); };
+    model.onchange = validateModel;
+    validateModel();
+    this.$("install-first").onclick = this.$("install-another").onclick = () => this.showSetup("usb-setup", "usb-title");
+    this.$("link-first").onclick = this.$("installed-usb").onclick = () => this.showSetup("usb-link", "usb-link-title");
+    this.$("close-usb").onclick = this.$("close-link").onclick = () => this.showSetup();
+    this.$("back-to-model").onclick = () => this.showSetup("usb-setup", "usb-title");
     usbForm.onsubmit = (event) => {
       event.preventDefault();
       const {panel} = usbForm.elements;
       if (!panelLabel(panel.value)) return;
       const url = new URL(INSTALLER_URL);
       url.search = new URLSearchParams({panel: panel.value});
-      if (window.isSecureContext && navigator.serial) {
-        this.$("open-usb-tab").href = url.href;
-        this.$("usb-iframe").src = url.href;
-        usbForm.hidden = true;
-        this.$("usb-embedded").hidden = false;
-        this.$("close-embedded-usb").focus();
-      } else {
-        window.open(url.href, "_blank", "noopener,noreferrer");
-      }
+      this.$("reopen-usb").href = url.href;
+      window.open(url.href, "_blank", "noopener,noreferrer");
+      this.showSetup("usb-handoff", "usb-handoff-title");
     };
     this.$("device").onchange = (event) => this.loadDevice(event.target.value);
     this.$("file").onchange = (event) => this.importBackup(event.target.files[0]);
@@ -378,6 +392,7 @@ class HabbitDeskProEditor extends HTMLElement {
     this.message("Buscando pantallas…");
     try {
       const devices = await this.request("devices");
+      this.$("device-controls").hidden = !devices.length;
       let remembered = "";
       try { remembered = localStorage.getItem("habbit-desk-pro-target") || ""; } catch { /* Storage can be disabled. */ }
       const selected = this.$("device").value || remembered;
@@ -506,16 +521,23 @@ class HabbitDeskProEditor extends HTMLElement {
   }
 
   showWorkspace(visible) {
+    if (visible || this.target) this.showSetup();
     this.$("welcome").hidden = visible;
-    this.$("install-first").hidden = !!this.target;
+    this.$("welcome-actions").hidden = !!this.target;
     for (const id of ["intro", "workspace", "section-options", "actions", "studio-tabs"])
       this.$(id).hidden = !visible;
     this.$("home-sections").hidden = !visible || ["favorites", "widgets", "settings"].includes(this.section);
     if (!visible && !this.target) {
-      this.$("welcome-title").textContent = "Conecta tu primer dispositivo";
-      this.$("welcome-copy").textContent = "Conecta una Tab5 por USB para instalar el firmware de Habbit Desk PRO. Después, conéctala al Wi-Fi y añádela a Home Assistant mediante ESPHome.";
+      this.$("welcome-title").textContent = "Añade tu Tab5";
+      this.$("welcome-copy").textContent = "Configura tu Tab5 para empezar.";
     }
     this.badgeCarousel.reset();
+  }
+
+  showSetup(section, heading) {
+    this.root.querySelector("main").toggleAttribute("data-setup-open", Boolean(section));
+    for (const id of ["usb-setup", "usb-handoff", "usb-link"]) this.$(id).hidden = id !== section;
+    if (heading) this.$(heading).focus({preventScroll: true});
   }
 
   selectSection(section) {

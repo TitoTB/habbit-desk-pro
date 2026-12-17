@@ -433,9 +433,28 @@ input[type="checkbox"] { accent-color: var(--studio-accent); width: 17px; height
 .preview-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; }
 .preview-pair figure { min-width: 0; margin: 0; }
 .preview-pair figcaption { color: var(--studio-muted); margin-bottom: 12px; font-size: 12px; font-weight: 600; }
-.welcome { max-width: 640px; text-align: center; margin: 10vh auto; display: grid; gap: 18px; justify-items: center; }
-.welcome > ha-icon { --mdc-icon-size: 64px; color: var(--studio-accent); }
-.welcome p { max-width: 540px; color: var(--studio-muted); }
+.welcome, .setup-inline { margin-block: clamp(18px, 6vh, 58px); }
+.welcome { text-align: center; }
+.welcome > .setup-icon { margin: 0 auto 15px; width: 58px; height: 45px; }
+.welcome > .setup-icon ha-icon { --mdc-icon-size: 30px; width: 30px; height: 30px; }
+.welcome h1 { font-size: clamp(25px, 4vw, 35px); letter-spacing: -.035em; }
+.setup-card .setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }
+.welcome .setup-actions { justify-content: center; }
+.setup-card .setup-back { padding-inline-start: 0; margin-bottom: 8px; }
+.setup-model-heading { display: grid; grid-template-columns: minmax(0, 1fr) clamp(96px, 30%, 154px); align-items: start; gap: 11px 20px; }
+.setup-model-heading img { display: block; width: 100%; height: auto; border: 1px solid var(--setup-line); border-radius: 8px; }
+.setup-inline label { display: block; margin: 15px 0 6px; font-weight: 650; }
+.setup-model-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.setup-model-controls select { width: 100%; min-width: 0; min-height: 42px; }
+.setup-link-steps { display: grid; gap: 8px; padding: 0; margin: 15px 0 0; list-style: none; }
+.setup-link-steps strong > span { color: var(--setup-accent); }
+.setup-esphome-icon { width: 21px; height: 21px; background: currentColor; mask: url("https://raw.githubusercontent.com/esphome/media.esphome.io/main/assets/logo/logo.svg") center / contain no-repeat; }
+main[data-setup-open] > :is(#welcome, #intro, #workspace, .settings, #import) { display: none; }
+main:has(#welcome:not([hidden])) > .settings:not(:has(#status:not(:empty))) { display: none; }
+@media (max-width: 415px) {
+  .setup-model-controls { grid-template-columns: 1fr; }
+  .setup-model-controls button { justify-self: start; }
+}
 .detail-screen { font-family: "Habbit Text Outfit", sans-serif; }
 .detail-screen[data-page="devices"] { cursor:pointer; }
 .detail-title { position: absolute; left: calc(48 * var(--px)); top: calc(39 * var(--px)); font-size: calc(42 * var(--px)); }
@@ -856,17 +875,3 @@ input[type="checkbox"] { accent-color: var(--studio-accent); width: 17px; height
 #fields .screen-toggle input[type=checkbox]:focus-visible { outline:2px solid var(--studio-accent);outline-offset:3px; }
 .screen-assistant-field { display:grid;gap:12px;padding:22px;border-radius:16px;background:var(--studio-header);font-weight:600; }
 .screen-assistant-field select { width:100%; }
-#usb-setup {
-  max-width: min(32rem, calc(100vw - 3rem));
-  max-height: calc(100dvh - 3rem);
-  border: 1px solid var(--divider-color);
-  border-radius: 1rem;
-  background: var(--card-background-color, #162229);
-  color: var(--primary-text-color, #f3f6f7);
-  padding: 1.25rem;
-}
-#usb-setup::backdrop { background: rgb(0 0 0 / 65%); }
-.usb-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.usb-heading h2 { margin: 0; }
-.usb-profile-fields { margin-block: 1rem; }
-#usb-iframe { display: block; width: min(30rem, calc(100vw - 4.5rem)); height: min(34rem, 65dvh); border: 0; }

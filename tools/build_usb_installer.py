@@ -14,7 +14,7 @@ PANELS = ("st7121", "ili9881c")
 PROFILES = tuple(panel + suffix for panel in PANELS for suffix in ("", "-es"))
 SITE_FILES = (
     "index.html", "install.css", "install.js", "profiles.js", "model-picker.css",
-    "tab5-model.jpg", "usb-device.js",
+    "tab5-model.jpg", "usb-device.js", "setup-theme.css",
 )
 
 
@@ -40,6 +40,7 @@ def stage_site(output, binaries):
     output.mkdir(parents=True)
     for filename in SITE_FILES:
         shutil.copyfile(PACKAGE / "frontend" / "usb" / filename, output / filename)
+    shutil.copyfile(PACKAGE / "brand" / "icon.png", output / "brand-icon.png")
     notices = output / "notices"
     notices.mkdir()
     for filename in ("LICENSE", "ARTWORK-LICENSE.md", "THIRD_PARTY_NOTICES.md"):

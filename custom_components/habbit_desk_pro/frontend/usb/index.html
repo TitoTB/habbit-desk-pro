@@ -4,33 +4,67 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Instalar Habbit Desk PRO por USB</title>
-  <link rel="stylesheet" href="./install.css">
+  <link rel="stylesheet" href="./setup-theme.css">
+  <link rel="stylesheet" href="./install.css?v=0.1.34">
   <link rel="stylesheet" href="./model-picker.css">
-  <script type="module" src="./install.js?v=auto"></script>
+  <script type="module" src="./install.js?v=0.1.34"></script>
 </head>
 <body>
+  <header class="installer-header">
+    <img src="./brand-icon.png" width="32" height="32" alt="">
+    <strong>Habbit Desk PRO</strong>
+    <span>Instalador USB</span>
+  </header>
   <main>
-    <h1>Instalar una Tab5 por USB</h1>
-    <section class="setup-card" aria-label="Pasos para instalar">
-      <form id="profile"></form>
-      <div id="selected-model" class="selected-model" hidden>
-        <strong id="model-name"></strong>
-        <button id="edit-model" class="secondary" type="button">Cambiar modelo</button>
-      </div>
-      <ol class="setup-steps">
-        <li>Conecta la Tab5 a este ordenador con un cable USB-C de datos.</li>
-        <li>Mantén pulsado el <strong>botón de encendido unos dos segundos</strong>. Suéltalo cuando el LED verde parpadee rápido.</li>
-        <li>Conecta el puerto USB de la Tab5. Leeremos la revisión del chip antes de instalar.</li>
+    <section class="setup-card" aria-label="Instalación de la Tab5">
+      <ol class="installer-progress" aria-label="Progreso de instalación">
+        <li data-progress="usb" aria-current="step"><span>1</span> USB</li>
+        <li data-progress="firmware"><span>2</span> Firmware</li>
+        <li data-progress="wifi"><span>3</span> Wi-Fi</li>
       </ol>
+      <section data-stage="usb" aria-labelledby="usb-title">
+        <div class="installer-stage-header">
+          <div><h1 id="usb-title">Conecta tu Tab5</h1><p>Prepara el dispositivo para detectar su revisión.</p></div>
+          <div id="selected-model" class="selected-model" hidden>
+            <strong id="model-name"></strong>
+            <button id="edit-model" class="setup-text" type="button">Cambiar modelo</button>
+          </div>
+        </div>
+        <form id="profile"></form>
+        <ul class="installer-steps">
+          <li class="setup-row">
+            <span class="setup-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V4m-3 3 3-3 3 3M12 16l-5-4v-2m5 7 5-4v-2"/><circle cx="12" cy="21" r="2"/><circle cx="7" cy="8" r="1.5"/><path d="M15.5 8.5h3v3h-3z"/></svg></span>
+            <div><strong>Conecta el cable USB-C</strong><p>Usa un cable de datos conectado a este ordenador.</p></div>
+          </li>
+          <li class="setup-row">
+            <span class="setup-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v9m-4.5-6a7 7 0 1 0 9 0"/></svg></span>
+            <div><strong>Activa el modo descarga</strong><p>Mantén pulsado el botón de encendido unos 2 segundos y suéltalo al parpadear el LED verde.</p></div>
+          </li>
+        </ul>
+        <button type="button" class="setup-primary" id="connect" disabled>Detectar Tab5 <span aria-hidden="true">→</span></button>
+      </section>
+      <section data-stage="firmware" aria-labelledby="firmware-title" hidden>
+        <h2 id="firmware-title" tabindex="-1">Tab5 detectada</h2>
+        <p>Comprueba el modelo antes de instalar.</p>
+        <div class="setup-row detected-profile">
+          <span class="setup-icon" aria-hidden="true">✓</span>
+          <div><strong id="detected-model"></strong><p id="detected-revision"></p></div>
+        </div>
+        <button type="button" class="setup-primary" id="install" disabled>Instalar firmware <span aria-hidden="true">→</span></button>
+        <button type="button" class="setup-text" id="retry">Volver</button>
+      </section>
+      <section data-stage="wifi" aria-labelledby="wifi-title" hidden>
+        <div class="installer-stage-header">
+          <div><h2 id="wifi-title" tabindex="-1">Conecta tu Tab5 al Wi-Fi</h2><p>Deja el USB conectado durante la configuración.</p></div>
+          <span class="setup-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0m-9 4a4.5 4.5 0 0 1 6 0"/><circle cx="12" cy="21" r="1" fill="currentColor" stroke="none"/></svg></span>
+        </div>
+        <button type="button" class="setup-primary" id="wifi">Configurar Wi-Fi <span aria-hidden="true">→</span></button>
+        <p class="installer-after">Después, vuelve a Home Assistant y añade la Tab5 descubierta por ESPHome.</p>
+      </section>
       <p id="status" role="status" aria-live="polite"></p>
-      <div class="setup-actions">
-        <button type="button" id="connect" disabled>Detectar Tab5 por USB</button>
-        <button type="button" id="install" hidden>Continuar a la instalación</button>
-      </div>
     </section>
-    <p>Si quieres conservar el firmware anterior, haz una copia antes de instalar. Tras la instalación, deja el USB conectado para configurar el Wi-Fi y añade la Tab5 descubierta por ESPHome en Home Assistant.</p>
     <noscript>Activa JavaScript para usar el instalador USB.</noscript>
-    <p><a href="https://github.com/TitoTB/habbit-desk-pro">Código fuente y licencias</a></p>
+    <footer><a href="https://github.com/TitoTB/habbit-desk-pro">Código fuente y licencias</a></footer>
   </main>
 </body>
 </html>
