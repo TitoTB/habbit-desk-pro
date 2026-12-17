@@ -28,6 +28,7 @@ a { color: var(--accent); }
 .installer-progress [aria-current] span { color: var(--setup-button-text); background: var(--setup-accent); }
 .installer-progress .done span { color: var(--setup-accent); }
 .installer-stage-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 9px 14px; }
+.installer-wifi-heading { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
 .selected-model { display: grid; gap: 3px; padding: 8px 10px; border: 1px solid var(--setup-line); border-radius: 9px; font-size: 12px; }
 .selected-model .setup-text { text-align: left; padding: 0; }
 .installer-steps { display: grid; gap: 7px; padding: 0; margin: 14px 0 0; list-style: none; }

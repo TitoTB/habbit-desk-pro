@@ -1,5 +1,5 @@
 import {bindModelHelp, modelPicker, panelLabel, selectedProfile} from "./profiles.js?v=auto";
-import {firmwareInstalled, loadEspTool, loadInstallDialog, loadWifiDialog, readChipRevision} from "./usb-device.js?v=0.1.36";
+import {firmwareInstalled, loadEspTool, loadInstallDialog, loadWifiDialog, readChipRevision, restartTab5FromBootloader} from "./usb-device.js?v=wifi-startup";
 
 const form = document.getElementById("profile");
 const summary = document.getElementById("selected-model");
@@ -29,6 +29,7 @@ let ready = null;
 let busy = false;
 const serial = isSecureContext ? navigator.serial : undefined;
 const detectHelp = "Mantén pulsado el botón de encendido unos dos segundos, suéltalo al parpadear el LED verde y vuelve a conectar.";
+const wifiStartupHelp = "La Tab5 no respondió por USB. Apágala y vuelve a encenderla sin mantener pulsado el botón. Espera a que aparezca la pantalla de Wi-Fi y vuelve a intentarlo.";
 
 function message(text, error = false) {
   status.textContent = text;
@@ -176,8 +177,8 @@ function openDialog({port, manifestPath}, onClose) {
   dialog.style.setProperty("--text-color", "var(--dialog-muted)");
   dialog.addEventListener("closed", async () => {
     await closePort(port);
+    await onClose(dialog);
     busy = false;
-    onClose(dialog);
     updateControls();
   }, {once: true});
   document.body.append(dialog);
@@ -196,9 +197,16 @@ install.addEventListener("click", () => {
   }
   busy = true;
   updateControls();
-  openDialog(selection, (dialog) => {
-    if (firmwareInstalled(dialog)) navigateToWifi(true);
-    else showStage("usb");
+  openDialog(selection, async (dialog) => {
+    if (!firmwareInstalled(dialog)) {
+      showStage("usb");
+      return;
+    }
+    message("Esperando a que arranque la Tab5…");
+    try {
+      if (port.connected !== false) await restartTab5FromBootloader(port, await loadEspTool());
+    } catch { /* The firmware may already be running, or USB may have reconnected. */ }
+    navigateToWifi(true);
   });
 });
 
@@ -219,11 +227,25 @@ wifi.addEventListener("click", async () => {
     opened = true;
     const dialog = document.createElement("improv-wifi-serial-provision-dialog");
     dialog.port = port;
+    let failedToConnect = false;
+    const watchStartup = setInterval(() => {
+      // SDK 2.8.1 leaves "Connecting" visible when initialization fails
+      // before it assigns a client. Close the spinner and show the error here.
+      if (dialog._client) clearInterval(watchStartup);
+      else if (dialog._state === "ERROR") {
+        const innerDialog = dialog.shadowRoot?.querySelector("md-dialog");
+        if (!innerDialog) return;
+        failedToConnect = true;
+        clearInterval(watchStartup);
+        innerDialog.close();
+      }
+    }, 250);
     dialog.addEventListener("closed", async (event) => {
+      clearInterval(watchStartup);
       await closePort(port);
       busy = false;
       if (event.detail?.provisioned) message("La Tab5 ya está conectada al Wi-Fi.");
-      else if (event.detail?.error) message("Enciende la Tab5 normalmente, espera a que aparezca la pantalla de Wi-Fi y vuelve a intentarlo.", true);
+      else if (failedToConnect || event.detail?.error) message(wifiStartupHelp, true);
       else message("");
       updateControls();
     }, {once: true});

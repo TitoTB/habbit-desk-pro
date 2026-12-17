@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {selectedProfile} from "../custom_components/habbit_desk_pro/frontend/usb/profiles.js";
-import {firmwareInstalled, readChipRevision} from "../custom_components/habbit_desk_pro/frontend/usb/usb-device.js";
+import {firmwareInstalled, readChipRevision, restartTab5FromBootloader} from "../custom_components/habbit_desk_pro/frontend/usb/usb-device.js";
 
 assert.equal(firmwareInstalled({}), false);
 assert.equal(firmwareInstalled({_installState: {state: "error"}}), false);
@@ -43,6 +43,10 @@ function fakeUsb(chip, error) {
             calls.push("read");
             return 103;
           },
+          watchdogReset: async (loader) => {
+            assert.equal(loader, this);
+            calls.push("restart");
+          },
         };
       }
     },
@@ -61,4 +65,13 @@ for (const [chip, value, calls] of [
 const failed = fakeUsb(null, new Error("No response"));
 await assert.rejects(readChipRevision(failed.port, failed.tools), /No response/);
 assert.deepEqual(failed.calls, ["detect", "close"]);
-console.log("PASS USB revision routing and serial cleanup without writing flash");
+
+for (const [chip, calls] of [
+  ["ESP32-P4", ["detect", "restart", "close"]],
+  ["ESP32-S3", ["detect", "close"]],
+]) {
+  const usb = fakeUsb(chip);
+  await restartTab5FromBootloader(usb.port, usb.tools);
+  assert.deepEqual(usb.calls, calls);
+}
+console.log("PASS USB revision routing, bounded P4 restart and port cleanup without writing flash");
