@@ -29,6 +29,18 @@ If Home Assistant already knows the Tab5 through ESPHome and it is missing from 
 
 See the [Aguacatec walkthrough (Spanish)](https://aguacatec.es/integrar-el-habbit-desk-pro-en-ha-2/) for screenshots and setup examples.
 
+## Themes
+
+Open **Habbit Desk PRO → Themes**, select a Tab5, and import a `.habbit-theme` file. Preview it with your saved design, then apply it to the device. Themes can include backgrounds, colors, fonts, and mascot animations. Mascot and font changes remain in the preview until you choose **Apply to Tab5**. Choose **Original** to return to the default appearance.
+
+The selected theme is stored on the Tab5 and survives restarts. Theme packs are distributed separately and are **not included in this repository or its releases**.
+
+### Firmware updates
+
+Update the integration and the Tab5 firmware when adding features. If a feature needs newer firmware, the editor opens an update dialog offering Wi-Fi OTA when available, or the [USB installer](https://titotb.github.io/habbit-desk-pro/). Firmware updates preserve the saved design and theme when using OTA or a USB update without erasing the device. Do not select an erase/reset option if you want to retain them.
+
+Tab5 units running older firmware without OTA support need one USB update first. Supported devices then check their public firmware manifest for subsequent updates.
+
 ## Hardware
 
 Habbit Desk PRO has been tested on the M5Stack Tab5 with the original **ILI9881C display and GT911 touch controller** and with the newer **ST7121 display**. A battery is optional when using USB power. See the [compatibility notes](docs/compatibilidad.md) for panel and chip revisions.

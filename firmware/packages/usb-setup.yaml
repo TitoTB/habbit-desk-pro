@@ -1,5 +1,11 @@
+substitutions:
+  habbit_firmware_version: "0.0.0-dev"
+
 esphome:
   name_add_mac_suffix: true
+  project:
+    name: aguacatec.habbit_desk_pro
+    version: ${habbit_firmware_version}
   on_boot:
     # Generate the AP credentials before peripherals or Wi-Fi start.
     priority: 850
@@ -11,6 +17,23 @@ wifi:
     ap_timeout: 30s
 
 captive_portal:
+
+http_request:
+  verify_ssl: true
+
+ota:
+  - platform: http_request
+    id: public_firmware_ota
+
+update:
+  - platform: http_request
+    id: public_firmware_update
+    name: Firmware Habbit Desk PRO
+    device_class: firmware
+    entity_category: config
+    ota_id: public_firmware_ota
+    source: https://titotb.github.io/habbit-desk-pro/firmware/${habbit_usb_profile}/manifest.json
+    update_interval: 1h
 
 habbit_portal:
 

@@ -78,19 +78,21 @@ void HabbitRuntime::render_calendar_widget_() {
   lv_obj_remove_style_all(calendar_card_);
   lv_obj_set_pos(calendar_card_, WIDGET_LEFT, CALENDAR_TOP);
   lv_obj_set_size(calendar_card_, WIDGET_WIDTH, CALENDAR_HEIGHT);
-  page_ui::widget_surface(calendar_card_, CARD_RADIUS, true);
+  theme_widget_surface_(calendar_card_, CARD_RADIUS, true);
+  theme_progress_card_surface_(calendar_card_);
   lv_obj_set_style_opa(calendar_card_, DIMMED, 0);
   lv_obj_add_flag(calendar_card_, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_add_event_cb(calendar_card_, calendar_page_event_, LV_EVENT_CLICKED, this);
   lv_obj_remove_flag(calendar_card_, LV_OBJ_FLAG_SCROLLABLE);
 
   // Reveal the rounded progress tint inside the shared outer edge.
-  calendar_progress_ = page_ui::add_progress_fill(calendar_card_, WIDGET_WIDTH, CALENDAR_HEIGHT, CARD_RADIUS, 0x253E48, 155);
+  calendar_progress_ = page_ui::add_progress_fill(calendar_card_, WIDGET_WIDTH, CALENDAR_HEIGHT, CARD_RADIUS,
+                                                 theme_progress_(0x253E48), theme_progress_card_fill_(155));
 
   auto *icon = lv_label_create(calendar_card_);
   const auto *icon_font = calendar_icon_font_ ? calendar_icon_font_ : header_icons_;
   lv_obj_set_style_text_font(icon, icon_font->get_lv_font(), 0);
-  lv_obj_set_style_text_color(icon, lv_color_hex(0xFFFFFF), 0);
+  lv_obj_set_style_text_color(icon, lv_color_hex(theme_widget_fg_(0xFFFFFF)), 0);
   lv_label_set_text(icon, "\U000F00ED");
   lv_obj_align(icon, LV_ALIGN_LEFT_MID, 23, 0);
   lv_obj_remove_flag(icon, LV_OBJ_FLAG_CLICKABLE);
@@ -101,7 +103,7 @@ void HabbitRuntime::render_calendar_widget_() {
     lv_obj_set_width(obj, WIDGET_WIDTH - 149);
     lv_obj_set_height(obj, lv_font_get_line_height(font->get_lv_font()));
     lv_obj_set_style_text_font(obj, font->get_lv_font(), 0);
-    lv_obj_set_style_text_color(obj, lv_color_hex(0xFFFFFF), 0);
+    lv_obj_set_style_text_color(obj, lv_color_hex(theme_widget_fg_(0xFFFFFF)), 0);
     lv_obj_set_style_text_opa(obj, opacity, 0);
     lv_label_set_long_mode(obj, LV_LABEL_LONG_DOT);
     lv_obj_remove_flag(obj, LV_OBJ_FLAG_CLICKABLE);
@@ -139,9 +141,8 @@ void HabbitRuntime::refresh_calendar_widget_() {
     const auto selected_start = ESPTime::from_epoch_local(selected->start);
     const auto selected_end = ESPTime::from_epoch_local(selected->end);
     phase = running ? CalendarPhase::Running : same_date(now, selected_start) ? CalendarPhase::Today : CalendarPhase::Future;
-    title = selected->title.empty() ? (spanish ? "Sin título" : "Untitled event") : selected->title;
-    std::replace(title.begin(), title.end(), '\n', ' ');
-    std::replace(title.begin(), title.end(), '\r', ' ');
+    title = readable_calendar_text_(calendar_title_font_ ? calendar_title_font_ : offline_font_, selected->title);
+    if (title.empty()) title = spanish ? "Sin título" : "Untitled event";
     detail = calendar_event_details_(selected_start, selected_end, selected->all_day);
     if (running) {
       const auto elapsed = now.timestamp - selected_start.timestamp;

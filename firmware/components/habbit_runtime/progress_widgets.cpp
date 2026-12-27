@@ -89,29 +89,31 @@ void HabbitRuntime::render_progress_widgets_() {
     view.card = panel(root_, 0, LV_OPA_TRANSP, 18);
     lv_obj_set_pos(view.card, WIDGET_LEFT, CALENDAR_TOP);
     lv_obj_set_size(view.card, WIDGET_WIDTH, CALENDAR_HEIGHT);
-    page_ui::widget_surface(view.card, 18);
+    theme_widget_surface_(view.card, 18);
+    theme_progress_card_surface_(view.card);
     lv_obj_add_flag(view.card, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_user_data(view.card, reinterpret_cast<void *>(index));
     lv_obj_add_event_cb(view.card, progress_device_event_, LV_EVENT_CLICKED, this);
     
-    view.fill = add_progress_fill(view.card, WIDGET_WIDTH, CALENDAR_HEIGHT, 18, 0x253E48, 117);
+    view.fill = add_progress_fill(view.card, WIDGET_WIDTH, CALENDAR_HEIGHT, 18,
+                                  theme_progress_(0x253E48), theme_progress_card_fill_(117));
     const auto *glyph = find_mdi_icon(vacuum ? "mdi:robot-vacuum" : "mdi:printer-3d-nozzle");
     // Rasterize at the calendar/goal icon size instead of magnifying a 36 px glyph.
     auto *icon_font = load_mdi_font(76);
-    auto *icon = label(view.card, icon_font ? icon_font : mdi_icons_, glyph->glyph, WHITE, 0, 0, 76);
+    auto *icon = label(view.card, icon_font ? icon_font : mdi_icons_, glyph->glyph, theme_widget_fg_(WHITE), 0, 0, 76);
     lv_obj_align(icon, LV_ALIGN_LEFT_MID, 23, 0);
     const bool es = header_.language == "es";
     auto *title_font = calendar_title_font_ ? calendar_title_font_ : offline_font_;
     const auto title = config.title.empty() ? (vacuum ? (es ? "Robot aspirador" : "Robot vacuum") : (es ? "Impresora 3D" : "3D printer")) : config.title.c_str();
     const auto text_align = vacuum ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_CENTER;
-    auto *heading = label(view.card, title_font, title, WHITE, 118, 30, WIDGET_WIDTH - 286, text_align);
+    auto *heading = label(view.card, title_font, title, theme_widget_fg_(WHITE), 118, 30, WIDGET_WIDTH - 286, text_align);
     lv_obj_set_height(heading, lv_font_get_line_height(title_font->get_lv_font()));
     lv_label_set_long_mode(heading, LV_LABEL_LONG_DOT);
-    view.detail = label(view.card, offline_font_, "", WHITE, 118, 72, WIDGET_WIDTH - 286, text_align);
+    view.detail = label(view.card, offline_font_, "", theme_widget_fg_(WHITE), 118, 72, WIDGET_WIDTH - 286, text_align);
     lv_obj_set_height(view.detail, lv_font_get_line_height(offline_font_->get_lv_font()));
     lv_label_set_long_mode(view.detail, LV_LABEL_LONG_DOT);
     lv_obj_set_style_text_opa(view.detail, 224, 0);
-    view.percent = label(view.card, assist_answer_font_, "--", WHITE, 0, 0, 128, LV_TEXT_ALIGN_RIGHT);
+    view.percent = label(view.card, assist_answer_font_, "--", theme_widget_fg_(WHITE), 0, 0, 128, LV_TEXT_ALIGN_RIGHT);
     lv_obj_align(view.percent, LV_ALIGN_RIGHT_MID, -25, 0);
   }
   refresh_progress_widgets_();

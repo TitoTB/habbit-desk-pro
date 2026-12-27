@@ -86,8 +86,8 @@ void HabbitRuntime::render_header_() {
   auto *strip = lv_obj_create(root_);
   lv_obj_remove_style_all(strip);
   lv_obj_set_size(strip, 1280, 80);
-  lv_obj_set_style_bg_color(strip, lv_color_hex(page_ui::SURFACE_COLOR), 0);
-  lv_obj_set_style_bg_opa(strip, page_ui::SURFACE_OPACITY, 0);
+  lv_obj_set_style_bg_color(strip, lv_color_hex(preview_theme_ ? preview_theme_->style.header_background : page_ui::SURFACE_COLOR), 0);
+  lv_obj_set_style_bg_opa(strip, preview_theme_ ? preview_theme_->style.header_opacity : page_ui::SURFACE_OPACITY, 0);
   lv_obj_set_style_border_width(strip, 1, 0);
   lv_obj_set_style_border_side(strip, LV_BORDER_SIDE_BOTTOM, 0);
   lv_obj_set_style_border_color(strip, lv_color_hex(0xEAF5FF), 0);
@@ -97,7 +97,7 @@ void HabbitRuntime::render_header_() {
   auto label = [this](lv_obj_t *parent, const char *text, bool icon) {
     auto *obj = lv_label_create(parent);
     lv_obj_set_style_text_font(obj, (icon ? header_icons_ : offline_font_)->get_lv_font(), 0);
-    lv_obj_set_style_text_color(obj, lv_color_hex(0xF1F5F9), 0);
+    lv_obj_set_style_text_color(obj, lv_color_hex(preview_theme_ ? preview_theme_->style.header_foreground : 0xF1F5F9), 0);
     lv_label_set_text(obj, text);
     lv_obj_remove_flag(obj, LV_OBJ_FLAG_CLICKABLE);
     return obj;

@@ -1,4 +1,4 @@
-import {renderVoiceSettings} from './voice-settings.js?v=0.1.31';
+import {renderVoiceSettings} from './voice-settings.js?v=1.1.1';
 const node=(tag,cls,text)=>{const element=document.createElement(tag);element.className=cls;if(text!==undefined)element.textContent=text;return element;};
 export function liveSpeechEnd(target,states){return liveScreenAssistant({assistant_entity:target?.speech_end_entity},states);}
 export function durationSeconds(value,unit){const number=Number(value),seconds=number*(unit==='minutes'?60:1);if(!String(value).trim() || !Number.isFinite(seconds) || !Number.isInteger(seconds) || seconds<1 || seconds>86400)throw Error('Indica un tiempo entre 1 segundo y 24 horas.');return seconds;}

@@ -64,9 +64,19 @@ abre **Configuración → Dispositivos y servicios → ESPHome**, localiza la Ta
 el configurador.
 
 El firmware inicial por USB usa un nombre de red distinto por unidad y permite a
-Home Assistant aprovisionar la clave API en el primer emparejamiento. Las compilaciones
-USB no incluyen credenciales compartidas ni exponen un servicio de actualización OTA.
-En estas compilaciones, la actualización de firmware se hace por USB.
+Home Assistant aprovisionar la clave API en el primer emparejamiento.
+
+### Actualizaciones por Wi‑Fi
+
+Las versiones con la entidad **Firmware Habbit Desk PRO** consultan el manifiesto HTTPS
+de su variante de Tab5. Si hay una actualización, aparece en **Configuración → Sistema →
+Actualizaciones** de Home Assistant. Confirma la instalación y espera a que la Tab5
+se reinicie. El firmware se escribe en la otra partición de aplicación y la pantalla
+conserva el diseño y los ajustes guardados. Aplicar un diseño no instala firmware.
+
+Si tu Tab5 usa una versión anterior a esta función, actualízala una vez desde el
+instalador USB con **Borrar dispositivo** desmarcado. Así se conservan el diseño y los
+ajustes. Las próximas versiones compatibles se podrán instalar por Wi‑Fi.
 
 El [instalador USB público](https://titotb.github.io/habbit-desk-pro/) también se
 puede abrir directamente desde el ordenador conectado a la Tab5.

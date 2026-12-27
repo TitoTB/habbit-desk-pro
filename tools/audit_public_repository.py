@@ -8,7 +8,7 @@ import shutil
 
 TEXT_SUFFIXES = {".py", ".cpp", ".h", ".hpp", ".c", ".js", ".mjs", ".cjs", ".json", ".yaml", ".yml", ".md", ".txt", ".svg", ".html", ".css"}
 PRIVATE_PARTS = {".git", ".venv", ".esphome", "__pycache__", "node_modules", ".pytest_cache", "build", "research"}
-PRIVATE_SUFFIXES = {".log", ".pyc", ".pyo", ".bin", ".elf", ".map", ".zip", ".pem", ".key"}
+PRIVATE_SUFFIXES = {".log", ".pyc", ".pyo", ".bin", ".elf", ".map", ".zip", ".pem", ".key", ".habbit-theme"}
 RULES = {
     "github_token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
     "private_key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),

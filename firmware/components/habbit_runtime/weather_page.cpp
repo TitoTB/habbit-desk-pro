@@ -66,8 +66,24 @@ lv_obj_t *HabbitRuntime::render_detail_page_() {
   lv_obj_set_size(page, 1280, 720);
   lv_obj_add_flag(page, LV_OBJ_FLAG_HIDDEN);
   lv_obj_add_flag(page, LV_OBJ_FLAG_CLICKABLE);
-  if (main_background_) {
-    lv_obj_set_style_bg_image_src(page, main_background_->get_lv_image_dsc(), 0);
+  auto *wallpaper = preview_theme_ ? preview_theme_->background.get() : main_background_;
+  if (wallpaper) lv_obj_set_style_bg_image_src(page, wallpaper->get_lv_image_dsc(), 0);
+  if (preview_theme_) {
+    auto &theme = *preview_theme_;
+    if (!theme.detail) {
+      theme.detail = std::make_unique<DetailTheme>();
+      const auto &style = theme.style;
+      *theme.detail = {style.widget_foreground, style.widget_background, style.progress,
+                       static_cast<lv_opa_t>(style.widget_opacity), style.font, {{
+        {small_text_font_->get_lv_font(), 24}, {offline_font_->get_lv_font(), 30},
+        {assist_question_font_->get_lv_font(), 36}, {assist_answer_font_->get_lv_font(), 44},
+        {pairing_ip_font_->get_lv_font(), 30}, {forecast_temperature_font_->get_lv_font(), 24},
+        {calendar_title_font_->get_lv_font(), 30}, {calendar_detail_font_->get_lv_font(), 24},
+      }}, {}};
+    }
+    attach_detail_theme(page, *theme.detail);
+    auto *wash = panel(page, theme.detail->surface, 158, 0);
+    lv_obj_set_size(wash, 1280, 720);
   }
   return page;
 }
@@ -235,7 +251,6 @@ void HabbitRuntime::show_weather_forecast_(JsonArrayConst forecast) {
     auto &day = days[i];
     const std::string condition = day.row["condition"] | "";
     lv_obj_set_pos(card.panel, start + i * (CARD_WIDTH + GAP), CARD_TOP);
-    lv_obj_set_style_text_color(card.day, lv_color_hex(WHITE), 0);
     lv_label_set_text(card.day, weekdays[day.date.day_of_week - 1]);
     const auto key = forecast_image_key(condition);
     const auto icon = std::find_if(forecast_images_.begin(), forecast_images_.end(), [key](const auto &image) {

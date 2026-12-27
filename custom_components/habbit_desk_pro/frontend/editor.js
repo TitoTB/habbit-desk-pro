@@ -1,24 +1,27 @@
-import {BadgeCarousel, badgeView, favoriteViews, previewIcon, weatherGlyph, widgetViews} from "./preview.js?v=0.1.31";
-import {BadgeSettings} from "./badges.js?v=0.1.31";
-import {FavoriteSettings, legacyFavorites, menuDevices, homeFavoritesFromMenu, normalizedDevice} from "./favorites.js?v=0.1.31";
-import {WidgetSettings} from "./widgets.js?v=0.1.31";
-import {linkedWidgetDevice} from './device-widgets.js?v=0.1.31';
-import {withVacuumBindings,vacuumBindingsPending} from './vacuum-bindings.js?v=0.1.31';
-import {entityField} from "./entity-picker.js?v=0.1.31";
-import {WIDGET_TITLES, DEFAULT_WIDGET_ORDER, activeWidgets} from "./widget-policy.js?v=0.1.31";
+import {BadgeCarousel, badgeView, favoriteViews, previewIcon, weatherGlyph, widgetViews} from "./preview.js?v=1.1.1";
+import {BadgeSettings} from "./badges.js?v=1.1.1";
+import {FavoriteSettings, legacyFavorites, menuDevices, homeFavoritesFromMenu, normalizedDevice} from "./favorites.js?v=1.1.1";
+import {WidgetSettings} from "./widgets.js?v=1.1.1";
+import {linkedWidgetDevice} from './device-widgets.js?v=1.1.1';
+import {withVacuumBindings,vacuumBindingsPending} from './vacuum-bindings.js?v=1.1.1';
+import {entityField} from "./entity-picker.js?v=1.1.1";
+import {WIDGET_TITLES, DEFAULT_WIDGET_ORDER, activeWidgets} from "./widget-policy.js?v=1.1.1";
 
-import {AgendaPreview} from "./agenda-preview.js?v=0.1.31";
-import {BadgeHistory, historySource} from "./history-preview.js?v=0.1.31";
-import {WeatherForecast} from "./weather-preview.js?v=0.1.31";
-import {renderDetailPreview} from "./detail-preview.js?v=0.1.31";
-import {supportsDeviceDetail} from "./device-detail-preview.js?v=0.1.31";
-import {ScreenSettings, liveScreenLevels, liveScreenAssistant, liveSpeechEnd} from "./settings.js?v=0.1.31";
-import {INSTALLER_URL, modelOptions, panelLabel} from "./usb/profiles.js?v=0.1.34";
+import {AgendaPreview} from "./agenda-preview.js?v=1.1.1";
+import {BadgeHistory, historySource} from "./history-preview.js?v=1.1.1";
+import {WeatherForecast} from "./weather-preview.js?v=1.1.1";
+import {renderDetailPreview} from "./detail-preview.js?v=1.1.1";
+import {supportsDeviceDetail} from "./device-detail-preview.js?v=1.1.1";
+import {ScreenSettings, liveScreenLevels, liveScreenAssistant, liveSpeechEnd} from "./settings.js?v=1.1.1";
+import {INSTALLER_URL, modelOptions, panelLabel} from "./usb/profiles.js?v=1.1.1";
+import {FirmwareDialog} from "./firmware-dialog.js?v=1.1.1";
+import {ThemePreview, styleTheme, themeLabel} from "./theme-preview.js?v=1.1.1";
 
 const DOMAIN = "habbit_desk_pro";
 const ASSETS = new URL("./", import.meta.url);
-const UI_VERSION = "1.0.2";
+const UI_VERSION = "1.1.1";
 const FONTS = {outfit: "Outfit", figtree: "Figtree", space_grotesk: "Space Grotesk", rajdhani: "Rajdhani"};
+const MASCOTS = {habbit_avocado: "Aguacatec", homie: "Homie"};
 const MASCOT_POSES = {
   habbit_avocado: ["desk-active.png", "desk-idle.png"],
   homie: ["preview/homie-active.png", "preview/homie-idle.png"],
@@ -34,18 +37,19 @@ const FIELDS = {
   clock_area: [
     ["time_format", "Formato de hora", "24h", {"24h": "24 horas", "12h": "12 horas"}],
     ["font", "Tipografía", "outfit", FONTS],
-    ["mascot", "Mascota", "habbit_avocado", {habbit_avocado: "Aguacatec", homie: "Homie"}],
-    ["animation_effect", "Animación", "floating", {floating: "Flotante", static: "Estática"}],
+    ["mascot", "Mascota", "habbit_avocado", MASCOTS],
   ],
 };
 const ZONES = {
   header: ["Cabecera", "Clima, formato de fecha y batería."],
-  clock_area: ["Reloj y mascota", "Formato de hora, fuente y animación."],
+  clock_area: ["Reloj y mascota", "Formato de hora, tipografía y mascota."],
   badges: ["Badges de sensores", "Entidades, iconos, valores críticos y textos según el estado."],
   widgets: ["Widgets", "Contenido y prioridad en pantalla."],
   favorites: ["Accesos rápidos", "Dispositivo, icono y acción."],
   settings: ["Ajustes", "Brillo, volumen, salvapantallas y apagado por inactividad."],
+  themes: ["Temas", "Importa un tema y pruébalo sobre tu diseño."],
 };
+const TAB_SECTIONS = {home: "clock_area", widgets: "widgets", devices: "favorites", settings: "settings", themes: "themes"};
 
 function dateText(now, language, format, timeZone) {
   const locale = language === "es" ? "es-ES" : "en-GB";
@@ -89,12 +93,14 @@ class HabbitDeskProEditor extends HTMLElement {
     if (typeof hass.themes?.darkMode === "boolean") this.dataset.theme = hass.themes.darkMode ? "dark" : "light";
     if (!this.isConnected || !this.$("device")) return;
     if (first) this.start();
+    this.syncActiveTheme();
     this.refreshPreview();
   }
 
   connectedCallback() {
     this.root.innerHTML = `
       <link rel="stylesheet" href="${new URL("editor.css?v=" + UI_VERSION, ASSETS)}">
+      <link rel="stylesheet" href="${new URL("firmware-dialog.css?v=1.1.1", ASSETS)}">
       <link rel="stylesheet" href="${new URL("usb/setup-theme.css", ASSETS)}">
       <header>
         <div class="brand">
@@ -106,6 +112,7 @@ class HabbitDeskProEditor extends HTMLElement {
           <button type="button" role="tab" data-tab="home">Home</button>
           <button type="button" role="tab" data-tab="widgets">Widgets</button>
           <button type="button" role="tab" data-tab="devices">Dispositivos</button>
+          <button type="button" role="tab" data-tab="themes">Temas</button>
           <button type="button" role="tab" data-tab="settings">Ajustes</button>
         </nav>
         <div class="target" id="device-controls" hidden>
@@ -165,7 +172,7 @@ class HabbitDeskProEditor extends HTMLElement {
           </ol>
         </section>
         <div id="intro" class="intro" hidden>
-          <div><h1>Diseña tu pantalla</h1><p id="preview-source">Pulsa una zona para editarla</p></div>
+          <div><h1 id="studio-title">Diseña tu pantalla</h1><p id="preview-source">Pulsa una zona para editarla</p></div>
           <nav id="home-sections" class="home-sections" aria-label="Ajustes del Home" hidden>
           <button type="button" data-section="header">Cabecera</button>
           <button type="button" data-section="clock_area">Reloj y mascota</button>
@@ -174,7 +181,7 @@ class HabbitDeskProEditor extends HTMLElement {
         </div>
         <section id="workspace" aria-label="Vista previa interactiva de la Tab5" hidden>
           <div class="preview-pair">
-          <figure><figcaption>Home</figcaption>
+          <figure><figcaption id="home-caption">Home</figcaption>
           <div id="preview-stage" class="preview-stage">
             <div class="screen">
               <button type="button" data-section="header" class="hotspot top-strip" aria-label="Editar cabecera">
@@ -186,6 +193,7 @@ class HabbitDeskProEditor extends HTMLElement {
               <button type="button" data-section="clock_area" class="hotspot clock-area" aria-label="Editar reloj y mascota">
                 <span class="clock"><span id="preview-clock"></span><small id="preview-period"></small></span>
                 <img id="preview-mascot" alt="" src="${new URL("desk-active.png", ASSETS)}">
+                <img id="preview-mascot-overlay" alt="" hidden>
               </button>
               <button type="button" data-section="badges" class="hotspot badges" aria-label="Ver zona de badges">
                 <span id="preview-badges" class="badge-items"></span><span class="area-empty">Badges de sensores</span>
@@ -207,7 +215,7 @@ class HabbitDeskProEditor extends HTMLElement {
             </aside>
           </div>
           </figure>
-          <figure><figcaption id="detail-caption">Dispositivos</figcaption><div id="detail-preview" class="screen detail-screen" aria-label="Vista previa de la página secundaria"></div></figure>
+          <figure id="detail-figure"><figcaption id="detail-caption">Dispositivos</figcaption><div id="detail-preview" class="screen detail-screen" aria-label="Vista previa de la página secundaria"></div></figure>
           </div>
         </section>
         <section class="settings" aria-label="Ajustes de la zona seleccionada">
@@ -233,6 +241,14 @@ class HabbitDeskProEditor extends HTMLElement {
         </details>
       </main>`;
     this.badgeCarousel = new BadgeCarousel(this.$("preview-badges"));
+    this.firmwareDialog = new FirmwareDialog(this.root, {
+      request: (command, data) => this.request(command, data),
+      target: () => this.target,
+      state: (entityId) => this._hass?.states?.[entityId],
+    });
+    this.themePreview = new ThemePreview((command, data) => this.request(command, data),
+      () => this.refreshPreview(), () => this.syncActiveTheme(true),
+      (error, node, origin) => this.firmwareDialog.show(error, node, origin));
     this.agendaClient = new AgendaPreview((entities) => this.request("agenda", {entities}), () => this.refreshPreview());
     this.historyClient = new BadgeHistory((entity, period) => this.request("history", {entity_id: entity, period}), () => this.refreshPreview());
     this.forecastClient = new WeatherForecast((entity) => this.request("forecast", {entity_id: entity}), () => this.refreshPreview());
@@ -272,7 +288,7 @@ class HabbitDeskProEditor extends HTMLElement {
       };
     }
     for (const button of this.root.querySelectorAll("[data-tab]")) button.onclick = () => {
-      this.selectSection(button.dataset.tab === "home" ? "clock_area" : button.dataset.tab === "devices" ? "favorites" : button.dataset.tab === "settings" ? "settings" : "widgets");
+      this.selectSection(TAB_SECTIONS[button.dataset.tab]);
     };
     const detailPreview = this.$("detail-preview");
     const editDevices = () => {
@@ -312,6 +328,8 @@ class HabbitDeskProEditor extends HTMLElement {
 
   disconnectedCallback() {
     clearInterval(this.timer);
+    clearTimeout(this.mascotPreview?.timer);
+    this.mascotPreview = null;
     this.screenResize?.disconnect();
     this.forecastClient?.dispose();
     this.historyClient?.dispose();
@@ -331,6 +349,94 @@ class HabbitDeskProEditor extends HTMLElement {
 
   request(command, data = {}) {
     return this._hass.callWS({type: DOMAIN + "/" + command, ...data});
+  }
+
+  async syncActiveTheme(force = false) {
+    const active = this.activeTheme;
+    if (!active || active.node !== this.target?.node || active.customizing) return;
+    const status = this._hass.states[active.entity]?.state;
+    if (!force && (!active.entity || status === active.observedStatus ||
+                   !(status === "original" || status?.startsWith("active:") || status?.startsWith("error:")))) return;
+    active.observedStatus = status;
+    const request = active.request = (active.request ?? 0) + 1;
+    try {
+      const result = await this.request("themes/active", {node: active.node});
+      if (this.activeTheme !== active || request !== active.request) return;
+      this.updateActiveTheme(active, result);
+    } catch {
+      if (this.activeTheme === active && request === active.request) delete active.observedStatus;
+    }
+  }
+
+  updateActiveTheme(active, result) {
+    const changed = active.theme !== result.theme || active.customizable !== result.customizable;
+    Object.assign(active, result);
+    active.observedStatus = result.status;
+    if (changed && this.section === "clock_area" && this.layout) this.renderFields();
+    else this.refreshPreview();
+  }
+
+  themeClockField(key, title, choices, active) {
+    const {theme, defaults, customizable} = active;
+    const selected = this.changes.theme?.[key] ?? theme.overrides?.[key] ?? "";
+    const inheritedFont = defaults?.font ?? theme.appearance.typography?.family ?? "outfit";
+    const inherited = key === "font" ? choices[inheritedFont] : "Mascota de " + theme.name;
+    const label = document.createElement("label");
+    label.textContent = title;
+    const select = document.createElement("select");
+    select.dataset.themeField = key;
+    select.add(new Option(selected ? "Usar el valor del tema" : inherited + " · Del tema", ""));
+    for (const [value, name] of Object.entries(choices)) {
+      if (key === "font" && value === inheritedFont && value !== selected) continue;
+      select.add(new Option(value === selected ? name + " · Personalizado" : name, value));
+    }
+    select.value = selected;
+    select.disabled = !customizable;
+    select.onchange = () => this.stageThemeChange(active, key, select.value);
+    label.append(select);
+    return label;
+  }
+
+  stageThemeChange(active, key, value) {
+    if (this.isBusy || active !== this.activeTheme || !active.customizable) return;
+    const {status, ...pending} = this.changes.theme ?? {status: active.status};
+    if (value === (active.theme.overrides?.[key] ?? "")) delete pending[key];
+    else pending[key] = value;
+    if (Object.keys(pending).length) this.changes.theme = {status, ...pending};
+    else delete this.changes.theme;
+    this.message(this.dirty() ? "Cambios pendientes de aplicar." : "");
+    this.renderFields();
+    this.root.querySelector(`[data-theme-field="${key}"]`)?.focus({preventScroll: true});
+    this.updateControls();
+  }
+
+  draftTheme() {
+    const {theme, defaults} = this.activeTheme ?? {};
+    const pending = this.changes.theme;
+    if (!theme || !pending) return theme;
+    const cached = this.themeDraftPreview;
+    if (cached?.theme === theme && cached.pending === pending) return cached.result;
+    const {status, ...choices} = pending;
+    const appearance = {...theme.appearance};
+    let images = theme.images;
+    const overrides = {...theme.overrides, ...choices};
+    if (Object.hasOwn(choices, "font"))
+      appearance.typography = {source: "built_in", family: choices.font || defaults?.font || "outfit"};
+    if (Object.hasOwn(choices, "mascot")) {
+      if (choices.mascot) {
+        const [primary, secondary] = MASCOT_POSES[choices.mascot];
+        appearance.mascot = {primary: "mascot_primary", secondary: "mascot_secondary"};
+        images = {...images, mascot_primary: new URL(primary, ASSETS).href,
+          mascot_secondary: new URL(secondary, ASSETS).href};
+      } else if (defaults?.mascot) {
+        appearance.mascot = defaults.mascot;
+        images = {...images, ...defaults.images};
+      }
+    }
+    for (const key of Object.keys(overrides)) if (!overrides[key]) delete overrides[key];
+    const result = {...theme, appearance, images, overrides: Object.keys(overrides).length ? overrides : undefined};
+    this.themeDraftPreview = {theme, pending, result};
+    return result;
   }
 
   message(text, error = false) {
@@ -428,6 +534,7 @@ class HabbitDeskProEditor extends HTMLElement {
       return;
     }
     this.target = null;
+    this.activeTheme = null;
     if (!node) {
       this.layout = null; this.changes = {}; this.showWorkspace(false);
       this.message("");
@@ -438,6 +545,8 @@ class HabbitDeskProEditor extends HTMLElement {
     try {
       const result = await this.request("load", {node});
       this.target = {...result, node, name: this.$("device").selectedOptions[0].textContent};
+      this.activeTheme = {node};
+      this.syncActiveTheme(true);
       try { localStorage.setItem("habbit-desk-pro-target", node); } catch { /* Storage can be disabled. */ }
       if (result.layout) {
         const keepDraft = this.creating && this.dirty() && (
@@ -503,21 +612,46 @@ class HabbitDeskProEditor extends HTMLElement {
       "¿Aplicar este diseño a «" + this.target.name + "»? Sustituirá el diseño activo. " +
       "Se aplicarán los contenidos configurados en este borrador."
     )) return;
+    const {theme: pendingTheme, ...layoutChanges} = this.changes;
+    const active = this.activeTheme;
+    const saveLayout = this.creating || this.deviceBindingsPending() ||
+      Object.values(layoutChanges).some(options => Object.keys(options).length);
+    let layoutSaved = false;
     this.busy(true);
     this.message("Esperando confirmación de la Tab5…");
     try {
-      const result = await this.request("save", {
-        node: this.target.node,
-        revision: this.creating ? this.target.revision : this.revision,
-        changes: this.changes,
-        replace: this.creating,
-      });
-      this.target = {...this.target, ...result};
-      this.showDraft(result.layout, false, result.revision);
-      this.message("Diseño aplicado y guardado en la Tab5.");
+      if (saveLayout) {
+        const result = await this.request("save", {
+          node: this.target.node,
+          revision: this.creating ? this.target.revision : this.revision,
+          changes: layoutChanges,
+          replace: this.creating,
+        });
+        this.target = {...this.target, ...result};
+        this.showDraft(result.layout, false, result.revision);
+        if (pendingTheme) this.changes.theme = pendingTheme;
+        layoutSaved = true;
+      }
+      if (pendingTheme) {
+        const {status, ...changes} = pendingTheme;
+        active.customizing = true;
+        active.request = (active.request ?? 0) + 1;
+        const result = await this.request("themes/customize", {node: active.node, status, changes});
+        delete this.changes.theme;
+        this.updateActiveTheme(active, result);
+        this.themePreview.loadedNode = null;
+      }
+      this.message(layoutSaved ? "Diseño aplicado y guardado en la Tab5." :
+        themeLabel(active.theme) + " guardado en la Tab5.");
     } catch (error) {
-      this.error(error);
+      if (this.firmwareDialog.show(error, this.target?.node, this.$("save"))) {
+        this.message(layoutSaved ? "El diseño se guardó. La personalización sigue pendiente." : "");
+      } else if (layoutSaved && pendingTheme) {
+        this.renderFields();
+        this.message("El diseño se guardó. " + (error.message || "La personalización sigue pendiente."), true);
+      } else this.error(error);
     } finally {
+      if (active?.customizing) active.customizing = false;
       this.busy(false);
     }
   }
@@ -525,7 +659,6 @@ class HabbitDeskProEditor extends HTMLElement {
   value(section, key, fallback, withDraft = true) {
     const original = this.layout[section];
     if (withDraft && Object.hasOwn(this.changes[section] ?? {}, key)) return this.changes[section][key];
-    if (key === "animation_effect" && original?.animation_effect == null && original?.floating === false) return "static";
     return original?.[key] ?? fallback;
   }
 
@@ -535,7 +668,7 @@ class HabbitDeskProEditor extends HTMLElement {
     this.$("welcome-actions").hidden = !!this.target;
     for (const id of ["intro", "workspace", "section-options", "actions", "studio-tabs"])
       this.$(id).hidden = !visible;
-    this.$("home-sections").hidden = !visible || ["favorites", "widgets", "settings"].includes(this.section);
+    this.$("home-sections").hidden = !visible || ["favorites", "widgets", "settings", "themes"].includes(this.section);
     if (!visible && !this.target) {
       this.$("welcome-title").textContent = "Añade tu Tab5";
       this.$("welcome-copy").textContent = "Configura tu Tab5 para empezar.";
@@ -555,7 +688,7 @@ class HabbitDeskProEditor extends HTMLElement {
     if (section === "favorites") this.devicePreviewPage = 0;
     if(section === "favorites")this.selectedDeviceEntity=null;
     if (section === "widgets") this.selectedWidget = null;
-    if (!["clock_area", "widgets"].includes(section))
+    if (!["clock_area", "widgets", "themes"].includes(section))
       this.detailPage = section === "header" ? "weather" : section === "badges" ? "history" : section === "settings" ? "settings" : "devices";
     this.renderFields();
   }
@@ -568,12 +701,31 @@ class HabbitDeskProEditor extends HTMLElement {
     this.renderFields();
   }
 
+  updateHomeFavorites(items) {
+    const draft = this.changes.favorites ??= {};
+    if (!Object.hasOwn(draft, "devices") && JSON.stringify(items) === JSON.stringify(legacyFavorites(this.layout.favorites))) {
+      delete draft.items;
+    } else {
+      draft.items = items;
+    }
+    this.message(this.dirty() ? "Cambios pendientes de aplicar." : "");
+    this.updateControls();
+    this.refreshPreview();
+  }
+
   renderFields() {
     if (!this.layout) return;
     const section = this.section;
-    const group = section === "favorites" ? "devices" : section === "widgets" ? "widgets" : section === "settings" ? "settings" : "home";
+    const group = Object.keys(TAB_SECTIONS).find((tab) => TAB_SECTIONS[tab] === section) ?? "home";
+    const themes = section === "themes";
     for (const tab of this.root.querySelectorAll("[data-tab]")) tab.setAttribute("aria-selected", String(tab.dataset.tab === group));
     this.$("home-sections").hidden = group !== "home";
+    this.$("workspace").toggleAttribute("data-theme-section", themes);
+    this.$("preview-stage").querySelector(".screen").inert = themes;
+    this.$("detail-preview").inert = themes;
+    this.$("actions").hidden = themes;
+    this.$("studio-title").textContent = themes ? "Prueba un tema" : "Diseña tu pantalla";
+    this.$("preview-source").textContent = themes ? "Previsualiza el tema antes de aplicarlo" : "Pulsa una zona para editarla";
     for (const button of this.root.querySelectorAll("[data-section]")) {
       button.setAttribute("aria-pressed", String(button.dataset.section === section));
     }
@@ -584,10 +736,15 @@ class HabbitDeskProEditor extends HTMLElement {
     this.$("zone-summary").textContent = summary;
     this.$("section-title").textContent = title;
     this.$("zone-info").hidden = !this.zoneInfoOpen;
-    this.$("zone-pending").hidden = Boolean(FIELDS[section]) || ["badges", "favorites", "widgets", "settings"].includes(section);
+    this.$("zone-pending").hidden = Boolean(FIELDS[section]) || ["badges", "favorites", "widgets", "settings", "themes"].includes(section);
     this.badgeSettings = null;
     this.favoriteSettings = null;
     this.screenSettings = null;
+    if (themes) {
+      this.themePreview.show(this.$("fields"), this.target?.node ?? "");
+      this.refreshPreview();
+      return;
+    }
     if(section === "settings"){
       this.screenSettings=new ScreenSettings(this.$("fields"),{
         getSettings:()=>({...this.layout.settings,...this.changes.settings}),getDraft:()=>this.changes.settings ?? {},getLive:()=>liveScreenLevels(this.target,this._hass.states),
@@ -647,17 +804,21 @@ class HabbitDeskProEditor extends HTMLElement {
         getBadges: () => this.value("favorites", "devices", menuDevices(this.layout.favorites, this._hass.states, this.value("header", "language", "es"))),
         getStates: () => this._hass.states,
         onEdit: (item) => this.openDevicePreview(item, {editSettings:false}),
+        onReorderFavorite: (entity, neighbor) => {
+          const items = [...this.value("favorites", "items", legacyFavorites(this.layout.favorites))];
+          const position = items.findIndex((item) => item.entity === entity);
+          const next = items.findIndex((item) => item.entity === neighbor);
+          if (position < 0 || next < 0) return;
+          [items[position], items[next]] = [items[next], items[position]];
+          this.updateHomeFavorites(items);
+        },
         onChange: (items) => {
           items = items.map(normalizedDevice);
           const draft = this.changes.favorites ??= {};
           const baseline = menuDevices(this.layout.favorites, this._hass.states, this.value("header", "language", "es"));
-          if (JSON.stringify(items) === JSON.stringify(baseline)) { delete draft.devices; delete draft.items; }
-          else {
-            draft.devices = items;
-            draft.items = homeFavoritesFromMenu(items, this.layout.favorites);
-          }
-          this.message(this.dirty() ? "Cambios pendientes de aplicar." : "");
-          this.updateControls(); this.refreshPreview();
+          if (JSON.stringify(items) === JSON.stringify(baseline)) delete draft.devices;
+          else draft.devices = items;
+          this.updateHomeFavorites(homeFavoritesFromMenu(items, this.layout.favorites, draft.items));
         },
         onError: (text) => this.message(text, true),
       });
@@ -684,6 +845,9 @@ class HabbitDeskProEditor extends HTMLElement {
       return;
     }
     const fields = (FIELDS[section] ?? []).map(([key, title, fallback, kind]) => {
+      if (section === "clock_area" && ["font", "mascot"].includes(key) && this.activeTheme?.theme) {
+        return this.themeClockField(key, title, kind, this.activeTheme);
+      }
       const value = this.value(section, key, fallback);
       if (typeof kind === "string" && !["checkbox", "number"].includes(kind)) {
         const candidates = Object.fromEntries(Object.entries(this._hass.states)
@@ -755,13 +919,108 @@ class HabbitDeskProEditor extends HTMLElement {
     this.refreshPreview();
   }
 
+  updateMascotPreview(theme, mascot) {
+    const image = this.$("preview-mascot");
+    const layer = this.$("preview-mascot-overlay");
+    const themed = theme?.appearance?.mascot;
+    image.classList.toggle("homie-size", themed ? theme.overrides?.mascot === "homie" : mascot === "homie");
+    const fade = themed?.animation === "crossfade";
+    const projection = themed?.animation === "projection";
+    image.classList.toggle("crossfade", fade);
+    image.classList.toggle("projection", projection);
+    layer.classList.toggle("projection", projection);
+    if (!projection && this.projectionPreview) {
+      for (const frame of this.projectionPreview.frames) frame.remove();
+      layer.onanimationiteration = null;
+      this.projectionPreview = null;
+    }
+    if (fade || projection) {
+      clearTimeout(this.mascotPreview?.timer);
+      this.mascotPreview = null;
+      image.classList.remove("floating", "homie");
+      const base = theme.images[themed.primary];
+      const overlay = theme.images[themed.secondary];
+      if (image.getAttribute("src") !== base) image.src = base;
+      if (layer.getAttribute("src") !== overlay) layer.src = overlay;
+      const {x, y, width, height} = themed.overlay;
+      const top = projection ? 169 : 146;
+      const geometry = [top, x, y, width, height].join(",");
+      if (layer.dataset.geometry !== geometry) {
+        layer.dataset.geometry = geometry;
+        layer.style.left = `calc(${48 + x} * var(--px))`;
+        layer.style.top = `calc(${top + y} * var(--px))`;
+        layer.style.width = `calc(${width} * var(--px))`;
+        layer.style.height = `calc(${height} * var(--px))`;
+      }
+      if (projection && this.projectionPreview?.theme !== theme) {
+        for (const frame of this.projectionPreview?.frames ?? []) frame.remove();
+        const bounds = themed.frame_bounds;
+        const frames = [1, 2, 3].map(index => {
+          const frame = new Image();
+          frame.alt = "";
+          frame.className = "preview-projection-frame";
+          frame.src = theme.images[`mascot_frame_${index}`];
+          frame.style.left = `calc(${48 + bounds.x} * var(--px))`;
+          frame.style.top = `calc(${169 + bounds.y} * var(--px))`;
+          frame.style.width = `calc(${bounds.width} * var(--px))`;
+          frame.style.height = `calc(${bounds.height} * var(--px))`;
+          layer.before(frame);
+          return frame;
+        });
+        const shuffle = () => {
+          const order = [...frames];
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+          order.forEach((frame, index) => frame.style.animationDelay = `${index * 225}ms`);
+        };
+        shuffle();
+        layer.onanimationiteration = shuffle;
+        this.projectionPreview = {theme, frames};
+      }
+      layer.hidden = false;
+      return;
+    }
+    if (!layer.hidden) {
+      layer.hidden = true;
+      layer.removeAttribute("src");
+    }
+    const poses = MASCOT_POSES[mascot] ?? MASCOT_POSES.habbit_avocado;
+    const sources = poses.map((pose, index) =>
+      theme?.images[themed?.[index ? "secondary" : "primary"]] ?? new URL(pose, ASSETS).href);
+    const durations = themed || poses === MASCOT_POSES.habbit_avocado ? [5000, 1000] : [10000, 10000];
+    image.classList.add("floating");
+    image.classList.toggle("homie", !themed && mascot === "homie");
+    const previous = this.mascotPreview;
+    if (previous?.sources[0] === sources[0] && previous.sources[1] === sources[1] &&
+        previous.durations[0] === durations[0]) return;
+    clearTimeout(previous?.timer);
+    const state = this.mascotPreview = {sources, durations};
+    const preload = new Image();
+    preload.src = sources[1];
+    const show = (pose) => {
+      if (this.mascotPreview !== state || !this.isConnected) return;
+      image.src = sources[pose];
+      state.timer = setTimeout(() => show(1 - pose), durations[pose]);
+    };
+    show(0);
+  }
+
   refreshPreview() {
     if (!this.layout || !this.$("preview-clock")) return;
+    const themes = this.section === "themes";
+    const theme = themes ? this.themePreview.theme : this.draftTheme();
+    const appearance = theme?.appearance;
+    const changes = themes ? {} : this.changes;
+    styleTheme(this.$("preview-stage").querySelector(".screen"), theme ?? null);
+    const caption = theme ? "Home · " + themeLabel(theme) : themes ? "Home · Original" : "Home";
+    if (this.$("home-caption").textContent !== caption) this.$("home-caption").textContent = caption;
     const now = new Date();
     const timeZone = this._hass.config.time_zone;
     const states = this._hass.states;
-    const header = (key, fallback) => this.value("header", key, fallback);
-    const clock = (key, fallback) => this.value("clock_area", key, fallback);
+    const header = (key, fallback) => this.value("header", key, fallback, !themes);
+    const clock = (key, fallback) => this.value("clock_area", key, fallback, !themes);
     const weather = states[header("weather_entity", "")];
     this.$("preview-temperature").textContent = temperatureText(weather, header("temperature_unit", "celsius"), this._hass.config.unit_system?.temperature);
     const [weatherIcon, weatherColor] = weatherGlyph(weather?.state);
@@ -782,34 +1041,28 @@ class HabbitDeskProEditor extends HTMLElement {
     const parts = Object.fromEntries(time.formatToParts(now).map(({type, value}) => [type, value]));
     this.$("preview-clock").textContent = parts.hour + ":" + parts.minute;
     this.$("preview-period").textContent = parts.dayPeriod?.toUpperCase() ?? "";
-    this.$("preview-clock").style.fontFamily = '"Habbit Clock ' + (FONTS[clock("font", "outfit")] ?? "Outfit") + '"';
+    const clockFont = appearance?.typography?.family ?? clock("font", "outfit");
+    this.$("preview-clock").style.fontFamily = '"Habbit Clock ' + (FONTS[clockFont] ?? "Outfit") + '"';
     this.$("preview-clock").parentElement.classList.toggle("hour12", hour12);
-    const mascotImage = this.$("preview-mascot");
-    const mascot = clock("mascot", "habbit_avocado");
-    const poses = MASCOT_POSES[mascot] ?? MASCOT_POSES.habbit_avocado;
-    mascotImage.classList.toggle("floating", clock("animation_effect", "floating") === "floating");
-    mascotImage.classList.toggle("homie", mascot === "homie");
-    const pose = Math.floor(now.getTime() / (1000 * clock("image_interval_seconds", 10))) % 2;
-    const src = new URL(poses[pose], ASSETS).href;
-    if (mascotImage.src !== src) mascotImage.src = src;
+    this.updateMascotPreview(theme, clock("mascot", "habbit_avocado"));
     const spanish = header("language", "es") === "es";
     const badges = clock("badge", []);
     const clockArea = this.$("preview-clock").closest(".clock-area");
     clockArea.classList.toggle("without-badges", !badges.length);
-    const badgeFont = this.layout.clock_area?.badge_font ?? "space_grotesk";
+    const badgeFont = appearance?.typography?.family ?? this.layout.clock_area?.badge_font ?? "space_grotesk";
     this.$("preview-badges").style.fontFamily = badgeFont === "roboto" ? '"Habbit Roboto"'
       : '"Habbit Text ' + (FONTS[badgeFont] ?? "Space Grotesk") + '"';
     this.badgeCarousel.update(badges.map((badge) => badgeView(badge, states[badge.entity], spanish)),
       1000 * (this.layout.clock_area?.badge_interval_seconds ?? 10), now.getTime());
-    const deviceFavorites=withVacuumBindings({...this.layout.favorites,...this.changes.favorites},this.target?.vacuum_bindings);
-    this.renderWidgets(widgetViews({...this.layout.widgets, ...this.changes.widgets}, states, now.getTime(), timeZone, spanish, hour12,
+    const deviceFavorites=withVacuumBindings({...this.layout.favorites,...changes.favorites},this.target?.vacuum_bindings);
+    this.renderWidgets(widgetViews({...this.layout.widgets, ...changes.widgets}, states, now.getTime(), timeZone, spanish, hour12,
       menuDevices(deviceFavorites,states,header('language','es'))));
-    const favorites = Object.hasOwn(this.changes.favorites ?? {}, "items")
-      ? {...this.layout.favorites, enabled: true, items: this.changes.favorites.items} : this.layout.favorites;
+    const favorites = Object.hasOwn(changes.favorites ?? {}, "items")
+      ? {...this.layout.favorites, enabled: true, items: changes.favorites.items} : this.layout.favorites;
     this.renderFavorites(favoriteViews(favorites, states));
-    const effective = {...this.layout, header: {...this.layout.header, ...this.changes.header},
-      clock_area: {...this.layout.clock_area, ...this.changes.clock_area},
-      favorites: deviceFavorites, widgets: {...this.layout.widgets, ...this.changes.widgets},settings:{...this.layout.settings,...this.changes.settings}};
+    const effective = {...this.layout, header: {...this.layout.header, ...changes.header},
+      clock_area: {...this.layout.clock_area, ...changes.clock_area},
+      favorites: deviceFavorites, widgets: {...this.layout.widgets, ...changes.widgets},settings:{...this.layout.settings,...changes.settings}};
     if(this.section==='settings'){
       const live=liveScreenLevels(this.target,states);
       for(const key of ['brightness','volume'])if(!Object.hasOwn(this.changes.settings ?? {},key) && live[key]!==null)effective.settings[key]=live[key];
@@ -817,7 +1070,8 @@ class HabbitDeskProEditor extends HTMLElement {
     const detailPreview = this.$("detail-preview");
     const historyBadge = historySource(effective, this.historyWidget);
     const assistant = liveScreenAssistant(this.target, states);
-    if(this.changes.assistant?.option)assistant.current=this.changes.assistant.option;
+    if(changes.assistant?.option)assistant.current=changes.assistant.option;
+    styleTheme(detailPreview, theme ?? null);
     detailPreview.dataset.page = this.detailPage;
     detailPreview.tabIndex = this.detailPage === "devices" ? 0 : -1;
     detailPreview.setAttribute("role", "group");
@@ -898,6 +1152,7 @@ class HabbitDeskProEditor extends HTMLElement {
     if(widget.kind !== "reserve")copy.append(detail);
     card.append(progress, art, copy);
     if(widget.kind === "reserve"){
+      card.classList.toggle("reserve-normal", !widget.unavailable && widget.progress > .5);
       if(widget.slotColor)card.style.setProperty("--slot-color",widget.slotColor);
       const track=document.createElement("span");track.className="reserve-track";track.setAttribute("role","meter");track.setAttribute("aria-label",widget.title);track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");
       if(!widget.unavailable)track.setAttribute("aria-valuenow",widget.progress*100);track.setAttribute("aria-valuetext",widget.unavailable?"Sin datos":widget.percent);
@@ -939,6 +1194,8 @@ class HabbitDeskProEditor extends HTMLElement {
       if (mdi) { item.className = "mdi-favorite"; item.append(previewIcon(mdi)); }
       else item.style.maskImage = `url("${new URL("preview/" + file, ASSETS)}")`;
       item.style.opacity = opacity;
+      item.classList.toggle("favorite-unavailable", opacity < .3);
+      item.classList.toggle("favorite-inactive", opacity >= .3 && opacity < 1);
       return item;
     }));
   }

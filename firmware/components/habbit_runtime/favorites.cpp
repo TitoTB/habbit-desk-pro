@@ -9,13 +9,13 @@
 namespace esphome::habbit_runtime {
 using namespace page_ui;
 namespace {
-lv_obj_t *home_mdi_icon(lv_obj_t *button, const std::string &name, MdiFont *fallback) {
+lv_obj_t *home_mdi_icon(lv_obj_t *button, const std::string &name, MdiFont *fallback, uint32_t color) {
   constexpr int target = 64;
   const auto *icon = find_mdi_icon(name.empty() ? "mdi:power" : name);
   auto *font = load_mdi_font(target);
   if (!font) font = fallback;
   auto *symbol = lv_label_create(button);
-  lv_obj_set_style_text_color(symbol, lv_color_hex(0xFFFFFF), 0);
+  lv_obj_set_style_text_color(symbol, lv_color_hex(color), 0);
   lv_obj_set_style_pad_all(symbol, 0, 0);
   lv_font_glyph_dsc_t ink{};
   const auto measure = [&](MdiFont *candidate) {
@@ -148,9 +148,9 @@ void HabbitRuntime::render_favorites_() {
     favorite_buttons_[i] = favorite_button_(root_, i, FAVORITE_LEFT + i * FAVORITE_STEP, 584, FAVORITE_BUTTON_WIDTH, 96, nullptr);
     auto *symbol = lv_image_create(favorite_buttons_[i]);
     lv_image_set_src(symbol, (i == 4 ? favorite_ha_logo_ : favorite_icon_images_[i])->get_lv_image_dsc());
-    lv_obj_set_style_image_recolor(symbol, lv_color_hex(0xFFFFFF), 0);
+    lv_obj_set_style_image_recolor(symbol, lv_color_hex(preview_theme_ ? preview_theme_->style.favorite_foreground : 0xFFFFFF), 0);
     lv_obj_set_style_image_recolor_opa(symbol, LV_OPA_COVER, 0);
-    if (i == 4) lv_obj_set_style_image_opa(symbol, 115, 0);
+    if (i == 4) lv_obj_set_style_image_opa(symbol, preview_theme_ ? preview_theme_->style.favorite_opacity : 115, 0);
     lv_obj_center(symbol);
     lv_obj_remove_flag(symbol, LV_OBJ_FLAG_CLICKABLE);
     favorite_symbols_[i] = symbol;
@@ -166,9 +166,9 @@ void HabbitRuntime::render_favorites_() {
         favorite_buttons_[ACTION_DEVICES] = button;
         auto *symbol = lv_image_create(button);
         lv_image_set_src(symbol, favorite_ha_logo_->get_lv_image_dsc());
-        lv_obj_set_style_image_recolor(symbol, lv_color_hex(0xFFFFFF), 0);
+        lv_obj_set_style_image_recolor(symbol, lv_color_hex(preview_theme_ ? preview_theme_->style.favorite_foreground : 0xFFFFFF), 0);
         lv_obj_set_style_image_recolor_opa(symbol, LV_OPA_COVER, 0);
-        lv_obj_set_style_image_opa(symbol, 115, 0);
+        lv_obj_set_style_image_opa(symbol, preview_theme_ ? preview_theme_->style.favorite_opacity : 115, 0);
         lv_obj_center(symbol);
         lv_obj_remove_flag(symbol, LV_OBJ_FLAG_CLICKABLE);
       } else {
@@ -177,10 +177,10 @@ void HabbitRuntime::render_favorites_() {
         if (original >= 0) {
           symbol = lv_image_create(button);
           lv_image_set_src(symbol, favorite_icon_images_[original]->get_lv_image_dsc());
-          lv_obj_set_style_image_recolor(symbol, lv_color_hex(0xFFFFFF), 0);
+          lv_obj_set_style_image_recolor(symbol, lv_color_hex(preview_theme_ ? preview_theme_->style.favorite_foreground : 0xFFFFFF), 0);
           lv_obj_set_style_image_recolor_opa(symbol, LV_OPA_COVER, 0);
         } else {
-          symbol = home_mdi_icon(button, favorites_.items[i].icon, mdi_icons_);
+          symbol = home_mdi_icon(button, favorites_.items[i].icon, mdi_icons_, preview_theme_ ? preview_theme_->style.favorite_foreground : 0xFFFFFF);
         }
         if (original >= 0) lv_obj_center(symbol);
         lv_obj_remove_flag(symbol, LV_OBJ_FLAG_CLICKABLE);
@@ -296,7 +296,11 @@ void HabbitRuntime::refresh_favorites_() {
       const auto &item = favorites_.items[i];
       const auto &entity = item.action == "habbit.temperature" ? (fan ? favorites_.fan : favorites_.climate) : item.entity;
       bool available = favorite_available_(entity);
-      bool active = available && active_state(find_(entity, "")->state);
+      const auto active_for_favorite = [](const std::string &id, const std::string &state, bool grouped) {
+        if (id.rfind("vacuum.", 0) == 0) return state == "cleaning" || state == "returning";
+        return grouped ? device_active(id, state) : active_state(state);
+      };
+      bool active = available && active_for_favorite(entity, find_(entity, "")->state, false);
       if (item.action == "habbit.covers") {
         available = false; active = false;
         for (const auto *cover : {&favorites_.cover1, &favorites_.cover2}) {
@@ -308,10 +312,20 @@ void HabbitRuntime::refresh_favorites_() {
       if (item.entities.size() > 1) {
         available = false; active = false;
         for (const auto &member : item.entities) if (favorite_available_(member)) {
-          available = true; active = active || device_active(member,find_(member, "")->state);
+          available = true;
+          active = active || active_for_favorite(member, find_(member, "")->state, true);
         }
       }
-      const int opacity = !available ? 64 : active ? 255 : 115;
+      const int opacity = !available ? 64 : active ? 255 : (preview_theme_ ? preview_theme_->style.favorite_opacity : 115);
+      if (preview_theme_ && preview_theme_->star_wars) {
+        const auto color = active ? preview_theme_->active_device_foreground : preview_theme_->style.favorite_foreground;
+        auto *symbol = custom_favorite_symbols_[i];
+        if (original_favorite_icon(item.icon) >= 0) {
+          const auto next = lv_color_hex(color);
+          if (!lv_color_eq(lv_obj_get_style_image_recolor(symbol, LV_PART_MAIN), next))
+            lv_obj_set_style_image_recolor(symbol, next, 0);
+        } else page_ui::text_color_if_changed(symbol, color);
+      }
       if (original_favorite_icon(item.icon) >= 0) {
         page_ui::image_opacity_if_changed(custom_favorite_symbols_[i],opacity);
         if (item.icon == "habbit:temperature" && fan != favorite_fan_selected_) {
@@ -351,7 +365,7 @@ void HabbitRuntime::refresh_favorites_() {
       if (i == 1 && favorite_available_(favorites_.cover2)) {
         available = true; active = active || active_state(find_(favorites_.cover2, "")->state);
       }
-      const int opacity = !available ? 64 : active ? 255 : 115;
+      const int opacity = !available ? 64 : active ? 255 : (preview_theme_ ? preview_theme_->style.favorite_opacity : 115);
       page_ui::image_opacity_if_changed(favorite_symbols_[i],opacity);
       if (available) lv_obj_remove_state(favorite_buttons_[i], LV_STATE_DISABLED);
       else lv_obj_add_state(favorite_buttons_[i], LV_STATE_DISABLED);

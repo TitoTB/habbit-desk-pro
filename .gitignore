@@ -18,6 +18,7 @@ custom_components/habbit_desk_pro/frontend/preview/weather-icons.local/
 *.elf
 *.map
 *.zip
+*.habbit-theme
 *.pem
 *.key
 .env

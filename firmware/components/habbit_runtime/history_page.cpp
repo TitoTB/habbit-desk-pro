@@ -96,9 +96,14 @@ void HabbitRuntime::render_history_page_() {
     lv_obj_set_pos(tab, tab_x, TAB_Y);
     lv_obj_set_size(tab, width, TAB_HEIGHT);
     lv_obj_set_style_radius(tab, TAB_HEIGHT / 2, 0);
-    lv_obj_set_style_bg_color(tab, lv_color_hex(SURFACE_COLOR), 0);
-    lv_obj_set_style_bg_opa(tab, SURFACE_OPACITY, 0);
-    lv_obj_set_style_bg_opa(tab, LV_OPA_40, LV_STATE_CHECKED);
+    page_ui::set_bg_color(tab, lv_color_hex(SURFACE_COLOR), 0);
+    if (const auto *theme = detail_theme(tab)) {
+      lv_obj_set_style_bg_opa(tab, theme->surface_opacity * 2 / 3, 0);
+      lv_obj_set_style_bg_opa(tab, theme->surface_opacity, LV_STATE_CHECKED);
+    } else {
+      lv_obj_set_style_bg_opa(tab, SURFACE_OPACITY, 0);
+      lv_obj_set_style_bg_opa(tab, LV_OPA_40, LV_STATE_CHECKED);
+    }
     lv_obj_set_style_opa(tab, 195, LV_STATE_PRESSED);
     lv_obj_set_user_data(tab, reinterpret_cast<void *>(i + 1));
     lv_obj_add_event_cb(tab, history_button_event_, LV_EVENT_CLICKED, this);
@@ -301,7 +306,7 @@ void HabbitRuntime::history_plot_event_(lv_event_t *event) {
   const int left = area.x1 + AXIS_X, top = area.y1 + AXIS_Y;
   lv_draw_line_dsc_t line;
   lv_draw_line_dsc_init(&line);
-  line.color = lv_color_hex(0xD2E9EE);
+  line.color = lv_color_hex(self->theme_widget_fg_(0xD2E9EE));
   line.opa = 64;
   for (int i = 0; i <= INTERVALS; ++i) {
     const int y = top + AXIS_HEIGHT * i / INTERVALS;
@@ -309,7 +314,7 @@ void HabbitRuntime::history_plot_event_(lv_event_t *event) {
     lv_draw_line(layer, &line);
   }
 
-  line.color = lv_color_hex(0xC9F8F2);
+  line.color = lv_color_hex(self->theme_progress_(0xC9F8F2));
   line.opa = LV_OPA_COVER;
   line.width = 3;
   line.round_start = line.round_end = true;

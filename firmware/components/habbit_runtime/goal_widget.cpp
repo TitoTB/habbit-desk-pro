@@ -51,29 +51,31 @@ void HabbitRuntime::render_goal_widget_() {
   goal_card_ = panel(root_, 0, LV_OPA_TRANSP, CARD_RADIUS);
   lv_obj_set_pos(goal_card_, WIDGET_LEFT, GOAL_TOP);
   lv_obj_set_size(goal_card_, WIDGET_WIDTH, GOAL_HEIGHT);
-  page_ui::widget_surface(goal_card_, CARD_RADIUS);
+  theme_widget_surface_(goal_card_, CARD_RADIUS);
+  theme_progress_card_surface_(goal_card_);
   lv_obj_add_flag(goal_card_, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_add_event_cb(goal_card_, widget_history_event_, LV_EVENT_CLICKED, this);
   
-  goal_fill_ = add_progress_fill(goal_card_, WIDGET_WIDTH, GOAL_HEIGHT, CARD_RADIUS, goal_config_.color, 117);
+  goal_fill_ = add_progress_fill(goal_card_, WIDGET_WIDTH, GOAL_HEIGHT, CARD_RADIUS,
+                                theme_progress_(goal_config_.color), theme_progress_card_fill_(117));
 
   constexpr int TEXT_LEFT = 118, PERCENT_LEFT = WIDGET_WIDTH - 153;
   const auto *icon = find_badge_icon(goal_config_.icon);
   auto *icon_font = calendar_icon_font_ && calendar_icon_font_->find_glyph(icon->codepoint) ? calendar_icon_font_ : header_icons_;
-  auto *symbol = label(goal_card_, icon_font, icon->glyph, WHITE, 0, 0, 76);
+  auto *symbol = label(goal_card_, icon_font, icon->glyph, theme_widget_fg_(WHITE), 0, 0, 76);
   lv_obj_align(symbol, LV_ALIGN_LEFT_MID, 23, 0);
 
   const bool spanish = header_.language == "es";
   const char *title = goal_config_.title.empty() ? (spanish ? "Objetivo" : "Goal") : goal_config_.title.c_str();
   auto *title_font = calendar_title_font_ ? calendar_title_font_ : offline_font_;
   constexpr int TEXT_WIDTH = PERCENT_LEFT - TEXT_LEFT - 15;
-  auto *heading = label(goal_card_, title_font, title, WHITE, TEXT_LEFT, 30, TEXT_WIDTH, LV_TEXT_ALIGN_LEFT);
+  auto *heading = label(goal_card_, title_font, title, theme_widget_fg_(WHITE), TEXT_LEFT, 30, TEXT_WIDTH, LV_TEXT_ALIGN_LEFT);
   lv_obj_set_height(heading, lv_font_get_line_height(title_font->get_lv_font()));
   lv_label_set_long_mode(heading, LV_LABEL_LONG_DOT);
-  goal_value_ = label(goal_card_, offline_font_, "", WHITE, TEXT_LEFT, 72, TEXT_WIDTH, LV_TEXT_ALIGN_LEFT);
+  goal_value_ = label(goal_card_, offline_font_, "", theme_widget_fg_(WHITE), TEXT_LEFT, 72, TEXT_WIDTH, LV_TEXT_ALIGN_LEFT);
   lv_obj_set_height(goal_value_, lv_font_get_line_height(offline_font_->get_lv_font()));
   lv_label_set_long_mode(goal_value_, LV_LABEL_LONG_DOT);
-  goal_percent_ = label(goal_card_, assist_answer_font_, "", WHITE, PERCENT_LEFT, 0, 128, LV_TEXT_ALIGN_RIGHT);
+  goal_percent_ = label(goal_card_, assist_answer_font_, "", theme_widget_fg_(WHITE), PERCENT_LEFT, 0, 128, LV_TEXT_ALIGN_RIGHT);
   lv_obj_align(goal_percent_, LV_ALIGN_RIGHT_MID, -25, 0);
   lv_obj_set_style_text_opa(goal_value_, 160, 0);
   lv_obj_set_style_text_opa(goal_percent_, 160, 0);

@@ -1,8 +1,8 @@
-import {favoriteSymbol} from "./favorite-icons.js?v=0.1.31";
-import {deviceMembers, deviceDetailIcon} from "./favorites.js?v=0.1.31";
-import {humidifierTankView} from "./humidifier-tank.js?v=0.1.31";
-import {renderVacuumDetail} from "./vacuum-detail.js?v=0.1.31";
-import {renderFanDetail} from "./fan-detail.js?v=0.1.31";
+import {favoriteSymbol} from "./favorite-icons.js?v=1.1.1";
+import {deviceMembers, deviceDetailIcon} from "./favorites.js?v=1.1.1";
+import {humidifierTankView} from "./humidifier-tank.js?v=1.1.1";
+import {renderVacuumDetail} from "./vacuum-detail.js?v=1.1.1";
+import {renderFanDetail} from "./fan-detail.js?v=1.1.1";
 
 const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 export const supportsDeviceDetail=item=>!!item && ["light","switch","input_boolean","automation","fan","climate","humidifier","media_player","vacuum","cover","lock","scene","script","button","input_button"].includes(item.entity.split('.')[0]);

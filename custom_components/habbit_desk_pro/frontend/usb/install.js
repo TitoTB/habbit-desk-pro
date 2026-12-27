@@ -1,5 +1,5 @@
-import {bindModelHelp, modelPicker, panelLabel, selectedProfile} from "./profiles.js?v=auto";
-import {firmwareInstalled, loadEspTool, loadInstallDialog, loadWifiDialog, readChipRevision, restartTab5FromBootloader} from "./usb-device.js?v=wifi-startup";
+import {bindModelHelp, modelPicker, panelLabel, selectedProfile} from "./profiles.js?v=1.1.1";
+import {firmwareInstalled, loadEspTool, loadInstallDialog, loadWifiDialog, readChipRevision, restartTab5FromBootloader} from "./usb-device.js?v=1.1.1";
 
 const form = document.getElementById("profile");
 const summary = document.getElementById("selected-model");

@@ -44,6 +44,8 @@ CONFIG_SCHEMA = cv.Schema({
     cv.Optional("forecast_temperature_font"): cv.use_id(font.Font),
     cv.Required("header_clock"): cv.use_id(time.RealTimeClock),
     cv.Optional("battery_level"): cv.use_id(sensor.Sensor),
+    cv.Optional("jarvis_clock_font"): cv.use_id(font.Font),
+    cv.Optional("star_wars_clock_font"): cv.use_id(font.Font),
     cv.Required("clock_fonts"): cv.Schema({
         cv.Required("outfit"): cv.use_id(font.Font),
         cv.Optional("figtree"): cv.use_id(font.Font),
@@ -57,7 +59,7 @@ CONFIG_SCHEMA = cv.Schema({
         cv.Optional("space_grotesk"): cv.use_id(font.Font),
         cv.Optional("rajdhani"): cv.use_id(font.Font),
     }),
-    cv.Required("clock_images"): cv.All(cv.ensure_list(cv.use_id(image.Image_)), cv.Length(min=1, max=8)),
+    cv.Optional("clock_images", default=[]): cv.All(cv.ensure_list(cv.use_id(image.Image_)), cv.Length(max=8)),
     cv.Optional("mascot_images", default={}): cv.Schema({
         cv.string: cv.All(cv.ensure_list(cv.use_id(image.Image_)), cv.Length(min=1, max=2)),
     }),
@@ -115,6 +117,10 @@ async def to_code(config):
     cg.add(var.set_header_clock(await cg.get_variable(config["header_clock"])))
     if "battery_level" in config:
         cg.add(var.set_battery_level(await cg.get_variable(config["battery_level"])))
+    if "jarvis_clock_font" in config:
+        cg.add(var.set_jarvis_clock_font(await cg.get_variable(config["jarvis_clock_font"])))
+    if "star_wars_clock_font" in config:
+        cg.add(var.set_star_wars_clock_font(await cg.get_variable(config["star_wars_clock_font"])))
     for name, font_id in config["clock_fonts"].items():
         cg.add(var.add_clock_font(name, await cg.get_variable(font_id)))
     for name, font_id in config["badge_fonts"].items():

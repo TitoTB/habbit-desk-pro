@@ -59,13 +59,13 @@ bool HabbitRuntime::render_special_device_(DeviceControl &c,lv_obj_t *card,size_
   };
   auto button=[&](const std::string &caption,int code,int x,int y,int width=160,uint32_t color=0x203E48){
     auto *object=detail_panel(card,x,y,width,58,29);
-    lv_obj_set_style_bg_color(object,lv_color_hex(color),0);lv_obj_set_style_bg_opa(object,150,0);
+    page_ui::set_bg_color(object,lv_color_hex(color),0);lv_obj_set_style_bg_opa(object,150,0);
     // Keep a small finger movement from turning a tap into a parent scroll.
     lv_obj_add_flag(object,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(object,LV_OBJ_FLAG_PRESS_LOCK);
     lv_obj_remove_flag(object,LV_OBJ_FLAG_SCROLL_CHAIN);
     // Mode buttons have 12 px gaps: 6 px expands their target without overlap.
     lv_obj_set_ext_click_area(object,6);
-    lv_obj_set_style_bg_color(object,lv_color_hex(WHITE),LV_STATE_PRESSED);
+    page_ui::set_bg_color(object,lv_color_hex(WHITE),LV_STATE_PRESSED);
     lv_obj_set_style_bg_opa(object,55,LV_STATE_PRESSED);
     bind(object,code);
     auto *text=label(object,offline_font_,caption.c_str(),WHITE,0,0,width);lv_obj_center(text);
@@ -85,7 +85,7 @@ bool HabbitRuntime::render_special_device_(DeviceControl &c,lv_obj_t *card,size_
     lv_arc_set_rotation(c.dial,135);lv_arc_set_bg_angles(c.dial,0,270);
     for(auto part:{LV_PART_MAIN,LV_PART_INDICATOR}){lv_obj_set_style_arc_width(c.dial,24,part);lv_obj_set_style_arc_rounded(c.dial,true,part);}
     lv_obj_set_style_arc_color(c.dial,lv_color_hex(0x31414A),LV_PART_MAIN);
-    lv_obj_set_style_bg_color(c.dial,lv_color_hex(WHITE),LV_PART_KNOB);lv_obj_set_style_bg_opa(c.dial,LV_OPA_COVER,LV_PART_KNOB);lv_obj_set_style_pad_all(c.dial,5,LV_PART_KNOB);lv_obj_set_style_border_width(c.dial,5,LV_PART_KNOB);lv_obj_set_style_radius(c.dial,LV_RADIUS_CIRCLE,LV_PART_KNOB);bind(c.dial,30,LV_EVENT_RELEASED);
+    page_ui::set_bg_color(c.dial,lv_color_hex(WHITE),LV_PART_KNOB);lv_obj_set_style_bg_opa(c.dial,LV_OPA_COVER,LV_PART_KNOB);lv_obj_set_style_pad_all(c.dial,5,LV_PART_KNOB);lv_obj_set_style_border_width(c.dial,5,LV_PART_KNOB);lv_obj_set_style_radius(c.dial,LV_RADIUS_CIRCLE,LV_PART_KNOB);bind(c.dial,30,LV_EVENT_RELEASED);
     c.secondary=label(card,offline_font_,"",ACCENT,center-150,176+top,300);lv_obj_add_flag(c.secondary,LV_OBJ_FLAG_HIDDEN);
     c.value=label(card,assist_answer_font_,"--",WHITE,center-63,230+top,LV_SIZE_CONTENT);
     lv_label_set_long_mode(c.value,LV_LABEL_LONG_CLIP);lv_obj_set_style_transform_pivot_x(c.value,0,0);lv_obj_set_style_transform_pivot_y(c.value,0,0);
@@ -96,7 +96,7 @@ bool HabbitRuntime::render_special_device_(DeviceControl &c,lv_obj_t *card,size_
     auto *high=lv_arc_create(card);lv_obj_remove_style_all(high);lv_obj_set_pos(high,center-138,137+top);lv_obj_set_size(high,276,276);
     lv_arc_set_rotation(high,135);lv_arc_set_bg_angles(high,0,270);lv_obj_set_style_arc_width(high,12,LV_PART_MAIN);lv_obj_set_style_arc_width(high,12,LV_PART_INDICATOR);
     lv_obj_set_style_arc_color(high,lv_color_hex(0x2A414A),LV_PART_MAIN);lv_obj_set_style_arc_color(high,lv_color_hex(0x8AB9E7),LV_PART_INDICATOR);
-    lv_obj_set_style_bg_opa(high,LV_OPA_COVER,LV_PART_KNOB);lv_obj_set_style_bg_color(high,lv_color_hex(WHITE),LV_PART_KNOB);lv_obj_set_style_pad_all(high,4,LV_PART_KNOB);bind(high,33,LV_EVENT_RELEASED);
+    lv_obj_set_style_bg_opa(high,LV_OPA_COVER,LV_PART_KNOB);page_ui::set_bg_color(high,lv_color_hex(WHITE),LV_PART_KNOB);lv_obj_set_style_pad_all(high,4,LV_PART_KNOB);bind(high,33,LV_EVENT_RELEASED);
     // Arcs must not intercept taps on the +/- buttons inside their bounds,
     // including when the second (range) arc is visible.
     for(auto *arc:{c.dial,high}){lv_obj_add_flag(arc,LV_OBJ_FLAG_ADV_HITTEST);lv_obj_add_flag(arc,LV_OBJ_FLAG_PRESS_LOCK);}
@@ -162,7 +162,7 @@ bool HabbitRuntime::refresh_special_device_(DeviceControl &c) {
     std::string automatic;for(const auto &mode:list){auto key=mode;std::transform(key.begin(),key.end(),key.begin(),[](unsigned char value){return std::tolower(value);});if(key=="auto" || key=="automatic"){automatic=mode;break;}}
     c.commands[81]=automatic;
     const bool auto_selected=state=="on" && !automatic.empty() && text("mode")==automatic;const int count=automatic.empty()?2:3,left_buttons=(center*2-(count*148+(count-1)*12))/2;
-    int slot=0;for(int code=80;code<=82;++code){const bool visible=code!=81 || !automatic.empty();show(code,visible);if(visible)lv_obj_set_pos(c.controls[code],left_buttons+slot++*160,448);const bool selected=code==82?state=="off":code==81?auto_selected:state=="on" && !auto_selected;lv_obj_set_style_bg_opa(c.controls[code],selected?100:75,0);lv_obj_set_style_bg_color(c.controls[code],lv_color_hex(selected?color:0x203E48),0);lv_obj_set_style_border_color(c.controls[code],lv_color_hex(color),0);lv_obj_set_style_border_opa(c.controls[code],selected?110:0,0);}
+    int slot=0;for(int code=80;code<=82;++code){const bool visible=code!=81 || !automatic.empty();show(code,visible);if(visible)lv_obj_set_pos(c.controls[code],left_buttons+slot++*160,448);const bool selected=code==82?state=="off":code==81?auto_selected:state=="on" && !auto_selected;lv_obj_set_style_bg_opa(c.controls[code],selected?100:75,0);page_ui::set_bg_color(c.controls[code],lv_color_hex(selected?color:0x203E48),0);lv_obj_set_style_border_color(c.controls[code],lv_color_hex(color),0);lv_obj_set_style_border_opa(c.controls[code],selected?110:0,0);}
     if(!c.metadata_pending && (!c.metadata_requested || millis()-c.metadata_requested>=60000))request_device_metadata_(c.entity);
     const auto *tank=find_(c.tank_entity,"");
     const char *tank_status="--";
@@ -229,7 +229,7 @@ bool HabbitRuntime::refresh_special_device_(DeviceControl &c) {
       page_ui::text_if_changed(c.values[35],caption.c_str());
     }else page_ui::text_if_changed(c.values[35],(humidity?format(*humidity)+"%":"--").c_str());
     const std::map<std::string,std::string> mode_names{{"off",es?"Apagado":"Off"},{"heat",es?"Calefacción":"Heating"},{"cool",es?"Refrigeración":"Cooling"},{"heat_cool",es?"Calor / frío":"Heat / cool"},{"auto",es?"Automático":"Auto"},{"dry",es?"Deshumidificar":"Dry"},{"fan_only",es?"Ventilación":"Fan"}};
-    page_ui::text_if_changed(c.secondary,mode_names.count(state)?mode_names.at(state).c_str():state.c_str());lv_obj_set_style_text_color(c.secondary,lv_color_hex(color),0);
+    page_ui::text_if_changed(c.secondary,mode_names.count(state)?mode_names.at(state).c_str():state.c_str());page_ui::set_text_color(c.secondary,lv_color_hex(color),0);
     const std::map<std::string,std::string> captions{{"off","Apagado"},{"heat","Calor"},{"cool","Frío"},{"heat_cool","Calor / frío"},{"auto","Auto"},{"dry","Deshumidificando"},{"fan_only","Ventilación"},{"heating","Calentando"},{"cooling","Enfriando"},{"idle","En espera"}};
     const auto status=!action.empty()?action:state;
     page_ui::text_if_changed(c.status,available?(es && captions.count(status)?captions.at(status):status).c_str():(es?"Sin conexión":"Unavailable"));
@@ -238,7 +238,7 @@ bool HabbitRuntime::refresh_special_device_(DeviceControl &c) {
     int count=0;for(const auto &[code,mode]:c.commands)if(visible_mode(mode))++count;
     const int columns=3;
     int slot=0;
-    for(const auto &[code,mode]:c.commands){const bool visible=visible_mode(mode),selected=display_mode==mode;show(code,visible);if(visible){const int row=slot/columns,in_row=std::min(columns,count-row*columns),left=(width-(in_row*148+(in_row-1)*12))/2;lv_obj_set_pos(c.controls[code],left+(slot%columns)*160,448+top+row*84);++slot;}lv_obj_set_style_bg_opa(c.controls[code],selected?100:75,0);lv_obj_set_style_bg_color(c.controls[code],lv_color_hex(selected?color:0x203E48),0);lv_obj_set_style_border_color(c.controls[code],lv_color_hex(color),0);lv_obj_set_style_border_opa(c.controls[code],selected?(pending?70:110):0,0);}
+    for(const auto &[code,mode]:c.commands){const bool visible=visible_mode(mode),selected=display_mode==mode;show(code,visible);if(visible){const int row=slot/columns,in_row=std::min(columns,count-row*columns),left=(width-(in_row*148+(in_row-1)*12))/2;lv_obj_set_pos(c.controls[code],left+(slot%columns)*160,448+top+row*84);++slot;}lv_obj_set_style_bg_opa(c.controls[code],selected?100:75,0);page_ui::set_bg_color(c.controls[code],lv_color_hex(selected?color:0x203E48),0);lv_obj_set_style_border_color(c.controls[code],lv_color_hex(color),0);lv_obj_set_style_border_opa(c.controls[code],selected?(pending?70:110):0,0);}
     return true;
   }
   return refresh_printer_detail_(c);

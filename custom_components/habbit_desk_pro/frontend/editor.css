@@ -118,8 +118,56 @@ h2 { font-size: clamp(21px, 2.4vw, 26px); line-height: 1.15; font-weight: 650; l
 #preview-mascot { position: absolute; top: calc(80 * var(--px)); left: calc(30 * var(--px)); width: calc(420 * var(--px)); height: calc(420 * var(--px)); object-fit: contain; pointer-events: none; }
 .without-badges .clock { top: calc(66 * var(--px)); }
 .without-badges #preview-mascot { top: calc(112 * var(--px)); }
+#preview-mascot.homie-size { scale: .8; }
 #preview-mascot.homie { top: calc(173 * var(--px)); left: calc(92 * var(--px)); width: calc(296 * var(--px)); height: calc(296 * var(--px)); }
 .without-badges #preview-mascot.homie { top: calc(205 * var(--px)); }
+#preview-mascot.crossfade {
+  top: calc(146 * var(--px));
+  left: calc(48 * var(--px));
+  width: calc(384 * var(--px));
+  height: calc(384 * var(--px));
+}
+#preview-mascot-overlay {
+  position: absolute;
+  pointer-events: none;
+  animation: mascot-crossfade 7.2s cubic-bezier(.3333, 0, .6667, 1) infinite;
+}
+.clock-area:has(#preview-mascot.crossfade) .clock { z-index: 1; }
+#preview-mascot.projection {
+  top: calc(169 * var(--px));
+  left: calc(48 * var(--px));
+  width: calc(384 * var(--px));
+  height: calc(384 * var(--px));
+  z-index: 2;
+}
+.clock-area:has(#preview-mascot.projection) #preview-clock {
+  font-size: calc(134 * var(--px));
+  letter-spacing: calc(-3 * var(--px));
+  background: linear-gradient(180deg,#f9fbff 26%,#e0e9fa 51%,#a0b6d7 55%,#c9d8ec 79%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#preview-mascot-overlay.projection, .preview-projection-frame { z-index: 2; opacity: 0; pointer-events: none; }
+#preview-mascot-overlay.projection { animation: mascot-projection 6.85s linear infinite; }
+.preview-projection-frame { position: absolute; animation: mascot-projection-frame 6.85s linear infinite; }
+@keyframes mascot-projection {
+  0%, 73%, 100% { opacity: 0; }
+  78.4%, 93.6% { opacity: 1; }
+}
+@keyframes mascot-projection-frame {
+  0%, 75.1%, 80.4%, 84.9%, 90.2%, 100% { opacity: 0; }
+  77.1%, 78.4%, 86.9%, 88.2% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #preview-mascot-overlay.projection, .preview-projection-frame { animation: none; }
+}
+@keyframes mascot-crossfade {
+  0%, 69.444%, 100% { opacity: 0; }
+  77.778%, 91.667% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #preview-mascot-overlay { animation: none; }
+}
 .floating { animation: mascot-float 4.4s ease-in-out infinite; }
 @keyframes mascot-float { 50% { transform: translateY(-.85cqw); } }
 @media (prefers-reduced-motion: reduce) { .floating { animation: none; } }
@@ -203,9 +251,9 @@ h2 { font-size: clamp(21px, 2.4vw, 26px); line-height: 1.15; font-weight: 650; l
 .preview-widget.dimmed { opacity: .698; border-color: #344c5637; box-shadow: 0 calc(3 * var(--px)) calc(10 * var(--px)) #0000002d; }
 .widget-backdrop, .widget-progress { position: absolute; inset: 0 auto 0 0; height: 100%; pointer-events: none; }
 .widget-backdrop { width: 100%; object-fit: cover; opacity: .35; }
-.widget-progress { width: var(--progress, 0%); background: var(--progress-color); opacity: .608; }
-.media .widget-progress { background: #102c38; opacity: .4; }
-.goal .widget-progress { opacity: .459; }
+.widget-progress { width: var(--progress, 0%); background: var(--progress-color); opacity: var(--theme-progress-card-fill-opacity, calc(.608 * var(--theme-progress-card-fill-scale, 1))); }
+.media .widget-progress { background: #102c38; opacity: var(--theme-progress-card-fill-opacity, calc(.4 * var(--theme-progress-card-fill-scale, 1))); }
+.goal .widget-progress { opacity: var(--theme-progress-card-fill-opacity, calc(.459 * var(--theme-progress-card-fill-scale, 1))); }
 .widget-art {
   position: absolute;
   display: grid;
@@ -437,6 +485,47 @@ input[type="checkbox"] { accent-color: var(--studio-accent); width: 17px; height
 .preview-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; }
 .preview-pair figure { min-width: 0; margin: 0; }
 .preview-pair figcaption { color: var(--studio-muted); margin-bottom: 12px; font-size: 12px; font-weight: 600; }
+[data-theme-section] .hotspot { box-shadow: none; }
+.theme-library { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.theme-library label { flex: 1 1 220px; max-width: 440px; }
+.theme-library :is(.theme-message, .theme-assignment) { flex-basis: 100%; color: var(--studio-muted); }
+.theme-library :is(.theme-message, .theme-assignment):empty { display: none; }
+.theme-library .theme-apply { border: 0; border-radius: 9px; padding: 10px 15px; background: var(--studio-accent); color: var(--studio-accent-ink); font-weight: 650; }
+.theme-library .theme-apply:disabled { opacity: .48; }
+[data-theme-type] :is(.widget-copy strong, .widget-copy > span, .widget-percent, .top-strip, #preview-temperature) {
+  font-family: var(--theme-text-font);
+}
+[data-preview-theme] .clock { color: var(--theme-clock-foreground); }
+[data-preview-theme] .clock small { color: inherit; }
+[data-preview-theme] .top-strip {
+  color: var(--theme-header-foreground, inherit);
+  background-color: color-mix(in srgb, var(--theme-header-background, #121b24) var(--theme-header-background-opacity, 20%), transparent);
+}
+[data-preview-theme] .badge-pill {
+  color: var(--theme-badges-foreground, inherit);
+  background-color: color-mix(in srgb, var(--theme-badges-background, #121b24) var(--theme-badges-background-opacity, 20%), transparent);
+}
+[data-preview-theme] .badge-pill ha-icon { color: var(--theme-badges-foreground, #fff); }
+[data-preview-theme] .preview-widget {
+  color: var(--theme-widgets-foreground, #fff);
+  background-color: color-mix(in srgb, var(--theme-widgets-background, #121b24) var(--theme-widgets-background-opacity, 20%), transparent);
+}
+[data-preview-theme] .widget-progress { background: var(--theme-widgets-progress, var(--progress-color)); }
+[data-preview-theme] .preview-widget:is(.calendar, .media, .goal, .vacuum, .printer) {
+  background-color: color-mix(in srgb, var(--theme-widgets-background, #121b24) var(--theme-progress-card-background-opacity, var(--theme-widgets-background-opacity, 20%)), transparent);
+}
+[data-preview-theme] .media .widget-progress { background: var(--theme-widgets-progress, #102c38); }
+[data-preview-theme] .reserve-normal .reserve-slot-fill { background: var(--theme-widgets-progress, var(--slot-color)); }
+[data-preview-theme] .reserve-slot { background: color-mix(in srgb, currentColor 14%, transparent); }
+[data-preview-theme] .favorite-items > span:not(.mdi-favorite) { background: var(--theme-favorites-foreground, #fff); }
+[data-preview-theme] .favorite-items > .mdi-favorite { color: var(--theme-favorites-foreground, inherit); }
+[data-theme-favorite-opacity] .favorite-items > .favorite-inactive { opacity: var(--theme-favorites-inactive-opacity) !important; }
+[data-theme-projection] .favorite-items > span:not(:last-child, .favorite-inactive, .mdi-favorite) {
+  background: var(--theme-device-active-foreground);
+}
+[data-theme-projection] .favorite-items > .mdi-favorite:not(:last-child, .favorite-inactive) {
+  color: var(--theme-device-active-foreground);
+}
 .setup-inline { margin-block: clamp(18px, 6vh, 58px); }
 main:not([data-setup-open]):has(> .welcome:not([hidden])) { display: flex; flex-direction: column; }
 .welcome { margin-block: auto; text-align: center; }
@@ -485,6 +574,15 @@ main:has(#welcome:not([hidden])) > .settings:not(:has(#status:not(:empty))) { di
 .detail-device { height: calc(160 * var(--px)); background: var(--habbit-surface); border-radius: calc(16 * var(--px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(20 * var(--px)); overflow: hidden; padding: calc(15 * var(--px)); }
 .detail-device.is-active { background:var(--habbit-surface-active); }
 .detail-device { border:0; color:inherit; font:inherit; }
+.detail-screen[data-preview-theme] .detail-device.is-active {
+  color: var(--theme-device-active-foreground, inherit);
+  --active-device-surface: color-mix(in srgb, var(--theme-device-active-foreground, var(--detail-panel)) 12%, var(--detail-panel));
+  background-color: color-mix(in srgb, var(--active-device-surface) var(--detail-panel-opacity), transparent);
+}
+.detail-screen[data-theme-projection] .detail-device.is-active {
+  color: #080d19;
+  --active-device-surface: var(--theme-device-active-foreground);
+}
 .detail-device { position:relative; }
 .detail-device :is(strong,span) { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
 .detail-device span { font-family: "Habbit Roboto", sans-serif; }
@@ -820,6 +918,15 @@ main:has(#welcome:not([hidden])) > .settings:not(:has(#status:not(:empty))) { di
 .is-screensaver { background:#000 !important; }
 .is-screensaver > .detail-title,.is-screensaver > .detail-close { display:none; }
 .detail-body.detail-screensaver { inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center; }
+.detail-screensaver::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--theme-wallpaper, url("preview/wallpaper.png")) center / cover no-repeat;
+  opacity: .5;
+  pointer-events: none;
+}
+.detail-screensaver:has(.screensaver-artwork:not([hidden]))::before { visibility: hidden; }
 .screensaver-clock { font:400 calc(320 * var(--px))/1 "Habbit Clock Outfit",sans-serif;color:#fff; }
 .screensaver-period { position:absolute;top:calc(560 * var(--px));font-size:calc(30 * var(--px));color:#abc5ce; }
 .screensaver-artwork,.screensaver-shade { position:absolute;inset:0;width:100%;height:100%;pointer-events:none; }
@@ -831,6 +938,9 @@ main:has(#welcome:not([hidden])) > .settings:not(:has(#status:not(:empty))) { di
 .screensaver-event { top:calc(600 * var(--px)); }
 .screensaver-media span,.screensaver-event span { overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
 .screensaver-media ha-icon,.screensaver-event ha-icon { flex:none;--mdc-icon-size:calc(40 * var(--px)); }
+.detail-screen[data-theme-screensaver-foreground] :is(.screensaver-clock,.screensaver-period,.screensaver-media,.screensaver-event,.screensaver-media ha-icon,.screensaver-event ha-icon) {
+  color:var(--theme-screensaver-foreground);
+}
 @media(max-width:680px) { .screen-level-fields { grid-template-columns:1fr;gap:16px; }.screen-idle-delay { flex-wrap:wrap; }.screen-idle-delay select { max-width:none; } }
 @media(max-width:850px) { header { flex-wrap:wrap; }.target { margin-inline-start:auto; }.studio-tabs { order:3;width:100%;overflow-x:auto; } }
 
@@ -895,3 +1005,78 @@ main:has(#welcome:not([hidden])) > .settings:not(:has(#status:not(:empty))) { di
 #fields .screen-toggle input[type=checkbox]:focus-visible { outline:2px solid var(--studio-accent);outline-offset:3px; }
 .screen-assistant-field { display:grid;gap:12px;padding:22px;border-radius:16px;background:var(--studio-header);font-weight:600; }
 .screen-assistant-field select { width:100%; }
+
+/* Theme palette for secondary previews, matching the Tab5 page wash and cards. */
+.detail-screen[data-preview-theme] {
+  --detail-ink: var(--theme-widgets-foreground, #f1f7fa);
+  --detail-muted: color-mix(in srgb, var(--detail-ink) 76%, transparent);
+  --detail-panel: var(--theme-widgets-background, #121b24);
+  --detail-panel-opacity: var(--theme-widgets-background-opacity, 20%);
+  --detail-progress: var(--theme-widgets-progress, #9de7e4);
+  --detail-wash: color-mix(in srgb, var(--detail-panel) 62%, transparent);
+  --detail-edge: color-mix(in srgb, var(--detail-ink) 22%, transparent);
+  --detail-control: color-mix(in srgb, var(--detail-ink) 46%, var(--detail-panel));
+  --detail-control-muted: color-mix(in srgb, var(--detail-control) 35%, transparent);
+  --habbit-surface: color-mix(in srgb, var(--detail-panel) var(--detail-panel-opacity), transparent);
+  --habbit-surface-active: var(--habbit-surface);
+  --detail-inactive: color-mix(in srgb, var(--detail-panel) calc(var(--detail-panel-opacity) * 2 / 3), transparent);
+  background-image: linear-gradient(var(--detail-wash), var(--detail-wash)), var(--theme-wallpaper, url("preview/wallpaper.png"));
+  color: var(--detail-ink);
+}
+.detail-screen[data-theme-type]:not(.is-screensaver),
+.detail-screen[data-theme-type]:not(.is-screensaver) :where(
+  button, .detail-device span, .detail-empty, .detail-weekday, .detail-high, .detail-low, .detail-rain,
+  .detail-history-card text, .detail-history-caption, .detail-history-periods button,
+  .agenda-event-date strong, .agenda-event-date span, .agenda-event-title, .agenda-event-detail,
+  .agenda-event-description, .detail-media-copy, .detail-media-title, .detail-idle-card,
+  .device-member-title, .device-light-status, .device-light-changed, .device-light-value,
+  .device-detail-button, .device-climate-dial, .device-climate-controls, .device-climate-device-name,
+  .device-generic-card, .device-printer-card, .device-printer-actions button, .device-printer-name,
+  .device-vacuum-status, .device-fan-percent
+) {
+  font-family: var(--theme-text-font);
+}
+.detail-screen[data-preview-theme] :where(
+  .detail-weather, .detail-history-card, .detail-media-card, .detail-setting-card,
+  .detail-idle-step, .detail-idle-unit, .device-printer-actions button, .device-vacuum-actions button
+) { border-color: var(--detail-edge); }
+.detail-screen[data-preview-theme] :is(.detail-device:not(.is-active), .detail-history-periods button:not([aria-pressed="true"])) {
+  background: var(--detail-inactive);
+}
+.detail-screen[data-preview-theme] :is(.detail-history-periods button[aria-pressed="true"], .device-control-card) {
+  background: var(--habbit-surface);
+}
+.detail-screen[data-preview-theme] :where(
+  .device-control-card, .detail-history-periods button, .device-light-status, .device-detail-button,
+  .device-climate-steps button, .device-climate-modes button, .device-printer-name, .device-printer-status,
+  .device-printer-temperatures ha-icon, .device-printer-temperatures span, .device-printer-actions button,
+  .device-vacuum-status, .device-vacuum-room, .device-vacuum-actions button, .device-fan-percent,
+  .device-light-modes button:not([aria-pressed="true"]), .device-switch-icon, .device-fan-power
+) { color: var(--detail-ink); }
+.detail-screen[data-preview-theme] :is(
+  .device-light-changed, .device-climate-readings span, .device-climate-device-name, .detail-media-album,
+  .device-printer-connection, .device-printer-remaining span, .device-printer-file, .device-vacuum-time span
+) { color: var(--detail-muted); }
+.detail-screen[data-preview-theme] .detail-history-card text { fill: var(--detail-ink); }
+.detail-screen[data-preview-theme] .history-grid { stroke: var(--detail-ink); }
+.detail-screen[data-preview-theme] .history-curve { stroke: var(--detail-progress); }
+.detail-screen[data-preview-theme] :is(.detail-media-status, .detail-weather-icon) { color: var(--detail-progress); }
+.detail-screen[data-preview-theme] :is(
+  .detail-low, .detail-media-art, .detail-media-progress, .detail-media-controls > span:nth-child(2),
+  .detail-setting-track, .detail-idle-toggle, .device-detail-button, .device-light-modes,
+  .device-light-dimmer, .device-climate-modes button:not([aria-pressed="true"]),
+  .device-printer-progress, .device-vacuum-progress
+) { background: var(--detail-control-muted); }
+.detail-screen[data-preview-theme] .detail-setting-track span::after,
+.detail-screen[data-preview-theme] :is(
+  .detail-media-progress span, .detail-setting-track span,
+  .detail-idle-toggle.is-enabled
+) { background: var(--detail-progress); }
+.detail-screen[data-preview-theme] :is(.device-printer-progress-fill, .device-vacuum-progress-fill) {
+  background: color-mix(in srgb, var(--detail-progress) 55%, transparent);
+}
+.detail-screen[data-preview-theme] :is(.detail-media-volume input, .device-detail-range) { accent-color: var(--detail-progress); }
+.detail-screen[data-preview-theme] .device-fan-controls > .device-fan-speed {
+  background: linear-gradient(to right, color-mix(in srgb, var(--detail-progress) 48%, transparent) var(--fan-fill, 0%),
+    var(--detail-control-muted) var(--fan-fill, 0%));
+}

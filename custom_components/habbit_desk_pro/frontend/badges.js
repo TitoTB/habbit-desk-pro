@@ -1,5 +1,5 @@
-import {badgeView, previewIcon} from "./preview.js?v=0.1.31";
-import {entityField} from "./entity-picker.js?v=0.1.31";
+import {badgeView, previewIcon} from "./preview.js?v=1.1.1";
+import {entityField} from "./entity-picker.js?v=1.1.1";
 
 const OPERATORS = {gt: "Por encima de (>)", lt: "Por debajo de (<)",
   gte: "Igual o superior a (≥)", lte: "Igual o inferior a (≤)", eq: "Igual a (=)", ne: "Distinto de (≠)"};

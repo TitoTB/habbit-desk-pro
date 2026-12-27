@@ -90,6 +90,7 @@ void HabbitRuntime::setup() {
     local_idle_loaded_ = local_idle_loaded_ && local_idle_settings_.baseline[i] <= 86400 &&
         local_idle_settings_.seconds[i] <= 86400 && local_idle_settings_.delay[i] >= 1 && local_idle_settings_.delay[i] <= 86400;
   if (!local_idle_loaded_) local_idle_settings_ = LocalIdleSettings{};
+  restore_theme_();
   PersistedLayout compact;
   if (load_layout_record(compact)) {
     std::string payload(compact.data(), compact.size());
@@ -111,7 +112,7 @@ void HabbitRuntime::setup() {
     std::string payload(legacy->json.data(), legacy->length);
     if (checksum_(payload) == legacy->checksum && install_(payload, false)) { persisted_ = true; return; }
   }
-  install_(R"({"version":1,"clock_area":{"enabled":true,"time_format":"24h","image_interval_seconds":10,"badge":[{"entity":"sensor.habbit_test_temperature","icon":"mdi:thermometer"},{"entity":"sensor.habbit_test_humidity","icon":"mdi:water-percent"}]},"blocks":[]})", false);
+  install_(R"({"version":1,"clock_area":{"enabled":true,"time_format":"24h","badge":[{"entity":"sensor.habbit_test_temperature","icon":"mdi:thermometer"},{"entity":"sensor.habbit_test_humidity","icon":"mdi:water-percent"}]},"blocks":[]})", false);
 }
 
 bool HabbitRuntime::parse_(const std::string &payload, std::vector<Block> &blocks, HeaderConfig &header,
@@ -170,20 +171,17 @@ bool HabbitRuntime::parse_(const std::string &payload, std::vector<Block> &block
       if (!doc["clock_area"].is<JsonObject>()) { error = "clock_area debe ser un objeto"; return true; }
       JsonObject c = doc["clock_area"].as<JsonObject>();
       if (!c["floating"].isNull() && !c["floating"].is<bool>()) { error = "floating debe ser booleano"; return true; }
-      clock_area.floating = c["floating"] | true;
       if (!c["animation_effect"].isNull()) {
         if (!c["animation_effect"].is<const char *>()) { error = "animation_effect debe ser texto"; return true; }
         std::string effect = c["animation_effect"].as<std::string>();
         if (effect != "floating" && effect != "static") { error = "Efecto no soportado (floating/static)"; return true; }
-        bool floating = effect == "floating";
-        if (!c["floating"].isNull() && floating != clock_area.floating) { error = "Opciones de animacion contradictorias"; return true; }
-        clock_area.floating = floating;
+        if (!c["floating"].isNull() && (effect == "floating") != c["floating"].as<bool>()) { error = "Opciones de animacion contradictorias"; return true; }
       }
       if (!c["mascot"].isNull()) {
         if (!c["mascot"].is<const char *>()) { error = "mascot debe ser texto"; return true; }
         clock_area.mascot = c["mascot"].as<std::string>();
         if (clock_area.mascot == "turtle") clock_area.mascot = "habbit_avocado";
-        if (clock_area.mascot != "habbit_avocado" && mascot_images_.find(clock_area.mascot) == mascot_images_.end()) {
+        if (find_mascot_asset(clock_area.mascot) == nullptr) {
           error = "Mascota no disponible";
           return true;
         }
@@ -200,7 +198,6 @@ bool HabbitRuntime::parse_(const std::string &payload, std::vector<Block> &block
       if (!c["image_interval_seconds"].isNull() && !c["image_interval_seconds"].is<int>()) { error = "Intervalo de imagen debe ser entero"; return true; }
       int seconds = c["image_interval_seconds"] | 10;
       if (seconds < 2 || seconds > 3600) { error = "Intervalo de imagen entre 2 y 3600 segundos"; return true; }
-      clock_area.image_interval_seconds = seconds;
       if (!c["badge_interval_seconds"].isNull() && !c["badge_interval_seconds"].is<int>()) { error = "Intervalo de badges debe ser entero"; return true; }
       int badge_seconds = c["badge_interval_seconds"] | 10;
       if (badge_seconds < 2 || badge_seconds > 3600) { error = "Intervalo de badges entre 2 y 3600 segundos"; return true; }
@@ -798,19 +795,8 @@ bool HabbitRuntime::install_(const std::string &payload, bool persist) {
   if (restart_for_widget) {
     App.safe_reboot();
   }
-  // Delete old objects while their event user-data (Block pointers) is still alive.
-  if (root_ != nullptr) {
-    cancel_assistant_options_();
-    settings_assistant_=nullptr;
-    show_weather_page_(false);
-    close_history_page_();
-    set_calendar_page(false);
-    set_media_page(false);
-    set_devices_page(false);
-    set_settings_page(false);
-    reset_media_artwork_();
-    lv_obj_delete(root_); root_ = nullptr;
-  }
+  destroy_ui_();
+  if (clock_config_.mascot != next_clock.mascot) reset_mascot_();
   blocks_ = std::move(next);
   header_ = std::move(next_header);
   clock_config_ = std::move(next_clock);
@@ -917,14 +903,30 @@ const Watch *HabbitRuntime::find_(const std::string &entity, const std::string &
   return nullptr;
 }
 
+void HabbitRuntime::destroy_ui_() {
+  // Delete old objects while their event user-data (Block pointers) is still alive.
+  if (root_ != nullptr) {
+    cancel_assistant_options_();
+    settings_assistant_=nullptr;
+    show_weather_page_(false);
+    close_history_page_();
+    set_calendar_page(false);
+    set_media_page(false);
+    set_devices_page(false);
+    set_settings_page(false);
+    reset_media_artwork_();
+    lv_obj_delete(root_); root_ = nullptr;
+  }
+}
+
 void HabbitRuntime::render_() {
   root_ = lv_obj_create(lv_screen_active());
   lv_obj_remove_style_all(root_);
   lv_obj_set_size(root_, 1280, 720);
   lv_obj_set_style_bg_color(root_, lv_color_hex(0x101418), 0);
   lv_obj_set_style_bg_opa(root_, LV_OPA_COVER, 0);
-  if (main_background_ != nullptr)
-    lv_obj_set_style_bg_image_src(root_, main_background_->get_lv_image_dsc(), 0);
+  auto *wallpaper = preview_theme_ ? preview_theme_->background.get() : main_background_;
+  if (wallpaper) lv_obj_set_style_bg_image_src(root_, wallpaper->get_lv_image_dsc(), 0);
   lv_obj_set_style_text_color(root_, lv_color_hex(0xF1F5F9), 0);
   lv_obj_remove_flag(root_, LV_OBJ_FLAG_SCROLLABLE);
   render_header_();
@@ -1189,9 +1191,10 @@ void HabbitRuntime::update_connection_screen_() {
   if (preview_offline_) next = ConnectionScreen::LOST;
   else if (force_wifi_setup_) next = ConnectionScreen::WIFI_SETUP;
   else if (wifi_connected && connected_) next = ConnectionScreen::ONLINE;
-  else if (ever_linked_) next = ConnectionScreen::LOST;
+  else if (ever_linked_ || (!wifi_connected && wifi->has_sta())) next = ConnectionScreen::LOST;
   else next = wifi_connected ? ConnectionScreen::HA_PAIRING : ConnectionScreen::WIFI_SETUP;
-  if (next != connection_screen_) {
+  const bool connection_changed = next != connection_screen_;
+  if (connection_changed) {
     connection_screen_ = next;
     if (next != ConnectionScreen::ONLINE) {
       show_weather_page_(false);
@@ -1538,6 +1541,7 @@ void HabbitRuntime::refresh_() {
 }
 void HabbitRuntime::loop() {
   performance_tick_();
+  update_preview_theme_();
   prepare_media_artwork_();
   if (!pending_.empty()) {
     std::string payload; payload.swap(pending_);
@@ -1565,6 +1569,7 @@ void HabbitRuntime::loop() {
   }
   update_idle_screen_();
   if(idle_screen_!=IdleScreen::AWAKE)return;
+  update_mascot_();
   const bool home_visible=!detail_page_visible_() && !assist_popup_visible_;
   if(home_visible && !home_was_visible_)dirty_=true;
   home_was_visible_=home_visible;

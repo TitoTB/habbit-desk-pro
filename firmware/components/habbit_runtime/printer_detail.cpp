@@ -37,15 +37,15 @@ void HabbitRuntime::render_printer_detail_(DeviceControl &c,lv_obj_t *card,size_
   const int header_width=right-72,title_y=44;
   lv_obj_set_pos(c.title,48,title_y);lv_obj_set_width(c.title,header_width);
   lv_obj_set_style_text_font(c.title,title_font->get_lv_font(),0);
-  lv_obj_set_style_text_color(c.title,lv_color_hex(WHITE),0);
+  page_ui::set_text_color(c.title,lv_color_hex(WHITE),0);
   lv_obj_set_height(c.title,lv_font_get_line_height(title_font->get_lv_font()));
   lv_label_set_text(c.title,detail_device_.printer_name.empty()?(es?"Impresora 3D":"3D printer"):detail_device_.printer_name.c_str());
   lv_obj_remove_flag(c.title,LV_OBJ_FLAG_HIDDEN);
   lv_obj_set_pos(c.status,48,title_y+lv_font_get_line_height(title_font->get_lv_font())+8);lv_obj_set_width(c.status,header_width);
   lv_obj_set_style_text_align(c.status,LV_TEXT_ALIGN_LEFT,0);
-  lv_obj_set_style_text_font(c.status,state_font->get_lv_font(),0);
+  page_ui::set_text_font(c.status,state_font->get_lv_font(),0);
   lv_obj_set_height(c.status,lv_font_get_line_height(state_font->get_lv_font()));
-  lv_obj_set_style_text_color(c.status,lv_color_hex(WHITE),0);lv_obj_set_style_text_opa(c.status,178,0);
+  page_ui::set_text_color(c.status,lv_color_hex(WHITE),0);lv_obj_set_style_text_opa(c.status,178,0);
   lv_label_set_long_mode(c.status,LV_LABEL_LONG_DOT);lv_obj_add_flag(c.changed,LV_OBJ_FLAG_HIDDEN);
   c.values[110]=label(card,offline_font_,"",MUTED,right,150,compact?294:754,LV_TEXT_ALIGN_RIGHT);
   lv_label_set_long_mode(c.values[110],LV_LABEL_LONG_DOT);
@@ -94,7 +94,7 @@ void HabbitRuntime::render_printer_detail_(DeviceControl &c,lv_obj_t *card,size_
   const int progress_y=compact?516:353;
   c.progress=lv_bar_create(card);lv_obj_remove_style_all(c.progress);lv_obj_set_pos(c.progress,content_x,progress_y);lv_obj_set_size(c.progress,content_width,128);lv_bar_set_range(c.progress,0,100);
   for(auto part:{LV_PART_MAIN,LV_PART_INDICATOR}){lv_obj_set_style_bg_opa(c.progress,part==LV_PART_MAIN?60:105,part);lv_obj_set_style_radius(c.progress,18,part);}
-  lv_obj_set_style_bg_color(c.progress,lv_color_hex(SURFACE_COLOR),LV_PART_MAIN);lv_obj_set_style_bg_color(c.progress,lv_color_hex(0x799F93),LV_PART_INDICATOR);
+  page_ui::set_bg_color(c.progress,lv_color_hex(SURFACE_COLOR),LV_PART_MAIN);page_ui::set_bg_color(c.progress,lv_color_hex(0x799F93),LV_PART_INDICATOR);
   c.value=label(card,assist_answer_font_,"--%",WHITE,content_x+24,progress_y+38,compact?140:176,LV_TEXT_ALIGN_LEFT);
   c.values[117]=label(card,offline_font_,es?"Tiempo restante":"Time remaining",MUTED,content_x+(compact?182:220),progress_y+20,compact?314:510,LV_TEXT_ALIGN_RIGHT);
   const int remaining_width=compact?393:510,remaining_right=content_x+content_width-24;

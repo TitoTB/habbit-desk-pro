@@ -42,15 +42,15 @@ void HabbitRuntime::refresh_device_power_(DeviceControl &c,bool on,bool availabl
   auto *power=c.controls.at(1);lv_obj_set_state(power,LV_STATE_DISABLED,!available);
   if(c.light_icon){
     lv_obj_set_style_opa(c.light_icon,!available?64:on?255:115,0);
-    if(lv_obj_check_type(c.light_icon,&lv_label_class))lv_obj_set_style_text_color(c.light_icon,on?color:lv_color_hex(WHITE),0);
+    if(lv_obj_check_type(c.light_icon,&lv_label_class))page_ui::set_text_color(c.light_icon,on?color:lv_color_hex(WHITE),0);
     else lv_obj_set_style_image_recolor(c.light_icon,on?color:lv_color_hex(WHITE),0);
     return;
   }
   lv_obj_set_style_opa(power,available?255:100,0);
   auto *thumb=c.values.at(1),*mark=c.values.at(2);
   lv_obj_set_y(thumb,on?8:lv_obj_get_style_height(power,LV_PART_MAIN)-lv_obj_get_style_height(thumb,LV_PART_MAIN)-8);
-  lv_obj_set_style_bg_color(thumb,lv_color_hex(on?0xFFD67C:0x9F9F9F),0);
-  lv_obj_set_size(mark,on?3:18,18);lv_obj_set_style_border_width(mark,on?0:2,0);lv_obj_set_style_bg_color(mark,lv_color_hex(WHITE),0);
+  page_ui::set_bg_color(thumb,lv_color_hex(on?0xFFD67C:0x9F9F9F),0);
+  lv_obj_set_size(mark,on?3:18,18);lv_obj_set_style_border_width(mark,on?0:2,0);page_ui::set_bg_color(mark,lv_color_hex(WHITE),0);
   lv_obj_set_style_bg_opa(mark,on?LV_OPA_COVER:LV_OPA_TRANSP,0);lv_obj_set_style_radius(mark,on?1:LV_RADIUS_CIRCLE,0);lv_obj_center(mark);
 }
 } // namespace esphome::habbit_runtime

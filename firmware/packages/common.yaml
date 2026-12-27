@@ -48,6 +48,38 @@ api:
         layout: string
       then:
         - lambda: id(runtime).apply_layout(layout);
+    - action: store_theme_chunk_v4
+      variables:
+        offset: int
+        size: int
+        sha256: string
+        data: string
+      then:
+        - lambda: id(runtime).store_theme_chunk(offset, size, sha256, data);
+    - action: store_theme_chunk_v3
+      variables:
+        offset: int
+        size: int
+        sha256: string
+        data: string
+      then:
+        - lambda: id(runtime).store_theme_chunk(offset, size, sha256, data);
+    - action: store_theme_chunk_v2
+      variables:
+        offset: int
+        size: int
+        sha256: string
+        data: string
+      then:
+        - lambda: id(runtime).store_theme_chunk(offset, size, sha256, data);
+    - action: store_theme_chunk
+      variables:
+        offset: int
+        size: int
+        sha256: string
+        data: string
+      then:
+        - lambda: id(runtime).store_theme_chunk(offset, size, sha256, data);
     - action: preview_assist_popup
       variables:
         state: string
@@ -95,6 +127,8 @@ habbit_runtime:
   forecast_temperature_font: forecast_temperature_font
   header_clock: ha_clock
   battery_level: tab5_battery_level
+  jarvis_clock_font: desk_clock_jarvis
+  star_wars_clock_font: desk_clock_star_wars
   clock_fonts:
     outfit: desk_clock_outfit
     figtree: desk_clock_figtree
@@ -106,9 +140,6 @@ habbit_runtime:
     figtree: badge_figtree
     space_grotesk: badge_space_grotesk
     rajdhani: badge_rajdhani
-  clock_images: [desk_active, desk_idle]
-  mascot_images:
-    homie: [homie_active, homie_idle]
   assist_player: tab5_player
   backlight: backlight
   demo_mode: false
@@ -194,32 +225,6 @@ image:
     id: main_background
     type: RGB565
     size: 1280x720
-  - platform: file
-    file: assets/desk-active.png
-    id: desk_active
-    resize: 420x420
-    type: RGB565
-    transparency: alpha_channel
-  - platform: file
-    file: assets/desk-idle.png
-    id: desk_idle
-    resize: 420x420
-    type: RGB565
-    transparency: alpha_channel
-  - platform: habbit_rgb565
-    file: ../custom_components/habbit_desk_pro/frontend/preview/homie-active.png
-    id: homie_active
-    size: 296x296
-    type: RGB
-    compressed: true
-    transparency: alpha_channel
-  - platform: habbit_rgb565
-    file: ../custom_components/habbit_desk_pro/frontend/preview/homie-idle.png
-    id: homie_idle
-    size: 296x296
-    type: RGB
-    compressed: true
-    transparency: alpha_channel
   - platform: file
     file: assets/background-tile.svg
     id: background_tile
@@ -324,6 +329,16 @@ font:
   - file: assets/Clock-Rajdhani-Medium.ttf
     id: desk_clock_rajdhani
     size: 144
+    bpp: 4
+    glyphs: "0123456789:-"
+  - file: assets/Clock-Rajdhani-Medium.ttf
+    id: desk_clock_jarvis
+    size: 174
+    bpp: 4
+    glyphs: "0123456789:-"
+  - file: assets/Clock-SpaceGrotesk-Medium.ttf
+    id: desk_clock_star_wars
+    size: 134
     bpp: 4
     glyphs: "0123456789:-"
   - file: assets/Weather-Symbols-Rounded.ttf
@@ -524,6 +539,11 @@ habbit_voice:
   player: tab5_player
 
 text_sensor:
+  - platform: template
+    name: Estado del tema local
+    entity_category: diagnostic
+    update_interval: 1s
+    lambda: return id(runtime).preview_theme_status();
   - platform: template
     name: Estado de voz
     entity_category: diagnostic

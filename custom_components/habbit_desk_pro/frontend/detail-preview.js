@@ -1,11 +1,11 @@
-import {menuDevices, menuDeviceState} from "./favorites.js?v=0.1.31";
-import {previewIcon, weatherGlyph, widgetViews} from "./preview.js?v=0.1.31";
+import {menuDevices, menuDeviceState} from "./favorites.js?v=1.1.1";
+import {previewIcon, weatherGlyph, widgetViews} from "./preview.js?v=1.1.1";
 
-import {HISTORY_PERIODS, historyGeometry} from "./history-preview.js?v=0.1.31";
-import {forecastDays, forecastTemperature} from "./weather-preview.js?v=0.1.31";
-import {renderDeviceDetail} from "./device-detail-preview.js?v=0.1.31";
-import {humidifierTankBinding} from "./humidifier-tank.js?v=0.1.31";
-import {screensaverContent} from "./screensaver.js?v=0.1.31";
+import {HISTORY_PERIODS, historyGeometry} from "./history-preview.js?v=1.1.1";
+import {forecastDays, forecastTemperature} from "./weather-preview.js?v=1.1.1";
+import {renderDeviceDetail} from "./device-detail-preview.js?v=1.1.1";
+import {humidifierTankBinding} from "./humidifier-tank.js?v=1.1.1";
+import {screensaverContent} from "./screensaver.js?v=1.1.1";
 
 const ASSETS = new URL("./", import.meta.url);
 const names = {settings: "Configuración", screensaver: "Salvapantallas", history: "Histórico", devices: "Dispositivos", weather: "Clima", calendar: "Calendario", multimedia: "Multimedia", goal: "Objetivo", vacuum: "Robot aspirador", printer: "Impresora 3D"};
@@ -48,8 +48,15 @@ export function renderDetailPreview(container, page, layout, states, zone, forec
     body.classList.add('detail-screensaver');
     const content=screensaverContent(layout,states,Date.now(),zone,location.origin);
     if(content.artwork){
-      const picture=element('img','screensaver-artwork');picture.alt='';picture.src=content.artwork;picture.onerror=()=>{picture.hidden=true;};
-      body.append(picture,element('div','screensaver-shade'));
+      const picture = element('img', 'screensaver-artwork');
+      const shade = element('div', 'screensaver-shade');
+      picture.alt = '';
+      picture.hidden = shade.hidden = true;
+      picture.onload = () => { picture.hidden = shade.hidden = false; };
+      picture.onerror = () => { picture.hidden = shade.hidden = true; };
+      body.append(picture, shade);
+      picture.src = content.artwork;
+      if (picture.complete && picture.naturalWidth) picture.hidden = shade.hidden = false;
     }
     const line=(text,icon,cls)=>{const row=element('div',cls);row.append(previewIcon(icon),element('span','',text));body.append(row);};
     if(content.media)line(content.media,'mdi:music','screensaver-media');

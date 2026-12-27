@@ -16,6 +16,12 @@ metadata_spec.loader.exec_module(metadata)
 bindings_spec = importlib.util.spec_from_file_location('settings_vacuum_bindings',ROOT/'custom_components/habbit_desk_pro/vacuum_bindings.py')
 bindings = importlib.util.module_from_spec(bindings_spec)
 bindings_spec.loader.exec_module(bindings)
+firmware_source = ROOT / 'custom_components/habbit_desk_pro/firmware_update.py'
+firmware_tree = ast.parse(firmware_source.read_text(encoding='utf-8'))
+firmware_helpers = [
+    node for node in firmware_tree.body
+    if getattr(node, 'name', None) in {'FirmwareRequired', 'send_required'}
+]
 
 
 class ScreenSettingsSaveTests(unittest.TestCase):
@@ -36,12 +42,13 @@ class ScreenSettingsSaveTests(unittest.TestCase):
                      'validate_assistant_option':metadata.validate_assistant_option,'validate_speech_end_option':metadata.validate_speech_end_option,
                      'entity_registry':SimpleNamespace(async_get=lambda _:SimpleNamespace(entities={})),
                      'vacuum_bindings_for_registry':bindings.vacuum_bindings_for_registry,'bind_vacuum_layout':bindings.bind_vacuum_layout}
-        exec(compile(ast.Module(body=[handler], type_ignores=[]), '<settings save>', 'exec'), namespace)
+        exec(compile(ast.Module(body=[*firmware_helpers, handler], type_ignores=[]), '<settings save>', 'exec'), namespace)
         hass = SimpleNamespace(data={'habbit_desk_pro': (SimpleNamespace(async_load=load), asyncio.Lock())},
                                services=SimpleNamespace(async_call=service),
                                states={'select.tab5_assistant':SimpleNamespace(state='preferred',attributes={'options':['preferred','Local','OpenAI']}),'select.tab5_speech_end':SimpleNamespace(state='default',attributes={'options':['default','relaxed','aggressive']})})
         connection = SimpleNamespace(user=SimpleNamespace(id='admin'),
-                                     send_result=lambda *args: replies.append(args), send_error=lambda *args: errors.append(args))
+                                     send_result=lambda *args: replies.append(args), send_error=lambda *args: errors.append(args),
+                                     send_message=lambda msg: errors.append(msg['error']))
         asyncio.run(namespace['save'](hass, connection, {'id': 1, 'node': screen.action, 'revision': revision,
                                                      'replace': False, 'changes': changes}))
         return calls, errors, replies
@@ -87,7 +94,8 @@ class ScreenSettingsSaveTests(unittest.TestCase):
         calls, errors, replies = self.run_save({'settings':{'voice':{'wake_enabled':True,'wake_models':['okay_nabu']}}})
         self.assertEqual(calls,[])
         self.assertFalse(replies)
-        self.assertIn('Actualiza el firmware',errors[0][-1])
+        self.assertEqual(errors[0]['code'], 'firmware_required')
+        self.assertIn('última versión compatible', errors[0]['message'])
 
     def test_invalid_settings_envelope_never_reaches_service_bus(self):
         for value in (None, 'voice', []):

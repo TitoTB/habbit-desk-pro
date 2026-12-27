@@ -67,6 +67,13 @@ void HabbitRuntime::idle_wake_event_(lv_event_t *event) {
 
 void HabbitRuntime::refresh_idle_clock_() {
   if(!idle_clock_)return;
+  const bool jarvis = preview_theme_ && (preview_theme_->rings || preview_theme_->fade);
+  const bool custom_foreground = preview_theme_ && preview_theme_->screensaver_foreground != UINT32_MAX;
+  const uint32_t color = custom_foreground ? preview_theme_->screensaver_foreground :
+      jarvis ? preview_theme_->style.favorite_foreground : WHITE;
+  for (auto *caption : {idle_clock_, idle_media_, idle_event_, idle_media_icon_, idle_event_icon_})
+    text_color_if_changed(caption, color);
+  text_color_if_changed(idle_period_, (jarvis || custom_foreground) ? color : MUTED);
   auto selected=std::find_if(clock_fonts_.begin(),clock_fonts_.end(),[this](const auto &font){return font.first==clock_config_.font;});
   auto *font=selected!=clock_fonts_.end()?selected->second:clock_fonts_.empty()?assist_answer_font_:clock_fonts_.front().second;
   const bool font_changed=lv_obj_get_style_text_font(idle_clock_,LV_PART_MAIN)!=font->get_lv_font();
@@ -95,6 +102,11 @@ void HabbitRuntime::refresh_idle_clock_() {
   }
   const auto &cached=artwork_cache_[4];
   const bool artwork=playing && cached.pixels && cached.written==1280U*720U;
+  auto *wallpaper = preview_theme_ ? preview_theme_->background.get() : main_background_;
+  const auto *wallpaper_source = wallpaper ? wallpaper->get_lv_image_dsc() : nullptr;
+  if (lv_image_get_src(idle_wallpaper_) != wallpaper_source)
+    lv_image_set_src(idle_wallpaper_, wallpaper_source);
+  lv_obj_update_flag(idle_wallpaper_, LV_OBJ_FLAG_HIDDEN, artwork || !wallpaper_source);
   if(artwork){
     const auto *source=&cached.descriptor;
     if(lv_image_get_src(idle_artwork_)!=source)lv_image_set_src(idle_artwork_,source);
@@ -105,8 +117,10 @@ void HabbitRuntime::refresh_idle_clock_() {
     auto events=calendar_snapshot_();
     if(!events.empty()){
       const auto next=std::min_element(events.begin(),events.end(),[](const auto &a,const auto &b){return a.start<b.start;});
-      event=next->title.empty()?(header_.language=="es"?"Sin título":"Untitled event"):next->title;
-      const auto start=ESPTime::from_epoch_local(next->start);const bool es=header_.language=="es";
+      const bool es = header_.language == "es";
+      event = readable_calendar_text_(assist_question_font_, next->title);
+      if (event.empty()) event = es ? "Sin título" : "Untitled event";
+      const auto start=ESPTime::from_epoch_local(next->start);
       static const char *const days_es[]={"Dom","Lun","Mar","Mié","Jue","Vie","Sáb"};
       static const char *const days_en[]={"Sun","Mon","Tue","Wed","Thu","Fri","Sat"};
       static const char *const months_es[]={"Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"};
@@ -129,6 +143,9 @@ void HabbitRuntime::refresh_idle_clock_() {
 
 void HabbitRuntime::update_idle_screen_() {
   auto *display=lv_display_get_default();if(!root_ || !display)return;
+  const bool connection_lost = connection_screen_ == ConnectionScreen::LOST;
+  // Reveal the connection warning if a screensaver is currently covering it.
+  if (connection_lost && idle_screen_ == IdleScreen::SCREENSAVER) wake_idle_screen_();
   // Voice interactions are activity, including speech playback and its popup.
   if(assist_popup_visible_ || real_assist_state_!=0 || assist_announcing_){
     if(idle_screen_!=IdleScreen::AWAKE)wake_idle_screen_();
@@ -146,7 +163,7 @@ void HabbitRuntime::update_idle_screen_() {
   // no wake surface and the first touch can hit an invisible device control.
   if(backlight_ && !backlight_->remote_values.is_on())next=IdleScreen::OFF;
   else if(screen_settings_.screen_off_seconds && inactive>=screen_settings_.screen_off_seconds*1000U)next=IdleScreen::OFF;
-  else if(screen_settings_.screensaver_seconds && inactive>=screen_settings_.screensaver_seconds*1000U)next=IdleScreen::SCREENSAVER;
+  else if(!connection_lost && screen_settings_.screensaver_seconds && inactive>=screen_settings_.screensaver_seconds*1000U)next=IdleScreen::SCREENSAVER;
   // Input activity starts on press; wait for the blocker's release callback
   // to wake so releasing a waking touch cannot toggle a light or a switch.
   if(next==IdleScreen::AWAKE && idle_screen_!=IdleScreen::AWAKE)return;
@@ -157,6 +174,12 @@ void HabbitRuntime::update_idle_screen_() {
       lv_obj_add_flag(idle_overlay_,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(idle_overlay_,LV_OBJ_FLAG_PRESS_LOCK);
       lv_obj_remove_flag(idle_overlay_,LV_OBJ_FLAG_GESTURE_BUBBLE);lv_obj_remove_flag(idle_overlay_,LV_OBJ_FLAG_EVENT_BUBBLE);
       lv_obj_add_event_cb(idle_overlay_,idle_wake_event_,LV_EVENT_RELEASED,this);
+      idle_wallpaper_ = lv_image_create(idle_overlay_);
+      lv_obj_set_size(idle_wallpaper_, 1280, 720);
+      lv_image_set_inner_align(idle_wallpaper_, LV_IMAGE_ALIGN_CENTER);
+      lv_obj_set_style_image_opa(idle_wallpaper_, LV_OPA_50, 0);
+      lv_obj_remove_flag(idle_wallpaper_, LV_OBJ_FLAG_CLICKABLE);
+      lv_obj_add_flag(idle_wallpaper_, LV_OBJ_FLAG_HIDDEN);
       idle_artwork_=lv_image_create(idle_overlay_);lv_obj_set_size(idle_artwork_,1280,720);lv_obj_set_pos(idle_artwork_,0,0);
       lv_image_set_inner_align(idle_artwork_,LV_IMAGE_ALIGN_CENTER);lv_image_set_antialias(idle_artwork_,true);
       lv_obj_remove_flag(idle_artwork_,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(idle_artwork_,LV_OBJ_FLAG_HIDDEN);
@@ -174,7 +197,7 @@ void HabbitRuntime::update_idle_screen_() {
     }
     idle_screen_=next;lv_obj_remove_flag(idle_overlay_,LV_OBJ_FLAG_HIDDEN);lv_obj_move_foreground(idle_overlay_);
     lv_obj_update_flag(idle_clock_,LV_OBJ_FLAG_HIDDEN,next==IdleScreen::OFF);lv_obj_update_flag(idle_period_,LV_OBJ_FLAG_HIDDEN,next==IdleScreen::OFF);
-    if(next==IdleScreen::OFF)for(auto *object:{idle_artwork_,idle_shade_,idle_media_,idle_event_,idle_media_icon_,idle_event_icon_})lv_obj_add_flag(object,LV_OBJ_FLAG_HIDDEN);
+    if(next==IdleScreen::OFF)for(auto *object:{idle_wallpaper_,idle_artwork_,idle_shade_,idle_media_,idle_event_,idle_media_icon_,idle_event_icon_})lv_obj_add_flag(object,LV_OBJ_FLAG_HIDDEN);
     if(next==IdleScreen::OFF && backlight_){
       const float level=backlight_->remote_values.get_brightness();if(std::isfinite(level) && level>0)idle_restore_brightness_=level;
       auto call=backlight_->turn_off();call.set_transition_length(0);call.set_save(false);call.perform();

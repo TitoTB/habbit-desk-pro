@@ -12,7 +12,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry
 import probatio
 
-from . import editor
+from . import editor, firmware_update, theme_store
 from .device_metadata import device_metadata, screen_assistant_state
 from .esphome_recovery import ESPHomeRecovery, RECOVERY_KEY
 
@@ -33,6 +33,8 @@ async def async_setup(hass, config):
     )
     hass.data[DOMAIN] = (Store(hass, 1, DOMAIN), asyncio.Lock())
     hass.data[RECOVERY_KEY] = ESPHomeRecovery(hass)
+    theme_store.register(hass)
+    firmware_update.register(hass)
     async def device_details(call):
         entity_id = call.data["entity_id"]
         entries = entity_registry.async_get(hass).entities.values() if entity_id.startswith('humidifier.') else ()
@@ -51,6 +53,14 @@ async def async_setup(hass, config):
         schema=probatio.Schema({probatio.Required('node'): editor.NODE, probatio.Required('model_id'):str,
                                probatio.Required('offset'):probatio.All(probatio.Coerce(int),probatio.Range(min=0,max=1048575)),
                                probatio.Optional('sha256',default=''):str}), supports_response=SupportsResponse.ONLY)
+    async def mascot_chunk(call):
+        from .mascot_assets import async_mascot_chunk
+        data = call.data
+        return await async_mascot_chunk(hass, data["node"], data["mascot"], data["offset"], data["sha256"])
+    hass.services.async_register(DOMAIN, "mascot_chunk", mascot_chunk,
+        schema=probatio.Schema({probatio.Required("node"): editor.NODE, probatio.Required("mascot"): str,
+                               probatio.Required("offset"): probatio.All(probatio.Coerce(int), probatio.Range(min=0, max=524287)),
+                               probatio.Optional("sha256", default=""): str}), supports_response=SupportsResponse.ONLY)
     for command in (editor.starter, editor.devices, editor.load, editor.voice_model_info, editor.forecast, editor.history, editor.agenda, editor.import_backup, editor.save):
         websocket_api.async_register_command(hass, command)
     return True
@@ -64,7 +74,7 @@ async def async_setup_entry(hass, entry):
         webcomponent_name="habbit-desk-pro-editor",
         sidebar_title="Habbit Desk PRO",
         sidebar_icon="mdi:tablet-dashboard",
-        module_url=f"{ASSETS}/editor.js?v=1.0.2",
+        module_url=f"{ASSETS}/editor.js?v=1.1.1",
         require_admin=True,
     )
     return True

@@ -20,21 +20,21 @@ void hs_action(const std::string &entity,float hue,float saturation){
 void marker(lv_obj_t *dot,float hue,float saturation){
   const float angle=(hue-90)*3.14159265f/180, radius=(WHEEL_SIZE/2.0f-1)*saturation/100;
   lv_obj_set_pos(dot,WHEEL_SIZE/2+std::lround(std::cos(angle)*radius)-12,WHEEL_SIZE/2+std::lround(std::sin(angle)*radius)-12);
-  lv_obj_set_style_bg_color(dot,lv_color_hsv_to_rgb(std::lround(hue)%360,std::lround(saturation),100),0);
+  page_ui::set_bg_color(dot,lv_color_hsv_to_rgb(std::lround(hue)%360,std::lround(saturation),100),0);
 }
 }
 bool HabbitRuntime::render_light_detail_(DeviceControl &c,lv_obj_t *card,size_t index){
   const int width=lv_obj_get_style_width(card,LV_PART_MAIN);
   if(c.title)lv_obj_add_flag(c.title,LV_OBJ_FLAG_HIDDEN);
   lv_obj_set_pos(c.status,0,20);lv_obj_set_width(c.status,width);
-  lv_obj_set_style_text_font(c.status,assist_answer_font_->get_lv_font(),0);lv_obj_set_style_text_color(c.status,lv_color_hex(WHITE),0);lv_obj_set_style_text_align(c.status,LV_TEXT_ALIGN_CENTER,0);
+  page_ui::set_text_font(c.status,assist_answer_font_->get_lv_font(),0);page_ui::set_text_color(c.status,lv_color_hex(WHITE),0);lv_obj_set_style_text_align(c.status,LV_TEXT_ALIGN_CENTER,0);
   lv_obj_set_height(c.status,lv_font_get_line_height(assist_answer_font_->get_lv_font()));
   c.changed=label(card,offline_font_,"",WHITE,0,72,width);lv_obj_set_style_text_opa(c.changed,170,0);
   auto bind=[&](lv_obj_t *obj,int code,lv_event_code_t event=LV_EVENT_CLICKED){c.controls[code]=obj;lv_obj_set_user_data(obj,reinterpret_cast<void *>(index*256+code));lv_obj_add_event_cb(obj,device_control_event_,event,this);};
   render_device_power_(c,card,index,132,282);
   auto *dimmer=lv_slider_create(card);lv_obj_remove_style_all(dimmer);lv_obj_set_pos(dimmer,(width-152)/2,132);lv_obj_set_size(dimmer,152,282);lv_slider_set_range(dimmer,0,100);
   for(auto part:{LV_PART_MAIN,LV_PART_INDICATOR}){lv_obj_set_style_radius(dimmer,42,part);lv_obj_set_style_bg_opa(dimmer,part==LV_PART_MAIN?44:255,part);}
-  lv_obj_set_style_bg_color(dimmer,lv_color_hex(WHITE),LV_PART_MAIN);lv_obj_set_style_bg_opa(dimmer,0,LV_PART_KNOB);lv_obj_set_style_clip_corner(dimmer,true,0);bind(dimmer,40,LV_EVENT_RELEASED);
+  page_ui::set_bg_color(dimmer,lv_color_hex(WHITE),LV_PART_MAIN);lv_obj_set_style_bg_opa(dimmer,0,LV_PART_KNOB);lv_obj_set_style_clip_corner(dimmer,true,0);bind(dimmer,40,LV_EVENT_RELEASED);
   c.value=label(card,assist_answer_font_,"",0x263D43,(width-152)/2,247,152);
   auto *wheel=panel(card,0,LV_OPA_TRANSP,0);lv_obj_set_pos(wheel,(width-WHEEL_SIZE)/2,128);lv_obj_set_size(wheel,WHEEL_SIZE,WHEEL_SIZE);lv_obj_add_flag(wheel,LV_OBJ_FLAG_CLICKABLE);c.controls[41]=wheel;
   lv_obj_add_flag(wheel,LV_OBJ_FLAG_OVERFLOW_VISIBLE);
@@ -45,9 +45,9 @@ bool HabbitRuntime::render_light_detail_(DeviceControl &c,lv_obj_t *card,size_t 
   auto *white=lv_slider_create(card);lv_obj_remove_style_all(white);lv_obj_set_pos(white,(width-152)/2,132);lv_obj_set_size(white,152,282);
   // Slider values run upward; Kelvin runs downward, from warm at the top to white below.
   lv_slider_set_range(white,0,1000);lv_obj_set_style_radius(white,42,LV_PART_MAIN);lv_obj_set_style_clip_corner(white,true,0);
-  lv_obj_set_style_bg_color(white,lv_color_hex(0xFFA85F),LV_PART_MAIN);lv_obj_set_style_bg_grad_color(white,lv_color_hex(0xFFF9F2),LV_PART_MAIN);lv_obj_set_style_bg_grad_dir(white,LV_GRAD_DIR_VER,LV_PART_MAIN);lv_obj_set_style_bg_opa(white,255,LV_PART_MAIN);
+  page_ui::set_bg_color(white,lv_color_hex(0xFFA85F),LV_PART_MAIN);lv_obj_set_style_bg_grad_color(white,lv_color_hex(0xFFF9F2),LV_PART_MAIN);lv_obj_set_style_bg_grad_dir(white,LV_GRAD_DIR_VER,LV_PART_MAIN);lv_obj_set_style_bg_opa(white,255,LV_PART_MAIN);
   lv_obj_set_style_pad_top(white,22,LV_PART_MAIN);lv_obj_set_style_pad_bottom(white,22,LV_PART_MAIN);lv_obj_set_style_bg_opa(white,0,LV_PART_INDICATOR);
-  lv_obj_set_style_bg_opa(white,255,LV_PART_KNOB);lv_obj_set_style_bg_color(white,lv_color_hex(0xFFFFFF),LV_PART_KNOB);lv_obj_set_style_radius(white,6,LV_PART_KNOB);
+  lv_obj_set_style_bg_opa(white,255,LV_PART_KNOB);page_ui::set_bg_color(white,lv_color_hex(0xFFFFFF),LV_PART_KNOB);lv_obj_set_style_radius(white,6,LV_PART_KNOB);
   lv_obj_set_style_pad_left(white,0,LV_PART_KNOB);lv_obj_set_style_pad_right(white,0,LV_PART_KNOB);lv_obj_set_style_pad_top(white,-54,LV_PART_KNOB);lv_obj_set_style_pad_bottom(white,-54,LV_PART_KNOB);
   c.values[44]=panel(white,0xADB5BB,255,2);lv_obj_set_size(c.values[44],76,4);lv_obj_set_pos(c.values[44],38,139);
   lv_obj_set_style_translate_y(c.values[44],-22,0);
@@ -83,7 +83,7 @@ bool HabbitRuntime::refresh_light_detail_(DeviceControl &c){
   show(c.controls[1],c.light_mode==0);show(c.controls[40],c.light_mode==1);show(c.value,c.light_mode==1 && on);
   show(c.controls[41],c.light_mode==2 && colored);show(c.controls[43],c.light_mode==3 && white);
   if(!lv_obj_has_state(c.controls[40],LV_STATE_PRESSED))lv_slider_set_value(c.controls[40],on?brightness:0,LV_ANIM_OFF);
-  lv_obj_set_style_bg_color(c.controls[40],color,LV_PART_INDICATOR);page_ui::text_if_changed(c.value,(std::to_string(brightness)+"%").c_str());
+  page_ui::set_bg_color(c.controls[40],color,LV_PART_INDICATOR);page_ui::text_if_changed(c.value,(std::to_string(brightness)+"%").c_str());
   if(c.light_mode==2 && colored && !c.wheel){
     c.wheel=std::make_unique<DeviceControl::Wheel>();const int count=WHEEL_SIZE*WHEEL_SIZE;c.wheel->pixels.resize(count*3);
     for(int y=0;y<WHEEL_SIZE;++y)for(int x=0;x<WHEEL_SIZE;++x){const float dx=x-(WHEEL_SIZE-1)/2.0f,dy=y-(WHEEL_SIZE-1)/2.0f,r=std::sqrt(dx*dx+dy*dy),radius=(WHEEL_SIZE-1)/2.0f;
@@ -99,7 +99,7 @@ bool HabbitRuntime::refresh_light_detail_(DeviceControl &c){
   if(!lv_obj_has_state(c.controls[43],LV_STATE_PRESSED)){const float position=std::clamp((c.white_max-(kelvin>0?kelvin:c.white_min))/(c.white_max-c.white_min),0.0f,1.0f);lv_slider_set_value(c.controls[43],std::lround(position*1000),LV_ANIM_OFF);}
   lv_obj_set_y(c.values[44],20+std::lround(238*(1-lv_slider_get_value(c.controls[43])/1000.0f)));
   const int count=1+(dimmer?1:0)+(colored?1:0)+(white?1:0);lv_obj_set_width(c.secondary,count*63+3);lv_obj_set_x(c.secondary,(lv_obj_get_style_width(c.card,LV_PART_MAIN)-count*63-3)/2);int slot=0;
-  for(int m=0;m<4;++m){const bool visible=m==0 || (m==1?dimmer:m==2?colored:white);show(c.controls[20+m],visible);if(visible)lv_obj_set_x(c.controls[20+m],5+slot++*63);lv_obj_set_style_bg_opa(c.controls[20+m],c.light_mode==m && m!=3?255:0,0);lv_obj_set_style_border_width(c.controls[20+m],m==3 && c.light_mode==3?2:0,0);lv_obj_set_style_border_color(c.controls[20+m],lv_color_hex(WHITE),0);lv_obj_set_style_text_color(c.values[20+m],lv_color_hex(c.light_mode==m?0x263D43:WHITE),0);}
+  for(int m=0;m<4;++m){const bool visible=m==0 || (m==1?dimmer:m==2?colored:white);show(c.controls[20+m],visible);if(visible)lv_obj_set_x(c.controls[20+m],5+slot++*63);lv_obj_set_style_bg_opa(c.controls[20+m],c.light_mode==m && m!=3?255:0,0);lv_obj_set_style_border_width(c.controls[20+m],m==3 && c.light_mode==3?2:0,0);lv_obj_set_style_border_color(c.controls[20+m],lv_color_hex(WHITE),0);page_ui::set_text_color(c.values[20+m],lv_color_hex(c.light_mode==m?0x263D43:WHITE),0);}
   for(const auto &[code,obj]:c.controls)lv_obj_set_state(obj,LV_STATE_DISABLED,!available);
   return true;
 }

@@ -1,4 +1,4 @@
-import {favoriteSymbol} from "./favorite-icons.js?v=0.1.31";
+import {favoriteSymbol} from "./favorite-icons.js?v=1.1.1";
 
 const valid=state=>state?.state && !['unknown','unavailable','None','null'].includes(state.state);
 const numeric=value=>value!==undefined && value!==null && String(value).trim()!=='' && Number.isFinite(Number(value))?Number(value):null;

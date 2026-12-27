@@ -1,5 +1,8 @@
 #pragma once
 
+#include "detail_theme.h"
+#include "mascot_assets.h"
+
 #include "esphome/core/component.h"
 #include "esphome/core/automation.h"
 #include "esphome/core/preferences.h"
@@ -84,9 +87,7 @@ struct BadgeItem {
   lv_obj_t *critical_tint{nullptr}, *critical_dot{nullptr};
 };
 struct ClockAreaConfig {
-  bool floating{true};
   std::string time_format{"24h"}, mascot{"habbit_avocado"}, font{"outfit"}, badge_font{"space_grotesk"};
-  uint32_t image_interval_seconds{10};
   uint32_t badge_interval_seconds{10};
   std::vector<BadgeItem> badge;
 };
@@ -183,6 +184,9 @@ class HabbitRuntime : public Component, public api::CustomAPIDevice {
   void setup() override;
   void loop() override;
   void apply_layout(const std::string &payload);
+  void store_theme_chunk(int offset, int size, const std::string &sha256, const std::string &data);
+  const std::string &preview_theme_status() const { return preview_theme_status_; }
+
   Trigger<> *get_assist_trigger() { return &assist_trigger_; }
   Trigger<> *get_assist_stop_trigger() { return &assist_stop_trigger_; }
   void begin_assist_session();
@@ -214,6 +218,8 @@ class HabbitRuntime : public Component, public api::CustomAPIDevice {
   void preview_weather(bool show) { show_weather_page_(show); }
   void set_header_clock(time::RealTimeClock *clock) { header_clock_ = clock; }
   void set_battery_level(sensor::Sensor *battery_level) { battery_level_ = battery_level; }
+  void set_jarvis_clock_font(font::Font *font) { jarvis_clock_font_ = font; }
+  void set_star_wars_clock_font(font::Font *font) { star_wars_clock_font_ = font; }
   void add_clock_font(const std::string &name, font::Font *font) { clock_fonts_.emplace_back(name, font); }
   void add_badge_font(const std::string &name, font::Font *font) { badge_fonts_.emplace_back(name, font); }
   void add_clock_image(image::Image *image) { clock_images_.push_back(image); }
@@ -282,6 +288,7 @@ class HabbitRuntime : public Component, public api::CustomAPIDevice {
   void request_calendar_page_();
   void cancel_calendar_request_();
   void show_calendar_events_(std::vector<CalendarEvent> events, const char *empty_message, bool single_event_sources = false);
+  static std::string readable_calendar_text_(font::Font *font, const std::string &text);
   std::vector<CalendarEvent> calendar_snapshot_(bool sensors_only = false) const;
   optional<CalendarEvent> read_calendar_event_(const std::string &entity, time_t now, bool &available) const;
   std::string calendar_event_details_(ESPTime start, ESPTime end, bool all_day, bool show_date = true) const;
@@ -450,7 +457,7 @@ class HabbitRuntime : public Component, public api::CustomAPIDevice {
   bool screen_settings_initialized_{false};
   IdleScreen idle_screen_{IdleScreen::AWAKE};
   lv_obj_t *idle_overlay_{nullptr}, *idle_clock_{nullptr}, *idle_period_{nullptr};
-  lv_obj_t *idle_artwork_{nullptr}, *idle_shade_{nullptr};
+  lv_obj_t *idle_wallpaper_{nullptr}, *idle_artwork_{nullptr}, *idle_shade_{nullptr};
   lv_obj_t *idle_event_{nullptr}, *idle_event_icon_{nullptr}, *idle_media_{nullptr}, *idle_media_icon_{nullptr};
   float idle_restore_brightness_{1.0f};
   uint32_t idle_clock_updated_{0};
@@ -497,15 +504,40 @@ class HabbitRuntime : public Component, public api::CustomAPIDevice {
   int clock_scene_shift_{0};
   ClockAreaConfig clock_config_;
   std::vector<std::pair<std::string, font::Font *>> clock_fonts_;
+  struct MascotDownload {
+    std::unique_ptr<uint8_t, decltype(&heap_caps_free)> compressed{nullptr, heap_caps_free};
+    std::unique_ptr<uint8_t, decltype(&heap_caps_free)> pixels{nullptr, heap_caps_free};
+    std::array<std::unique_ptr<image::Image>, 2> poses;
+    std::string sha256;
+    size_t size{0}, offset{0};
+    uint32_t call{0}, next_request{0};
+  } mascot_;
+  void update_mascot_();
+  void reset_mascot_();
+  void fail_mascot_download_();
+  bool accept_mascot_chunk_(JsonObjectConst data);
+  bool decode_mascot_();
+  void show_mascot_();
+  std::vector<image::Image *> downloaded_poses_;
   std::vector<image::Image *> clock_images_;
   std::map<std::string, std::vector<image::Image *>> mascot_images_;
-  const std::vector<image::Image *> &clock_poses_() const {
+  font::Font *jarvis_clock_font_{nullptr};
+  font::Font *star_wars_clock_font_{nullptr};
+  const std::vector<image::Image *> &original_clock_poses_() const {
     const auto mascot = mascot_images_.find(clock_config_.mascot);
-    return mascot != mascot_images_.end() && !mascot->second.empty() ? mascot->second : clock_images_;
+    if (mascot != mascot_images_.end() && !mascot->second.empty()) return mascot->second;
+    return clock_images_.empty() ? downloaded_poses_ : clock_images_;
   }
-  int clock_art_top_() const { return clock_config_.mascot == "homie" ? 136 : 64; }
+  const std::vector<image::Image *> &clock_poses_() const {
+    return preview_poses_.empty() ? original_clock_poses_() : preview_poses_;
+  }
+  int clock_art_top_() const { return preview_theme_ ? 112 : clock_config_.mascot == "homie" ? 136 : 64; }
   lv_obj_t *clock_area_{nullptr}, *clock_text_{nullptr}, *clock_period_{nullptr};
-  lv_obj_t *clock_art_{nullptr};
+  lv_obj_t *clock_art_{nullptr}, *clock_art_overlay_{nullptr};
+  std::array<lv_obj_t *, 7> clock_highlights_{};
+  std::array<lv_obj_t *, 3> clock_variants_{};
+  uint32_t star_wars_cycle_{UINT32_MAX};
+  std::array<size_t, 3> star_wars_order_{{0, 1, 2}};
   uint32_t clock_started_{0}, clock_frame_at_{0}, clock_changed_at_{0};
   size_t clock_pose_{0};
   void render_assist_popup_();
@@ -627,6 +659,49 @@ class HabbitRuntime : public Component, public api::CustomAPIDevice {
   image::Image *pairing_logo_{nullptr};
   image::Image *background_tile_{nullptr};
   image::Image *main_background_{nullptr};
+  struct ThemeStyle {
+    uint32_t clock_foreground, header_foreground, header_background, header_opacity;
+    uint32_t badge_foreground, badge_background, badge_opacity;
+    uint32_t widget_foreground, widget_background, widget_opacity, progress;
+    uint32_t favorite_foreground, favorite_opacity, font;
+  };
+  struct PreviewTheme {
+    std::unique_ptr<uint8_t, decltype(&free)> bytes{nullptr, free};
+    std::unique_ptr<image::Image> background;
+    std::array<std::unique_ptr<image::Image>, 2> mascot;
+    ThemeStyle style{};
+    bool rings{false}, fade{false};
+    bool star_wars{false};
+    std::array<std::unique_ptr<image::Image>, 3> variants;
+    uint16_t variant_x{0}, variant_y{0};
+    uint16_t overlay_x{0}, overlay_y{0};
+    int progress_card_background_opacity{-1}, progress_card_fill_opacity{-1};
+    int progress_card_fill_percent{-1};
+    uint32_t active_device_foreground{UINT32_MAX}, screensaver_foreground{UINT32_MAX};
+    std::unique_ptr<page_ui::DetailTheme> detail;
+    std::string hash;
+  };
+  std::unique_ptr<PreviewTheme> preview_theme_;
+  std::unique_ptr<uint8_t, decltype(&free)> theme_record_{nullptr, free};
+  size_t theme_record_bytes_{0};
+  std::unique_ptr<PreviewTheme> decode_theme_(uint8_t *record, size_t size);
+  void restore_theme_();
+  void select_theme_(std::unique_ptr<PreviewTheme> theme);
+  void draw_theme_rings_(uint32_t elapsed);
+  std::vector<image::Image *> preview_poses_;
+  std::string preview_theme_status_{"original"};
+  size_t preview_offset_{0};
+  uint32_t preview_last_chunk_{0};
+  bool preview_clear_{false};
+  void update_preview_theme_();
+  void destroy_ui_();
+  void theme_widget_surface_(lv_obj_t *card, int radius, bool dimmed = false);
+  void theme_progress_card_surface_(lv_obj_t *card);
+  lv_opa_t theme_progress_card_fill_(lv_opa_t fallback) const;
+  uint32_t theme_widget_fg_(uint32_t fallback) const;
+  uint32_t theme_progress_(uint32_t fallback) const;
+  const std::string &theme_font_(const std::string &fallback) const;
+
   font::Font *offline_font_{nullptr};
   font::Font *small_text_font_{nullptr};
   font::Font *assist_question_font_{nullptr}, *assist_answer_font_{nullptr};

@@ -32,7 +32,9 @@ constexpr char AGENDA_TEMPLATE[] = R"(
 {{ (agenda.rows | sort(attribute='start'))[:20] }}
 )";
 
-std::string readable_calendar_text(font::Font *font, const std::string &text) {
+}  // namespace
+
+std::string HabbitRuntime::readable_calendar_text_(font::Font *font, const std::string &text) {
   std::string result;
   uint32_t offset = 0;
   bool space = false;
@@ -65,6 +67,7 @@ std::string readable_calendar_text(font::Font *font, const std::string &text) {
   return result;
 }
 
+namespace {
 lv_obj_t *row_label(lv_obj_t *parent, font::Font *font, const std::string &text, uint32_t color,
                     int x, int y, int width, int lines = 1, lv_text_align_t align = LV_TEXT_ALIGN_LEFT) {
   auto *item = label(parent, font, text.c_str(), color, x, y, width, align);
@@ -240,10 +243,10 @@ void HabbitRuntime::show_calendar_events_(std::vector<CalendarEvent> events, con
   const auto *months = es ? months_es : months_en;
   int y = 0;
   for (const auto &event : events) {
-    const auto title = readable_calendar_text(title_font, event.title);
-    const auto source = readable_calendar_text(detail_font, event.source);
-    const auto location = readable_calendar_text(detail_font, event.location);
-    const auto description = readable_calendar_text(offline_font_, event.description);
+    const auto title = readable_calendar_text_(title_font, event.title);
+    const auto source = readable_calendar_text_(detail_font, event.source);
+    const auto location = readable_calendar_text_(detail_font, event.location);
+    const auto description = readable_calendar_text_(offline_font_, event.description);
     auto start = ESPTime::from_epoch_local(event.start);
     const auto end = ESPTime::from_epoch_local(event.end);
     const bool ongoing = event.start <= now;

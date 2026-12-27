@@ -32,8 +32,8 @@ void HabbitRuntime::render_vacuum_detail_(DeviceControl &c,lv_obj_t *card,size_t
   const int header_width=right-72;
   lv_obj_set_pos(c.status,48,44);lv_obj_set_width(c.status,header_width);
   lv_obj_set_style_text_align(c.status,LV_TEXT_ALIGN_LEFT,0);
-  lv_obj_set_style_text_font(c.status,title_font->get_lv_font(),0);
-  lv_obj_set_style_text_color(c.status,lv_color_hex(WHITE),0);
+  page_ui::set_text_font(c.status,title_font->get_lv_font(),0);
+  page_ui::set_text_color(c.status,lv_color_hex(WHITE),0);
   lv_obj_set_height(c.status,lv_font_get_line_height(title_font->get_lv_font()));
   lv_label_set_long_mode(c.status,LV_LABEL_LONG_DOT);
   lv_obj_add_flag(c.changed,LV_OBJ_FLAG_HIDDEN);
@@ -83,8 +83,8 @@ void HabbitRuntime::render_vacuum_detail_(DeviceControl &c,lv_obj_t *card,size_t
   const int y=progress_y;
   c.progress=lv_bar_create(card);lv_obj_remove_style_all(c.progress);lv_obj_set_pos(c.progress,content_x,y);lv_obj_set_size(c.progress,content_width,128);lv_bar_set_range(c.progress,0,100);
   for(auto part:{LV_PART_MAIN,LV_PART_INDICATOR}){lv_obj_set_style_bg_opa(c.progress,part==LV_PART_MAIN?SURFACE_OPACITY:105,part);lv_obj_set_style_radius(c.progress,18,part);}
-  lv_obj_set_style_bg_color(c.progress,lv_color_hex(SURFACE_COLOR),LV_PART_MAIN);
-  lv_obj_set_style_bg_color(c.progress,lv_color_hex(0x799F93),LV_PART_INDICATOR);
+  page_ui::set_bg_color(c.progress,lv_color_hex(SURFACE_COLOR),LV_PART_MAIN);
+  page_ui::set_bg_color(c.progress,lv_color_hex(0x799F93),LV_PART_INDICATOR);
   const int percent_height=lv_font_get_line_height(assist_answer_font_->get_lv_font());
   c.value=label(card,assist_answer_font_,"--%",WHITE,content_x+24,y+(128-percent_height)/2,compact?140:176,LV_TEXT_ALIGN_LEFT);
   lv_obj_set_height(c.value,percent_height);
@@ -120,10 +120,10 @@ bool HabbitRuntime::refresh_vacuum_detail_(DeviceControl &c) {
   const char *water_caption=compact?(es?"Agua":"Water"):(es?"Depósito de agua":"Water tank");
   text_if_changed(c.values[211],water_caption);
   const auto water_color=lv_color_hex(low_water?0xFF9C96:WHITE);
-  lv_obj_set_style_text_color(c.values[211],water_color,0);
-  lv_obj_set_style_text_color(c.values[221],water_color,0);
+  page_ui::set_text_color(c.values[211],water_color,0);
+  page_ui::set_text_color(c.values[221],water_color,0);
   text_if_changed(c.values[212],((es?"Robot: ":"Robot: ")+(error.empty()?"--":no_error?(es?"Sin errores":"No errors"):error)).c_str());
-  lv_obj_set_style_text_color(c.values[212],lv_color_hex(!error.empty() && !no_error?0xD9827B:WHITE),0);
+  page_ui::set_text_color(c.values[212],lv_color_hex(!error.empty() && !no_error?0xD9827B:WHITE),0);
   lv_obj_update_flag(c.values[212],LV_OBJ_FLAG_HIDDEN,error.empty() || no_error);
   const auto *battery_watch=sensor("battery_entity","battery_level");
   const auto battery=parse_number<float>(battery_watch?battery_watch->retained_reading:std::string());

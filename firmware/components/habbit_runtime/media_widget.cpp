@@ -124,22 +124,24 @@ void HabbitRuntime::render_media_widget_() {
   media_card_ = panel(root_, 0, LV_OPA_TRANSP, CARD_RADIUS);
   lv_obj_set_pos(media_card_, WIDGET_LEFT, MEDIA_TOP);
   lv_obj_set_size(media_card_, WIDGET_WIDTH, MEDIA_HEIGHT);
-  page_ui::widget_surface(media_card_, CARD_RADIUS);
+  theme_widget_surface_(media_card_, CARD_RADIUS);
+  theme_progress_card_surface_(media_card_);
   
   media_backdrop_ = cover_image(media_card_, CARD_RADIUS, BACKDROP_OPACITY);
-  media_progress_ = add_progress_fill(media_card_, WIDGET_WIDTH, MEDIA_HEIGHT, CARD_RADIUS, 0x102C38, 102);
+  media_progress_ = add_progress_fill(media_card_, WIDGET_WIDTH, MEDIA_HEIGHT, CARD_RADIUS,
+                                      theme_progress_(0x102C38), theme_progress_card_fill_(102));
 
   constexpr int COVER_RADIUS = 13;
   auto *art = panel(media_card_, 0x0B1F29, 156, COVER_RADIUS);
   lv_obj_set_size(art, COVER_SIZE, COVER_SIZE);
   lv_obj_align(art, LV_ALIGN_LEFT_MID, 19, 0);
-  media_placeholder_ = label(art, header_icons_, NOTE, WHITE, 0, 0, COVER_SIZE);
+  media_placeholder_ = label(art, header_icons_, NOTE, theme_widget_fg_(WHITE), 0, 0, COVER_SIZE);
   lv_obj_center(media_placeholder_);
   media_cover_ = cover_image(art, COVER_RADIUS, LV_OPA_COVER);
 
   auto *title_font = calendar_title_font_ ? calendar_title_font_ : offline_font_;
-  media_title_ = label(media_card_, title_font, "", WHITE, 124, 26, 316, LV_TEXT_ALIGN_LEFT);
-  media_artist_ = label(media_card_, offline_font_, "", WHITE, 124, 68, 316, LV_TEXT_ALIGN_LEFT);
+  media_title_ = label(media_card_, title_font, "", theme_widget_fg_(WHITE), 124, 26, 316, LV_TEXT_ALIGN_LEFT);
+  media_artist_ = label(media_card_, offline_font_, "", theme_widget_fg_(WHITE), 124, 68, 316, LV_TEXT_ALIGN_LEFT);
   lv_obj_set_height(media_title_, lv_font_get_line_height(title_font->get_lv_font()));
   lv_obj_set_height(media_artist_, lv_font_get_line_height(offline_font_->get_lv_font()));
   lv_obj_set_style_text_opa(media_artist_, 208, 0);
@@ -163,12 +165,12 @@ void HabbitRuntime::render_media_controls_(lv_obj_t *parent, int x, int y, std::
     lv_obj_set_pos(button, x + i * 73, y);
     lv_obj_set_size(button, 66, 66);
     lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(button, lv_color_hex(0x132C38), 0);
+    page_ui::set_bg_color(button, lv_color_hex(0x132C38), 0);
     lv_obj_set_style_bg_opa(button, i == 1 ? 58 : 0, 0);
     lv_obj_set_style_opa(button, 94, LV_STATE_DISABLED);
     lv_obj_set_user_data(button, reinterpret_cast<void *>(i));
     lv_obj_add_event_cb(button, media_button_event_, LV_EVENT_CLICKED, this);
-    auto *symbol = label(button, header_icons_, SYMBOLS[i], WHITE, 0, 0, 42);
+    auto *symbol = label(button, header_icons_, SYMBOLS[i], parent == media_card_ ? theme_widget_fg_(WHITE) : WHITE, 0, 0, 42);
     lv_obj_center(symbol);
     if (i == 1) toggle = symbol;
   }
@@ -209,10 +211,10 @@ void HabbitRuntime::render_media_page_() {
   lv_obj_remove_flag(media_page_progress_, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_set_pos(media_page_progress_, LEFT, 317);
   lv_obj_set_size(media_page_progress_, DETAIL_WIDTH, 5);
-  lv_obj_set_style_bg_color(media_page_progress_, lv_color_hex(WHITE), LV_PART_MAIN);
+  page_ui::set_bg_color(media_page_progress_, lv_color_hex(WHITE), LV_PART_MAIN);
   lv_obj_set_style_bg_opa(media_page_progress_, 62, LV_PART_MAIN);
   lv_obj_set_style_radius(media_page_progress_, LV_RADIUS_CIRCLE, LV_PART_MAIN);
-  lv_obj_set_style_bg_color(media_page_progress_, lv_color_hex(ACCENT), LV_PART_INDICATOR);
+  page_ui::set_bg_color(media_page_progress_, lv_color_hex(ACCENT), LV_PART_INDICATOR);
   lv_obj_set_style_bg_opa(media_page_progress_, LV_OPA_COVER, LV_PART_INDICATOR);
   lv_obj_set_style_radius(media_page_progress_, LV_RADIUS_CIRCLE, LV_PART_INDICATOR);
   lv_bar_set_range(media_page_progress_, 0, 1000);
@@ -223,9 +225,9 @@ void HabbitRuntime::render_media_page_() {
   lv_obj_set_pos(media_volume_, LEFT + 150, 443);
   lv_obj_set_size(media_volume_, DETAIL_WIDTH - 240, 18);
   lv_slider_set_range(media_volume_, 0, 100);
-  lv_obj_set_style_bg_color(media_volume_, lv_color_hex(0x17333E), LV_PART_MAIN);
-  lv_obj_set_style_bg_color(media_volume_, lv_color_hex(ACCENT), LV_PART_INDICATOR);
-  lv_obj_set_style_bg_color(media_volume_, lv_color_hex(ACCENT), LV_PART_KNOB);
+  page_ui::set_bg_color(media_volume_, lv_color_hex(0x17333E), LV_PART_MAIN);
+  page_ui::set_bg_color(media_volume_, lv_color_hex(ACCENT), LV_PART_INDICATOR);
+  page_ui::set_bg_color(media_volume_, lv_color_hex(ACCENT), LV_PART_KNOB);
   lv_obj_set_style_opa(media_volume_, 102, LV_STATE_DISABLED);
   lv_obj_set_ext_click_area(media_volume_, 14);
   lv_obj_add_event_cb(media_volume_, media_volume_event_, LV_EVENT_VALUE_CHANGED, this);

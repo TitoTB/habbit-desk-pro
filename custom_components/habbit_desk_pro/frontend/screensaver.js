@@ -1,4 +1,4 @@
-import {calendarView} from './preview.js?v=0.1.31';
+import {calendarView} from './preview.js?v=1.1.1';
 
 export function screensaverEventStart(timestamp,zone,spanish=true){
   const parts=new Intl.DateTimeFormat(spanish?'es-ES':'en-GB',{timeZone:zone,weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(timestamp);

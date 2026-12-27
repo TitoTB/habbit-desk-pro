@@ -10,6 +10,7 @@
   "config_flow": true,
   "dependencies": [
     "http",
+    "image_upload",
     "panel_custom",
     "websocket_api"
   ],
@@ -17,5 +18,5 @@
   "integration_type": "service",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/TitoTB/habbit-desk-pro/issues",
-  "version": "1.0.2"
+  "version": "1.1.1"
 }

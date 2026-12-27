@@ -36,7 +36,7 @@ void HabbitRuntime::render_badge_() {
   badge_changed_at_ = millis(); badge_step_at_ = badge_frame_at_ = badge_paused_at_ = 0;
   if (!clock_area_ || clock_config_.badge.empty()) return;
   auto selected = std::find_if(badge_fonts_.begin(), badge_fonts_.end(),
-      [this](const auto &entry) { return entry.first == clock_config_.badge_font; });
+      [this](const auto &entry) { return entry.first == theme_font_(clock_config_.badge_font); });
   badge_selected_font_ = (selected != badge_fonts_.end() ? selected : badge_fonts_.begin())->second;
   // Keep vertical space for the complete shadows, while clipping the moving
   // cards only at the horizontal edges of the carousel window.
@@ -51,8 +51,8 @@ void HabbitRuntime::render_badge_() {
     lv_obj_remove_style_all(item.container);
     lv_obj_set_size(item.container, 1, CLOCK_BADGE_HEIGHT);
     lv_obj_set_style_radius(item.container, CLOCK_BADGE_HEIGHT / 2, 0);
-    lv_obj_set_style_bg_color(item.container, lv_color_hex(page_ui::SURFACE_COLOR), 0);
-    lv_obj_set_style_bg_opa(item.container, page_ui::SURFACE_OPACITY, 0);
+    lv_obj_set_style_bg_color(item.container, lv_color_hex(preview_theme_ ? preview_theme_->style.badge_background : page_ui::SURFACE_COLOR), 0);
+    lv_obj_set_style_bg_opa(item.container, preview_theme_ ? preview_theme_->style.badge_opacity : page_ui::SURFACE_OPACITY, 0);
     lv_obj_set_style_border_width(item.container, 1, 0);
     lv_obj_set_style_border_color(item.container, lv_color_hex(0x344C56), 0);
     lv_obj_set_style_border_opa(item.container, 55, 0);
@@ -77,7 +77,7 @@ void HabbitRuntime::render_badge_() {
     item.icon_offset = glyph ? glyph->offset_x : 0;
     item.symbol = lv_label_create(item.container);
     lv_obj_set_style_text_font(item.symbol, mdi_icons_->get_lv_font(), 0);
-    lv_obj_set_style_text_color(item.symbol, lv_color_hex(0xFFFFFF), 0);
+    lv_obj_set_style_text_color(item.symbol, lv_color_hex(preview_theme_ ? preview_theme_->style.badge_foreground : 0xFFFFFF), 0);
     lv_label_set_text(item.symbol, icon->glyph);
     lv_obj_remove_flag(item.symbol, LV_OBJ_FLAG_CLICKABLE);
     item.value = lv_label_create(item.container);
@@ -236,7 +236,7 @@ void HabbitRuntime::refresh_badge_() {
     bool available = state && state->fresh && !state->state.empty() &&
                      state->state != "unavailable" && state->state != "unknown";
     std::string text = "--";
-    uint32_t color = available ? 0xF1F5F9 : 0x94A3B8;
+    uint32_t color = available ? (preview_theme_ ? preview_theme_->style.badge_foreground : 0xF1F5F9) : 0x94A3B8;
     if (available && item.conditional) {
       text = item.default_text;
       for (const auto &rule : item.rules) if (rule_matches(rule.condition, state->state)) {

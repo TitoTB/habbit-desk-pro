@@ -14,6 +14,7 @@ from homeassistant.helpers import device_registry, entity_registry
 from homeassistant.util import dt as dt_util
 
 from . import layout
+from .firmware_update import FirmwareRequired, send_required
 from .vacuum_bindings import vacuum_bindings_for_registry, bind_vacuum_layout
 from .device_metadata import screen_level_entities, screen_assistant_state, validate_assistant_option, validate_speech_end_option
 from .esphome_recovery import RECOVERY_KEY, incomplete_entries
@@ -24,7 +25,8 @@ REVISION = probatio.Match(r"^[0-9a-f]{8}\Z")
 
 
 BUILT_IN_LAYOUTS = {
-    layout.revision(payload): payload for payload in (layout.FACTORY_PAYLOAD, layout.STARTER_PAYLOAD)
+    layout.revision(payload): payload
+    for payload in (layout.FACTORY_PAYLOAD, layout.LEGACY_FACTORY_PAYLOAD, layout.STARTER_PAYLOAD)
 }
 
 
@@ -42,6 +44,7 @@ class Screen:
     assistant_entity: str | None = None
     speech_end_entity: str | None = None
     voice_status_entity: str | None = None
+    firmware_update_entity: str | None = None
 
 
 def screens(hass):
@@ -75,7 +78,8 @@ def screens(hass):
         name = (device.name_by_user or device.name) if device else entry.title
         levels = screen_level_entities(entity_registry.async_entries_for_config_entry(entities, entry.entry_id), revision.device_id)
         yield Screen(name or info.name, action, revision.entity_id, status.entity_id, battery_entity,
-                     levels.get("brightness_entity"), levels.get("volume_entity"), levels.get("assistant_entity"), levels.get("speech_end_entity"), levels.get("voice_status_entity"))
+                     levels.get("brightness_entity"), levels.get("volume_entity"), levels.get("assistant_entity"),
+                     levels.get("speech_end_entity"), levels.get("voice_status_entity"), levels.get("firmware_update_entity"))
 
 
 def active_revision(hass, screen):
@@ -101,7 +105,13 @@ def remember(data, action, current, payload, previous=None):
 
 
 def stored_payload(data, action, current):
-    return data.get(action, {}).get(current) or BUILT_IN_LAYOUTS.get(current)
+    payload = data.get(action, {}).get(current) or BUILT_IN_LAYOUTS.get(current)
+    if payload is None and re.fullmatch(r"habbit_desk_pro_[0-9a-f]{6}_apply_layout", action):
+        # A USB migration from the local profile can add the MAC suffix to the node name.
+        legacy = data.get("habbit_desk_pro_apply_layout", {}).get(current)
+        if legacy and layout.revision(legacy) == current:
+            return legacy
+    return payload
 
 
 @ws.websocket_command({"type": f"{DOMAIN}/starter"})
@@ -142,9 +152,14 @@ async def load(hass, connection, msg):
             screen, current = select_screen(hass, msg["node"])
             data = await store.async_load() or {}
             payload = stored_payload(data, screen.action, current)
+            parsed = layout.parse(payload) if payload else None
+            if payload and current not in BUILT_IN_LAYOUTS and current not in data.get(screen.action, {}):
+                # Keep the recovered snapshot under the current node for subsequent loads.
+                data.setdefault(screen.action, {})[current] = payload
+                await store.async_save(data)
         connection.send_result(msg["id"], {
             "revision": current,
-            "layout": layout.parse(payload) if payload else None,
+            "layout": parsed,
             "vacuum_bindings": vacuum_bindings_for_registry(entity_registry.async_get(hass).entities.values()),
             "battery_entity": screen.battery_entity,
             "brightness_entity": screen.brightness_entity,
@@ -152,6 +167,7 @@ async def load(hass, connection, msg):
             "assistant_entity": screen.assistant_entity,
             "speech_end_entity": screen.speech_end_entity,
             "voice_status_entity": screen.voice_status_entity,
+            "firmware_update_entity": screen.firmware_update_entity,
         })
     except ValueError as error:
         connection.send_error(msg["id"], "layout_unavailable", str(error))
@@ -275,7 +291,7 @@ async def save(hass, connection, msg):
             if not isinstance(settings_changes, dict):
                 raise ValueError('Los ajustes deben ser un objeto.')
             if 'voice' in settings_changes and not screen.voice_status_entity:
-                raise ValueError('Actualiza el firmware de esta Tab5 para aplicar los nuevos ajustes de voz.')
+                raise FirmwareRequired()
             data = await store.async_load() or {}
             baseline = stored_payload(data, screen.action, current)
             if msg["replace"]:
@@ -320,8 +336,13 @@ async def save(hass, connection, msg):
                 await hass.services.async_call('select', 'select_option', {'entity_id': speech_end[0], 'option': speech_end[1]},
                     blocking=True, context=Context(user_id=connection.user.id))
         connection.send_result(msg["id"], {"revision": expected, "layout": layout.parse(payload)})
+    except FirmwareRequired as error:
+        send_required(connection, msg, error)
     except (HomeAssistantError, ValueError) as error:
-        connection.send_error(msg["id"], "layout_not_saved", str(error))
+        if str(error) == "Rechazado: Mascota no disponible":
+            send_required(connection, msg, FirmwareRequired())
+        else:
+            connection.send_error(msg["id"], "layout_not_saved", str(error))
 
 
 @ws.websocket_command({

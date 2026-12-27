@@ -89,7 +89,10 @@ void HabbitRuntime::update_device_page_() {
     const auto &item=device_entries_[index];tile.entity=item.entity;
     lv_obj_set_y(tile.card,top+(slot/3)*176);page_ui::text_if_changed(tile.title,(item.name.empty()?item.entity:item.name).c_str());
     bool available=false,active=false;for(const auto &entity:members(item))if(favorite_available_(entity)){available=true;active=active || device_active(entity,find_(entity,"")->state);}
-    lv_obj_set_style_bg_opa(tile.card,active?static_cast<lv_opa_t>(LV_OPA_40):SURFACE_OPACITY,0);
+    const auto *theme = detail_theme(tile.card);
+    const lv_opa_t opacity = theme ? (active ? theme->surface_opacity : theme->surface_opacity * 2 / 3)
+                                  : (active ? LV_OPA_40 : SURFACE_OPACITY);
+    lv_obj_set_style_bg_opa(tile.card, opacity, 0);
     std::string status=!available?(header_.language=="es"?"Sin datos":"No data"):active?(header_.language=="es"?"Activo":"On"):(header_.language=="es"?"Apagado":"Off");
     const auto group=members(item);
     if(std::all_of(group.begin(),group.end(),[](const std::string &entity){return domain_of(entity)=="cover";})) {
@@ -103,6 +106,21 @@ void HabbitRuntime::update_device_page_() {
       status=positions?std::to_string(static_cast<int>(std::lround(total/positions)))+"%":(header_.language=="es"?"Sin datos":"No data");
     }
     page_ui::text_if_changed(tile.status,status.c_str());lv_obj_set_style_text_opa(tile.status,!available?64:active?255:115,0);
+    if (preview_theme_ && preview_theme_->active_device_foreground != UINT32_MAX) {
+      const auto accent = preview_theme_->active_device_foreground;
+      const auto color = active ? (preview_theme_->star_wars ? 0x080D19 : accent)
+                                : preview_theme_->style.widget_foreground;
+      page_ui::text_color_if_changed(tile.title, color);
+      page_ui::text_color_if_changed(tile.status, color);
+      if (theme) {
+        constexpr lv_opa_t active_tint = 31;  // 12% accent, with the original surface opacity.
+        const auto surface = lv_color_hex(theme->surface);
+        const auto background = !active ? surface : preview_theme_->star_wars ? lv_color_hex(accent)
+            : lv_color_mix(lv_color_hex(accent), surface, active_tint);
+        if (!lv_color_eq(lv_obj_get_style_bg_color(tile.card, LV_PART_MAIN), background))
+          lv_obj_set_style_bg_color(tile.card, background, 0);
+      }
+    }
     lv_obj_set_state(tile.card,LV_STATE_DISABLED,!available);
   }
   const auto caption=std::to_string(device_page_index_+1)+" / "+std::to_string(pages);
@@ -156,8 +174,8 @@ void HabbitRuntime::show_device_detail_(const FavoritesConfig::Item &item) {
     lv_obj_set_height(control.status,lv_font_get_line_height(offline_font_->get_lv_font()));lv_label_set_long_mode(control.status,LV_LABEL_LONG_DOT);
     if(control.domain!="light" || detail_device_.printer_enabled || (!printer_entity.empty() && control.entity==printer_entity)) {
       lv_obj_set_pos(control.status,0,20);lv_obj_set_width(control.status,width);
-      lv_obj_set_style_text_font(control.status,assist_answer_font_->get_lv_font(),0);
-      lv_obj_set_style_text_color(control.status,lv_color_hex(WHITE),0);lv_obj_set_style_text_align(control.status,LV_TEXT_ALIGN_CENTER,0);
+      page_ui::set_text_font(control.status,assist_answer_font_->get_lv_font(),0);
+      page_ui::set_text_color(control.status,lv_color_hex(WHITE),0);lv_obj_set_style_text_align(control.status,LV_TEXT_ALIGN_CENTER,0);
       lv_obj_set_height(control.status,lv_font_get_line_height(assist_answer_font_->get_lv_font()));
       control.changed=label(card,offline_font_,"",WHITE,0,72,width);lv_obj_set_style_text_opa(control.changed,170,0);
     }
@@ -205,14 +223,14 @@ void HabbitRuntime::show_device_detail_(const FavoritesConfig::Item &item) {
       control.slider=lv_slider_create(card);lv_obj_remove_style_all(control.slider);
       lv_obj_set_pos(control.slider,cover?(width-260)/2:103,cover?186:grouped_grid?376:260);lv_obj_set_size(control.slider,cover?260:width-206,cover?260:18);
       lv_slider_set_range(control.slider,control.field=="temperature"?7:0,control.field=="temperature"?35:100);
-      lv_obj_set_style_bg_color(control.slider,lv_color_hex(0x17333E),LV_PART_MAIN);lv_obj_set_style_bg_opa(control.slider,LV_OPA_COVER,LV_PART_MAIN);
-      lv_obj_set_style_bg_color(control.slider,lv_color_hex(ACCENT),LV_PART_INDICATOR);lv_obj_set_style_bg_opa(control.slider,LV_OPA_COVER,LV_PART_INDICATOR);
-      lv_obj_set_style_bg_color(control.slider,lv_color_hex(WHITE),LV_PART_KNOB);lv_obj_set_style_bg_opa(control.slider,LV_OPA_COVER,LV_PART_KNOB);lv_obj_set_style_pad_all(control.slider,8,LV_PART_KNOB);
+      page_ui::set_bg_color(control.slider,lv_color_hex(0x17333E),LV_PART_MAIN);lv_obj_set_style_bg_opa(control.slider,LV_OPA_COVER,LV_PART_MAIN);
+      page_ui::set_bg_color(control.slider,lv_color_hex(ACCENT),LV_PART_INDICATOR);lv_obj_set_style_bg_opa(control.slider,LV_OPA_COVER,LV_PART_INDICATOR);
+      page_ui::set_bg_color(control.slider,lv_color_hex(WHITE),LV_PART_KNOB);lv_obj_set_style_bg_opa(control.slider,LV_OPA_COVER,LV_PART_KNOB);lv_obj_set_style_pad_all(control.slider,8,LV_PART_KNOB);
       if(cover) {
         lv_slider_set_orientation(control.slider,LV_SLIDER_ORIENTATION_VERTICAL);
-        lv_obj_set_style_bg_color(control.slider,lv_color_hex(0x59616C),LV_PART_MAIN);
+        page_ui::set_bg_color(control.slider,lv_color_hex(0x59616C),LV_PART_MAIN);
         lv_obj_set_style_radius(control.slider,18,LV_PART_MAIN);lv_obj_set_style_clip_corner(control.slider,true,LV_PART_MAIN);
-        lv_obj_set_style_bg_color(control.slider,lv_color_hex(0x85BDE3),LV_PART_INDICATOR);lv_obj_set_style_radius(control.slider,0,LV_PART_INDICATOR);
+        page_ui::set_bg_color(control.slider,lv_color_hex(0x85BDE3),LV_PART_INDICATOR);lv_obj_set_style_radius(control.slider,0,LV_PART_INDICATOR);
         lv_obj_set_style_radius(control.slider,5,LV_PART_KNOB);
         lv_obj_set_style_pad_left(control.slider,-98,LV_PART_KNOB);lv_obj_set_style_pad_right(control.slider,-98,LV_PART_KNOB);
         lv_obj_set_style_pad_top(control.slider,-125,LV_PART_KNOB);lv_obj_set_style_pad_bottom(control.slider,-125,LV_PART_KNOB);

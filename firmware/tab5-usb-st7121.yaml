@@ -1,6 +1,7 @@
 substitutions:
   name: habbit-desk-pro
   friendly_name: Habbit Desk PRO
+  habbit_usb_profile: st7121
 
 packages:
   common: !include packages/common.yaml

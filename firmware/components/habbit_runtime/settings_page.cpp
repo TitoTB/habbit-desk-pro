@@ -56,9 +56,9 @@ void HabbitRuntime::render_settings_page_() {
     lv_obj_set_pos(slider, 52, 108);
     lv_obj_set_size(slider, 478, 18);
     lv_slider_set_range(slider, brightness ? MIN_BRIGHTNESS : 0, 100);
-    lv_obj_set_style_bg_color(slider, lv_color_hex(0x17333E), LV_PART_MAIN);
-    lv_obj_set_style_bg_color(slider, lv_color_hex(ACCENT), LV_PART_INDICATOR);
-    lv_obj_set_style_bg_color(slider, lv_color_hex(ACCENT), LV_PART_KNOB);
+    page_ui::set_bg_color(slider, lv_color_hex(0x17333E), LV_PART_MAIN);
+    page_ui::set_bg_color(slider, lv_color_hex(ACCENT), LV_PART_INDICATOR);
+    page_ui::set_bg_color(slider, lv_color_hex(ACCENT), LV_PART_KNOB);
     lv_obj_set_style_opa(slider, 102, LV_STATE_DISABLED);
     lv_obj_set_ext_click_area(slider, 20);
     lv_obj_add_event_cb(slider, settings_event_, LV_EVENT_VALUE_CHANGED, this);
@@ -83,11 +83,11 @@ void HabbitRuntime::render_settings_page_() {
     };
     auto *toggle=settings_idle_toggle_[index]=lv_switch_create(card);
     lv_obj_set_pos(toggle,446,26);lv_obj_set_size(toggle,84,44);
-    lv_obj_set_style_bg_color(toggle,lv_color_hex(SURFACE_COLOR),LV_PART_MAIN);
+    page_ui::set_bg_color(toggle,lv_color_hex(SURFACE_COLOR),LV_PART_MAIN);
     lv_obj_set_style_bg_opa(toggle,110,LV_PART_MAIN);
-    lv_obj_set_style_bg_color(toggle,lv_color_hex(ACCENT),static_cast<lv_style_selector_t>(LV_PART_INDICATOR)|LV_STATE_CHECKED);
+    page_ui::set_bg_color(toggle,lv_color_hex(ACCENT),static_cast<lv_style_selector_t>(LV_PART_INDICATOR)|LV_STATE_CHECKED);
     lv_obj_set_style_bg_opa(toggle,180,static_cast<lv_style_selector_t>(LV_PART_INDICATOR)|LV_STATE_CHECKED);
-    lv_obj_set_style_bg_color(toggle,lv_color_hex(WHITE),LV_PART_KNOB);
+    page_ui::set_bg_color(toggle,lv_color_hex(WHITE),LV_PART_KNOB);
     lv_obj_set_user_data(toggle,reinterpret_cast<void *>(index*10));
     lv_obj_add_event_cb(toggle,settings_idle_event_,LV_EVENT_VALUE_CHANGED,this);
     settings_idle_minus_[index]=control(1,52,108,56,"−");

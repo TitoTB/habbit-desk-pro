@@ -141,6 +141,9 @@ void HabbitRuntime::render_assist_popup_() {
   assist_popup_visible_ = false;
   assist_drawn_phase_ = -1;
   assist_popup_dirty_ = assist_scroll_reset_ = true;
+  const bool jarvis = preview_theme_ && (preview_theme_->fade || preview_theme_->rings);
+  const uint32_t cyan = jarvis ? preview_theme_->style.favorite_foreground : 0xA9C5D8;
+  assist_bars_.fill(nullptr);
   assist_overlay_ = lv_obj_create(root_);
   lv_obj_remove_style_all(assist_overlay_);
   lv_obj_set_pos(assist_overlay_, 0, 0);
@@ -172,7 +175,7 @@ void HabbitRuntime::render_assist_popup_() {
     lv_obj_remove_flag(label, LV_OBJ_FLAG_CLICKABLE);
     return label;
   };
-  assist_title_label_ = text(assist_panel_, "Assist", 32, 22, ASSIST_WIDTH-64, 0xA9C5D8);
+  assist_title_label_ = text(assist_panel_, "Assist", 32, 22, ASSIST_WIDTH-64, cyan);
 
   // The only control is a close button at the bottom right. Closing an active
   // session also stops capture/playback; automatic dismissal is unchanged.
@@ -180,10 +183,10 @@ void HabbitRuntime::render_assist_popup_() {
   lv_obj_remove_style_all(close);
   lv_obj_set_pos(close, ASSIST_WIDTH-84, ASSIST_HEIGHT-84); lv_obj_set_size(close, 52, 52);
   lv_obj_set_style_radius(close, LV_RADIUS_CIRCLE, 0);
-  lv_obj_set_style_bg_color(close, lv_color_hex(0x173B50), 0);
+  lv_obj_set_style_bg_color(close, lv_color_hex(jarvis ? 0x0B2630 : 0x173B50), 0);
   lv_obj_set_style_bg_opa(close, 170, 0);
   lv_obj_set_style_border_width(close, 1, 0);
-  lv_obj_set_style_border_color(close, lv_color_hex(0xA7D7EF), 0);
+  lv_obj_set_style_border_color(close, lv_color_hex(jarvis ? cyan : 0xA7D7EF), 0);
   lv_obj_set_style_border_opa(close, 100, 0);
   auto *cross = text(close, "×", 0, 0, 52, 0xFFFFFF);
   lv_obj_set_style_text_align(cross, LV_TEXT_ALIGN_CENTER, 0);
@@ -203,10 +206,15 @@ void HabbitRuntime::render_assist_popup_() {
   lv_obj_set_style_text_font(assist_question_label_, assist_question_font_->get_lv_font(), 0);
   lv_obj_set_style_text_opa(assist_question_label_, 170, 0);
   lv_obj_set_style_text_align(assist_question_label_, LV_TEXT_ALIGN_CENTER, 0);
-  assist_answer_label_ = text(assist_body_, "", 12, 70, ASSIST_WIDTH-120, 0xFFFFFF);
+  assist_answer_label_ = text(assist_body_, "", 12, 70, ASSIST_WIDTH-120, jarvis ? 0xE1F8FF : 0xFFFFFF);
   lv_obj_set_style_text_font(assist_answer_label_, assist_answer_font_->get_lv_font(), 0);
   lv_obj_set_style_text_align(assist_answer_label_, LV_TEXT_ALIGN_CENTER, 0);
 
+  if (jarvis) {
+    auto *status = text(assist_panel_, "", 740, 22, 500, cyan);
+    lv_obj_set_style_text_align(status, LV_TEXT_ALIGN_RIGHT, 0);
+    lv_obj_set_user_data(assist_panel_, status);
+  }
   for (auto &bar : assist_bars_) {
     bar = lv_obj_create(assist_panel_);
     lv_obj_remove_style_all(bar);
@@ -235,8 +243,11 @@ void HabbitRuntime::refresh_assist_popup_() {
   if (!assist_preview_ && assist_phase_==3) {
     const bool was_started=assist_audio_gate_.started();
     const bool started=assist_audio_gate_.update(assist_announcing_);
-    if(started && !was_started)
-      ESP_LOGI("habbit_runtime","Assist animation: speaker output confirmed; response bars enabled");
+    if (started && !was_started) {
+      if (auto *status = static_cast<lv_obj_t *>(lv_obj_get_user_data(assist_panel_)))
+        label_text(status, header_.language == "es" ? "Respondiendo..." : "Speaking...");
+      ESP_LOGI("habbit_runtime","Assist animation: speaker output confirmed; response motion enabled");
+    }
     if(assist_session_live_ && assist_announcing_ && started)assist_audio_seen_=true;
   }
   if (!assist_preview_ && assist_pipeline_ended_ && assist_phase_ < 4) {
@@ -291,9 +302,19 @@ void HabbitRuntime::refresh_assist_popup_() {
     static constexpr uint32_t ERROR_TOP[] = {0xFFC186, 0xFFAD80, 0xFF9980, 0xFFA084, 0xFFC089};
     static constexpr uint32_t ERROR_BOTTOM[] = {0xD96B3F, 0xCF563E, 0xC74745, 0xD35444, 0xD97A41};
     const bool success = assist_phase_ == 4 && !blank_text(assist_answer_);
+    const bool jarvis = preview_theme_ && (preview_theme_->fade || preview_theme_->rings);
+    if (jarvis) {
+      const bool waiting = assist_phase_ == 3 && !assist_preview_ && !assist_audio_gate_.started();
+      auto *status = static_cast<lv_obj_t *>(lv_obj_get_user_data(assist_panel_));
+      label_text(status, waiting ? (es ? "Preparando respuesta..." : "Preparing response...")
+                                : (es ? ES : EN)[assist_phase_]);
+    }
     for (size_t i = 0; i < assist_bars_.size(); i++) {
       uint32_t top = TOP[i], bottom = BOTTOM[i];
-      if (assist_phase_ == 5) { top = ERROR_TOP[i]; bottom = ERROR_BOTTOM[i]; }
+      if (jarvis) {
+        top = preview_theme_->style.favorite_foreground;
+        bottom = 0x187D90;
+      } else if (assist_phase_ == 5) { top = ERROR_TOP[i]; bottom = ERROR_BOTTOM[i]; }
       else if (success) { top = SUCCESS_TOP[i]; bottom = SUCCESS_BOTTOM[i]; }
       else if (assist_phase_ >= 4) { top = 0x9FB1BD; bottom = 0x546878; }
       lv_obj_set_style_bg_color(assist_bars_[i], lv_color_hex(top), 0);

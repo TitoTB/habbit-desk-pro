@@ -45,7 +45,7 @@ def device_metadata(hass, entity_id, entries=()):
 
 
 def screen_level_entities(entries, device_id):
-    """Resolve only the physical screen's own brightness and speaker controls."""
+    """Resolve the controls published by the physical screen."""
     result = {}
     for entry in entries:
         if not device_id or entry.device_id != device_id or entry.disabled:
@@ -62,6 +62,8 @@ def screen_level_entities(entries, device_id):
             result["speech_end_entity"] = entry.entity_id
         elif entry.domain == 'sensor' and entry.original_name == 'Estado de voz':
             result['voice_status_entity'] = entry.entity_id
+        elif entry.domain == "update" and entry.original_name == "Firmware Habbit Desk PRO":
+            result["firmware_update_entity"] = entry.entity_id
     return result
 
 

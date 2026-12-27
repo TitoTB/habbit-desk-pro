@@ -25,6 +25,17 @@ No se ha aplicado MIT automáticamente a las imágenes.
 La fotografía de identificación del panel ST7121, que aparece en el asistente USB,
 fue aportada por TitoTB para ilustrar dónde se lee el modelo en la Tab5.
 
+## Mascotas
+
+El configurador usa `desk-active.png` y `desk-idle.png` para Aguacatec, y
+`preview/homie-active.png` y `preview/homie-idle.png` para Homie. Las rutas
+son relativas a `custom_components/habbit_desk_pro/frontend/`.
+
+`python tools/build_mascot_assets.py` empaqueta las dos poses de cada mascota
+en `custom_components/habbit_desk_pro/mascots/`. Home Assistant distribuye
+solo el paquete seleccionado en el diseño. La Tab5 lo mantiene en PSRAM y
+lo vuelve a descargar al conectarse a Home Assistant tras reiniciar.
+
 ## Logo de Home Assistant
 
 El trazado del SVG local coincide con Simple Icons 14.0.0. Su catálogo remite a

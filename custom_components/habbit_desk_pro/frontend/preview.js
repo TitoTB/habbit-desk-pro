@@ -1,7 +1,7 @@
-import {ORIGINAL_ICONS, originalFanSelected, deviceActive} from "./favorite-icons.js?v=0.1.31";
-import {widgetOrder, progressActive} from "./widget-policy.js?v=0.1.31";
-import {reserveView} from "./reserve-widget.js?v=0.1.31";
-import {resolveDeviceWidget} from './device-widgets.js?v=0.1.31';
+import {ORIGINAL_ICONS, originalFanSelected, deviceActive} from "./favorite-icons.js?v=1.1.1";
+import {widgetOrder, progressActive} from "./widget-policy.js?v=1.1.1";
+import {reserveView} from "./reserve-widget.js?v=1.1.1";
+import {resolveDeviceWidget} from './device-widgets.js?v=1.1.1';
 const ASSETS = new URL("./", import.meta.url);
 const FONT_FILES = {
   "Habbit Clock Outfit": "Clock-Outfit-Medium.ttf",
@@ -343,7 +343,13 @@ export function favoriteViews(config, states) {
     const available = (item.entities?.length ? item.entities : item.action === "habbit.covers" ? [config.cover1, config.cover2] : [entity])
       .map((id) => states[id]?.state).filter(valid);
     const members=item.entities?.length?item.entities:item.action==='habbit.covers'?[config.cover1,config.cover2]:[entity];
-    const opacity = !available.length ? 64 / 255 : members.some(id=>valid(states[id]?.state) && deviceActive(id,states[id].state)) ? 1 : 115 / 255;
+    const active = members.some((id) => {
+      const state = states[id]?.state;
+      if (!valid(state)) return false;
+      if (id.startsWith("vacuum.")) return state === "cleaning" || state === "returning";
+      return deviceActive(id, state);
+    });
+    const opacity = !available.length ? 64 / 255 : active ? 1 : 115 / 255;
     const file = item.icon === "habbit:temperature" ? (fan ? "favorite-fan.svg" : "favorite-heat.svg") : ORIGINAL_ICONS[item.icon];
     return [file ?? null, opacity, file ? null : item.icon || "mdi:power", true];
   }), ["homeassistant.svg", 115 / 255, null, true]];

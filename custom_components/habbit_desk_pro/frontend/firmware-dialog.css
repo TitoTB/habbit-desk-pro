@@ -1,0 +1,46 @@
+.firmware-dialog {
+  box-sizing: border-box;
+  width: min(486px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(18px, 5vw, 26px);
+  border: 1px solid #344b55;
+  border-radius: 20px;
+  color: #f0f7f8;
+  background: #16242c;
+  box-shadow: 0 22px 65px #03080ba8;
+}
+.firmware-dialog::backdrop { background: #060c11aa; }
+.firmware-dialog [hidden] { display: none !important; }
+.firmware-dialog button, .firmware-dialog select { font: inherit; }
+.firmware-dialog h2 { margin: 16px 0 7px; color: inherit; font-size: 22px; line-height: 1.25; }
+.firmware-dialog p { margin: 0 0 16px; color: #b2c8ce; line-height: 1.5; }
+.firmware-icon {
+  display: grid; place-items: center; width: 48px; height: 48px;
+  border-radius: 13px; background: #203d3d; color: #9de7d3;
+}
+.firmware-dialog button {
+  border: 1px solid #344b55; border-radius: 9px;
+  background: #16242c; color: #f0f7f8; padding: 9px 13px; min-height: 42px;
+}
+.firmware-dialog button:disabled { opacity: .6; }
+.firmware-dialog button:not(:disabled):hover { border-color: #9de7d3; }
+.firmware-dialog .firmware-close {
+  position: absolute; top: 12px; right: 12px; border-color: transparent;
+  display: grid; place-items: center; width: 42px; padding: 0; color: #b2c8ce;
+}
+.firmware-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
+.firmware-dialog .firmware-primary { background: #9de7d3; color: #12282a; font-weight: 650; }
+.firmware-methods, .firmware-usb { display: grid; gap: 9px; }
+.firmware-methods { margin-bottom: 16px; }
+.firmware-dialog .firmware-method {
+  width: 100%; display: grid; align-items: center; grid-template-columns: 24px minmax(0, 1fr);
+  gap: 11px; background: #1b2b34; text-align: left;
+}
+.firmware-method ha-icon { color: #9de7d3; }
+.firmware-method span, .firmware-usb label { display: grid; gap: 3px; }
+.firmware-method small { color: #b2c8ce; }
+.firmware-usb select {
+  min-height: 36px; border: 1px solid #344b55; border-radius: 8px;
+  color: #f0f7f8; background: #101b21; padding-inline: 8px;
+}

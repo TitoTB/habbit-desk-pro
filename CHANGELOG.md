@@ -1,5 +1,22 @@
 # Cambios
 
+## 1.1.1
+
+- Add file-based theme imports, per-device selection, previews, and persistent on-device themes. Theme packs are distributed separately.
+- Allow mascot and font customization to be previewed before applying a design.
+- Add a reusable firmware compatibility dialog with OTA or USB update options.
+- Extend theme styling to secondary pages, widgets, active devices, and the screensaver.
+- Keep the generic red Home Assistant connection screen across all themes.
+- Reduce Homie to 80% and show the theme background at 50% in the screensaver when album artwork is absent.
+- Load only the selected built-in mascot from Home Assistant and provide public OTA firmware for all supported Tab5 profiles.
+
+## Próxima versión
+
+- Añade actualizaciones de firmware por Wi‑Fi desde Home Assistant, con confirmación y conservación del diseño guardado.
+- Las Tab5 con firmware anterior necesitan una actualización inicial por USB con **Borrar dispositivo** desmarcado.
+- Mejora el aviso cuando la Tab5 necesita actualizar su firmware para mostrar una mascota.
+- Descarga solo las dos poses de la mascota seleccionada desde Home Assistant.
+
 ## 1.0.2
 
 - Deja **Aguacatec** y **Homie** como las dos mascotas disponibles. Los diseños guardados que usaban Tortuga pasan a mostrar Aguacatec al volver a aplicarlos.

@@ -1,7 +1,7 @@
-import {BadgeSettings} from "./badges.js?v=0.1.31";
-import {favoriteViews} from "./preview.js?v=0.1.31";
-import {entityField} from "./entity-picker.js?v=0.1.31";
-import {ORIGINAL_ICONS, favoriteSymbol, deviceActive} from "./favorite-icons.js?v=0.1.31";
+import {BadgeSettings} from "./badges.js?v=1.1.1";
+import {favoriteViews} from "./preview.js?v=1.1.1";
+import {entityField} from "./entity-picker.js?v=1.1.1";
+import {ORIGINAL_ICONS, favoriteSymbol, deviceActive} from "./favorite-icons.js?v=1.1.1";
 
 const ACTIONS = {
   light: ["toggle", "turn_on", "turn_off"], switch: ["toggle", "turn_on", "turn_off"],
@@ -91,7 +91,7 @@ export function normalizedDevice(item) {
   if(value.entities?.length===1)delete value.entities;
   return value;
 }
-export function homeFavoritesFromMenu(items, config) {
+export function homeFavoritesFromMenu(items, config, preferredOrder) {
   const originalMenu = menuDevices(config), originalHome = legacyFavorites(config);
   const candidates = items.filter((item) => item.favorite).map((item) => {
     const before = originalMenu.find((entry) => entry.entity === item.entity);
@@ -102,10 +102,11 @@ export function homeFavoritesFromMenu(items, config) {
     return {entity:item.entity, icon:item.icon, action:item.action, ...(item.entity_icons ? {entity_icons:{...item.entity_icons}} : {}), ...(item.climate_types ? {climate_types:{...item.climate_types}} : {}), ...(item.entities?.length>1 ? {entities:[...item.entities]} : {})};
   });
   const ordered = [], used = new Set();
-  for (const home of originalHome) {
+  for (const home of preferredOrder ?? originalHome) {
     const index = candidates.findIndex((item, index) => !used.has(index) && item.entity === home.entity);
     if (index >= 0) { ordered.push(candidates[index]); used.add(index); }
-    else if (!originalMenu.some((item) => item.entity === home.entity)) ordered.push({...home});
+    else if (!originalMenu.some((item) => item.entity === home.entity) &&
+             originalHome.some((item) => item.entity === home.entity)) ordered.push({...home});
   }
   candidates.forEach((item,index) => { if (!used.has(index)) ordered.push(item); });
   return ordered;
@@ -140,6 +141,7 @@ export class FavoriteSettings extends BadgeSettings {
     toolbar.append(add); root.append(toolbar);
     if (!items.length) root.append(node("p", "badge-empty", this.menu ? "Añade el primer dispositivo al menú. Márcalo como favorito si también quieres verlo en Home." : "Añade dispositivos, escenas o scripts a tus accesos rápidos."));
     const ordered = this.menu ? orderedDeviceSettings(items, this.getConfig?.() ?? {}) : items.map((item, index) => ({item, index}));
+    const homeOrder = ordered.filter(({item}) => item.favorite).map(({item}) => item.entity);
     ordered.forEach(({item, index}) => {
       const card = node("details", "favorite-card badge-card");
       card.dataset.index = index;
@@ -166,6 +168,28 @@ export class FavoriteSettings extends BadgeSettings {
         return button;
       };
       if (this.menu) {
+        if (item.favorite && this.onReorderFavorite) {
+          const position = homeOrder.indexOf(item.entity);
+          const name = item.name || item.entity;
+          for (const [direction, offset, icon, description] of [
+            ["up", -1, "mdi:arrow-up", "Adelantar en Home"],
+            ["down", 1, "mdi:arrow-down", "Retrasar en Home"],
+          ]) {
+            const neighbor = homeOrder[position + offset];
+            const action = "move-favorite-" + direction;
+            const button = iconButton(icon, `${description}: ${name}`, () => {
+              if (!neighbor) return;
+              this.onReorderFavorite(item.entity, neighbor);
+              this.render();
+              const moved = this.container.querySelector(`.favorite-card[data-index="${index}"]`);
+              (moved?.querySelector(`[data-action="${action}"]:not(:disabled)`) ??
+                moved?.querySelector('[data-action^="move-favorite-"]:not(:disabled)'))?.focus({preventScroll: true});
+            });
+            button.dataset.action = action;
+            button.disabled = neighbor === undefined;
+            controls.append(button);
+          }
+        }
         const favorite = iconButton(item.favorite ? "mdi:heart" : "mdi:heart-outline",
           item.favorite ? "Quitar de favoritos" : "Marcar como favorito", () => {
             this.commit((values) => {

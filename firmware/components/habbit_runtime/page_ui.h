@@ -3,6 +3,7 @@
 #include "esphome/components/font/font.h"
 #include "esphome/components/lvgl/lvgl_esphome.h"
 #include <cstring>
+#include "detail_theme.h"
 
 namespace esphome::habbit_runtime::page_ui {
 inline constexpr uint32_t WHITE = 0xF1F7FA, MUTED = 0xABC5CE, ACCENT = 0x9DE7E4;
@@ -19,7 +20,7 @@ inline bool text_if_changed(lv_obj_t *obj, const char *text) {
 }
 
 inline void text_color_if_changed(lv_obj_t *obj,uint32_t color) {
-  const auto next=lv_color_hex(color);
+  const auto next=detail_text_color(obj, lv_color_hex(color));
   if(!lv_color_eq(lv_obj_get_style_text_color(obj,LV_PART_MAIN),next))lv_obj_set_style_text_color(obj,next,0);
 }
 inline void text_opacity_if_changed(lv_obj_t *obj,lv_opa_t opacity) {
@@ -54,18 +55,19 @@ inline lv_obj_t *panel(lv_obj_t *parent, uint32_t color, lv_opa_t opacity, int r
   lv_obj_remove_style_all(obj);
   lv_obj_remove_flag(obj, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_remove_flag(obj, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_set_style_bg_color(obj, lv_color_hex(color), 0);
+  set_bg_color(obj, lv_color_hex(color), 0);
   lv_obj_set_style_bg_opa(obj, opacity, 0);
   lv_obj_set_style_radius(obj, radius, 0);
   return obj;
 }
 
 inline lv_obj_t *detail_panel(lv_obj_t *parent, int x, int y, int width, int height, int radius) {
-  auto *obj = panel(parent, SURFACE_COLOR, SURFACE_OPACITY, radius);
+  const auto *theme = detail_theme(parent);
+  auto *obj = panel(parent, SURFACE_COLOR, theme ? theme->surface_opacity : SURFACE_OPACITY, radius);
   lv_obj_set_pos(obj, x, y);
   lv_obj_set_size(obj, width, height);
   lv_obj_set_style_border_width(obj, 1, 0);
-  lv_obj_set_style_border_color(obj, lv_color_hex(0x344C56), 0);
+  lv_obj_set_style_border_color(obj, lv_color_hex(theme ? theme->foreground : 0x344C56), 0);
   lv_obj_set_style_border_opa(obj, 55, 0);
   lv_obj_set_style_border_post(obj, true, 0);
   return obj;
@@ -97,8 +99,8 @@ inline lv_obj_t *label(lv_obj_t *parent, FontType *font, const char *text, uint3
   lv_obj_set_pos(obj, x, y);
   lv_obj_set_width(obj, width);
   lv_obj_set_height(obj, LV_SIZE_CONTENT);
-  lv_obj_set_style_text_font(obj, font->get_lv_font(), 0);
-  lv_obj_set_style_text_color(obj, lv_color_hex(color), 0);
+  set_text_font(obj, font->get_lv_font(), 0);
+  set_text_color(obj, lv_color_hex(color), 0);
   lv_obj_set_style_text_align(obj, align, 0);
   lv_label_set_text(obj, text);
   return obj;

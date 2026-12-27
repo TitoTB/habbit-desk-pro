@@ -21,10 +21,11 @@ ACTIONS = {
 }
 STARTER_PAYLOAD = '{"version":1,"blocks":[],"clock_area":{"enabled":true},"favorites":{"enabled":false}}'
 FACTORY_PAYLOAD = (
-    '{"version":1,"clock_area":{"enabled":true,"time_format":"24h","image_interval_seconds":10,'
+    '{"version":1,"clock_area":{"enabled":true,"time_format":"24h",'
     '"badge":[{"entity":"sensor.habbit_test_temperature","icon":"mdi:thermometer"},'
     '{"entity":"sensor.habbit_test_humidity","icon":"mdi:water-percent"}]},"blocks":[]}'
 )
+LEGACY_FACTORY_PAYLOAD = FACTORY_PAYLOAD.replace('"time_format":"24h",', '"time_format":"24h","image_interval_seconds":10,', 1)
 CHOICES = {
     "header": {
         "language": {"es", "en"},

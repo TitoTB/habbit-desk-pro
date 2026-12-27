@@ -43,8 +43,8 @@ void HabbitRuntime::render_fan_detail_(DeviceControl &c,lv_obj_t *card,size_t in
   }
   lv_obj_remove_flag(c.light_icon,LV_OBJ_FLAG_CLICKABLE);
   c.slider=lv_slider_create(card);lv_obj_remove_style_all(c.slider);lv_obj_set_pos(c.slider,left,444);lv_obj_set_size(c.slider,width,72);lv_slider_set_range(c.slider,0,100);
-  lv_obj_set_style_bg_color(c.slider,lv_color_hex(SURFACE_COLOR),LV_PART_MAIN);lv_obj_set_style_bg_opa(c.slider,77,LV_PART_MAIN);lv_obj_set_style_radius(c.slider,20,LV_PART_MAIN);
-  lv_obj_set_style_bg_color(c.slider,lv_color_hex(0xCCE5EF),LV_PART_INDICATOR);lv_obj_set_style_bg_opa(c.slider,102,LV_PART_INDICATOR);lv_obj_set_style_radius(c.slider,20,LV_PART_INDICATOR);
+  page_ui::set_bg_color(c.slider,lv_color_hex(SURFACE_COLOR),LV_PART_MAIN);lv_obj_set_style_bg_opa(c.slider,77,LV_PART_MAIN);lv_obj_set_style_radius(c.slider,20,LV_PART_MAIN);
+  page_ui::set_bg_color(c.slider,lv_color_hex(0xCCE5EF),LV_PART_INDICATOR);lv_obj_set_style_bg_opa(c.slider,102,LV_PART_INDICATOR);lv_obj_set_style_radius(c.slider,20,LV_PART_INDICATOR);
   lv_obj_set_style_bg_opa(c.slider,0,LV_PART_KNOB);lv_obj_set_style_border_width(c.slider,0,LV_PART_KNOB);lv_obj_set_style_pad_all(c.slider,0,LV_PART_KNOB);
   c.value=label(c.slider,assist_question_font_,"0 %",WHITE,0,0,width);lv_obj_center(c.value);
   lv_obj_set_ext_click_area(c.slider,8);bind(c.slider,161,LV_EVENT_RELEASED);
@@ -67,7 +67,7 @@ bool HabbitRuntime::refresh_fan_detail_(DeviceControl &c){
   lv_obj_set_state(c.controls[160],LV_STATE_DISABLED,!available);
   lv_obj_set_state(c.slider,LV_STATE_DISABLED,!speed_control);lv_obj_set_style_opa(c.slider,speed_control?255:80,0);
   if(!lv_obj_has_state(c.slider,LV_STATE_PRESSED)){lv_slider_set_value(c.slider,speed,LV_ANIM_OFF);page_ui::text_if_changed(c.value,(std::to_string(speed)+" %").c_str());}
-  lv_obj_set_style_text_color(c.light_icon,lv_color_hex(WHITE),0);lv_obj_set_style_opa(c.light_icon,!available?64:on?255:115,0);
+  page_ui::set_text_color(c.light_icon,lv_color_hex(WHITE),0);lv_obj_set_style_opa(c.light_icon,!available?64:on?255:115,0);
   if(c.fan_on!=on || c.fan_reverse!=reverse || c.fan_speed!=speed){
     lv_anim_delete(c.light_icon,fan_spin);
     if(on){

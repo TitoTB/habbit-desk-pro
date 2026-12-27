@@ -1,4 +1,4 @@
-import {favoriteSymbol} from './favorite-icons.js?v=0.1.31';
+import {favoriteSymbol} from './favorite-icons.js?v=1.1.1';
 
 export function fanDetailView(state={state:'unavailable',attributes:{}}){
   const attrs=state.attributes || {},features=Number(attrs.supported_features)||0;

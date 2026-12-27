@@ -1,7 +1,7 @@
-import {BadgeSettings} from "./badges.js?v=0.1.31";
-import {entityField, entityMatches} from "./entity-picker.js?v=0.1.31";
-import {WIDGET_TITLES as TITLES, widgetOrder} from "./widget-policy.js?v=0.1.31";
-import {compatibleWidgetDevices,linkedWidgetDevice,resolveDeviceWidget} from './device-widgets.js?v=0.1.31';
+import {BadgeSettings} from "./badges.js?v=1.1.1";
+import {entityField, entityMatches} from "./entity-picker.js?v=1.1.1";
+import {WIDGET_TITLES as TITLES, widgetOrder} from "./widget-policy.js?v=1.1.1";
+import {compatibleWidgetDevices,linkedWidgetDevice,resolveDeviceWidget} from './device-widgets.js?v=1.1.1';
 
 const make = (tag, className, text) => {
   const node = document.createElement(tag);
